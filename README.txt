@@ -3,7 +3,7 @@ Doritillion
 Files
   index.html      page structure
   style.css       look
-  game.js         gameplay + tier points (TIERS object at the top)
+  game.js         gameplay, dive animation, tier points and timer (top of file)
   questions.json  your questions
   krills/         tier images (bocchi, ryo, kita, kikuri, nijika .png)
 
@@ -21,6 +21,11 @@ questions.json format
 Each game picks 6 questions at random (ROUNDS in game.js).
 Add "type": "song" to a song question; at most 2 appear per game (MAX_SONGS).
 tier is one of: bocchi, ryo, kita, kikuri, nijika. Unlisted answers score 0.
+
+Diving
+Bocchi 10, Ryo 35, Kita 60, Kikuri 85, Nijika 100 points. Each point sinks
+you 10 m. 25 seconds per question; running out is a miss. Tap the water or
+press Enter to skip a dive.
 
 Running
 questions.json is loaded with fetch(), which browsers block when you

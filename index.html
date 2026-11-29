@@ -8,27 +8,39 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="sea" aria-hidden="true">
+  <div id="marks"></div>
+  <div id="bubbles"></div>
+</div>
 <main>
   <div class="legend" id="legend"></div>
+  <div class="hud">
+    <div><small>DEPTH</small><span id="depth">0m</span></div>
+    <div class="right"><small id="zone">SUNLIGHT</small><span id="score">0pt</span></div>
+  </div>
   <div id="play">
-    <div class="top"><span id="prog"></span><span id="score"></span></div>
+    <div class="top"><span id="prog"></span><span id="secs"></span></div>
+    <div class="timer" id="timer"><div id="bar"></div></div>
     <div class="q" id="q"></div>
     <div id="inwrap">
-      <input id="in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button id="go">ANSWER</button>
+      <input id="in" type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="go">DIVE</button>
     </div>
-    <div class="res hide" id="res">
-      <img id="rimg" alt="">
+    <div class="stage" id="stage">
+      <div class="diver hide" id="diver"><img id="rimg" alt=""></div>
+    </div>
+    <div class="res hide" id="res" aria-live="polite">
       <div class="pts" id="rpts"></div>
       <div class="sub" id="rsub"></div>
       <button id="next">NEXT</button>
     </div>
   </div>
   <div id="end" class="hide">
-    <div>FINAL SCORE</div>
+    <div>FINAL DEPTH</div>
     <div class="big" id="total"></div>
+    <div class="sub" id="totalpts"></div>
     <div class="recap" id="recap"></div>
-    <button id="again">AGAIN</button>
+    <button id="again">DIVE AGAIN</button>
   </div>
 </main>
 <script src="game.js"></script>
