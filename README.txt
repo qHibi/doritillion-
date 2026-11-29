@@ -28,7 +28,10 @@ Bocchi 10, Ryo 35, Kita 60, Kikuri 85, Nijika 100 points. Each point sinks
 you 10 m. 25 seconds per question; running out is the only way to miss.
 A wrong guess just shakes. A typo is autocorrected: press DIVE again to
 accept it.
-Tap the water or press Enter to skip a dive.
+
+Animations
+Each question has a 3 second countdown (COUNTDOWN in game.js). Tap or press
+Enter to skip a countdown or dive.
 
 Running
 questions.json is loaded with fetch(), which browsers block when you

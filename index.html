@@ -9,9 +9,12 @@
 </head>
 <body>
 <div id="sea" aria-hidden="true">
+  <div id="sky"><i class="sun"></i><i class="cloud"></i><i class="cloud"></i><i class="cloud"></i><div class="wave"></div></div>
+  <div id="scenery"></div>
   <div id="marks"></div>
   <div id="bubbles"></div>
 </div>
+<div id="alarm" aria-hidden="true"></div>
 <main id="app">
   <div id="menu">
     <h1>DORITILLION</h1>
@@ -19,33 +22,41 @@
     <div class="sub" id="error" role="alert"></div>
   </div>
   <div class="hud hide" id="hud">
-    <div><small>DEPTH</small><span id="depth">0m</span></div>
-    <div class="right"><small id="zone">SUNLIGHT</small><span id="score">0pt</span></div>
+    <div class="box"><small>DEPTH</small><span id="depth">0m</span></div>
+    <div class="mid"><div id="dots"></div><small id="zone">SUNLIGHT</small></div>
+    <div class="box right"><small>SCORE</small><span id="score">0pt</span></div>
   </div>
   <div id="play" class="hide">
-    <div class="top"><span id="prog"></span><span id="secs"></span></div>
-    <div class="timer" id="timer"><div id="bar"></div></div>
-    <div class="q" id="q"></div>
+    <div class="top"><div class="timer" id="timer"><div id="bar"></div></div><span id="secs"></span></div>
+    <div class="card" id="card"><small id="prog"></small><div class="q" id="q"></div></div>
     <div class="stage" id="stage">
       <div class="diver" id="diver"><img id="rimg" src="krills/bocchi.png" alt=""></div>
+      <div class="tag hide" id="tag"></div>
+    </div>
+    <div class="res hide" id="res" aria-live="polite">
+      <div class="catch"><img id="ricon" alt=""></div>
+      <div class="pts" id="rpts"></div>
+      <div class="quote" id="rquote"></div>
+      <div class="gain" id="rgain"></div>
+      <div class="sub" id="rsub"></div>
     </div>
     <div class="bottom">
+      <div class="count hide" id="count"></div>
+      <div class="nope hide" id="nope" role="status"></div>
       <div class="hint hide" id="hint" aria-live="polite">'<span id="old"></span>' is autocorrected to <span class="new" id="new"></span></div>
       <div id="inwrap">
-        <input id="in" type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <input id="in" type="text" aria-label="Your answer" placeholder="type one answer" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button id="go">DIVE</button>
       </div>
-      <div class="res hide" id="res" aria-live="polite">
-        <div class="pts" id="rpts"></div>
-        <div class="sub" id="rsub"></div>
-        <button id="next">NEXT</button>
-      </div>
+      <button class="hide" id="next">NEXT</button>
     </div>
   </div>
+  <div class="surfacing hide" id="surfacing">SURFACING...</div>
   <div id="end" class="hide">
     <div>FINAL DEPTH</div>
     <div class="big" id="total"></div>
     <div class="sub" id="totalpts"></div>
+    <div class="chart" id="chart" aria-hidden="true"></div>
     <div class="recap" id="recap"></div>
     <button id="again">DIVE AGAIN</button>
     <button id="tomenu">MENU</button>
