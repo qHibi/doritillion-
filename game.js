@@ -1,4 +1,6 @@
 let QUESTIONS = [];
+let deck = [];
+const ROUNDS = 6;
 
 const TIERS = {
   bocchi:{label:"Bocchi", note:"common",    pts:1,  img:"krills/bocchi.png"},
@@ -10,7 +12,8 @@ const TIERS = {
 const MISS = {label:"Miss", pts:0};
 
 const $ = id => document.getElementById(id);
-const norm = s => String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+// strips accents and punctuation but keeps Japanese text (including dakuten)
+const norm = s => String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f'’]/g,"").normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim();
 
 $("legend").innerHTML = Object.values(TIERS).map(t =>
   `<div><img src="${t.img}" alt="">${t.label}<br>${t.pts}pt</div>`).join("");
@@ -19,14 +22,20 @@ let i, total, log;
 
 function start(){
   i = 0; total = 0; log = [];
+  deck = [...QUESTIONS];
+  for(let n = deck.length-1; n > 0; n--){
+    const r = Math.floor(Math.random()*(n+1));
+    [deck[n], deck[r]] = [deck[r], deck[n]];
+  }
+  deck = deck.slice(0, ROUNDS);
   $("end").classList.add("hide");
   $("play").classList.remove("hide");
   show();
 }
 
 function show(){
-  const item = QUESTIONS[i];
-  $("prog").textContent = `${i+1}/${Math.min(6,QUESTIONS.length)}`;
+  const item = deck[i];
+  $("prog").textContent = `${i+1}/${deck.length}`;
   $("score").textContent = total + "pt";
   $("q").textContent = item.q;
   $("res").classList.add("hide");
@@ -44,7 +53,7 @@ function find(item, guess){
 function submit(){
   const guess = $("in").value;
   if(!norm(guess)) return;
-  const hit = find(QUESTIONS[i], guess);
+  const hit = find(deck[i], guess);
   const t = hit ? TIERS[hit.tier] : null;
   const pts = t ? t.pts : 0;
   total += pts;
@@ -62,12 +71,12 @@ function submit(){
   }
   $("rimg").classList.toggle("hide", !t);
   $("score").textContent = total + "pt";
-  $("next").textContent = (i >= Math.min(6,QUESTIONS.length)-1) ? "FINISH" : "NEXT";
+  $("next").textContent = (i >= deck.length-1) ? "FINISH" : "NEXT";
   $("next").focus();
 }
 
 function next(){
-  if(i >= Math.min(6,QUESTIONS.length)-1){ finish(); return; }
+  if(i >= deck.length-1){ finish(); return; }
   i++; show();
 }
 
@@ -83,8 +92,10 @@ function finish(){
 $("go").onclick = submit;
 $("next").onclick = next;
 $("again").onclick = start;
-$("in").addEventListener("keydown", e => { if(e.key==="Enter") submit(); });
-document.addEventListener("keydown", e => { if(e.key==="Enter" && !$("res").classList.contains("hide")) next(); });
+// preventDefault stops the same Enter press from also clicking the NEXT button
+$("in").addEventListener("keydown", e => {
+  if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); submit(); }
+});
 
 fetch("questions.json")
   .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
