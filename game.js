@@ -5,20 +5,21 @@ const MAX_SONGS = 2;
 const SECONDS = 25;        // time limit per question
 const METRES_PER_POINT = 10;
 const PX_PER_METRE = 0.6;  // how fast depth markers move past
-const ZONES = [[0,"SUNLIGHT"],[200,"TWILIGHT"],[1000,"MIDNIGHT"],[4000,"ABYSS"],[6000,"HADAL"]];
-const WATER = [[0,[18,100,143]],[200,[14,80,122]],[1000,[10,48,88]],[2500,[7,31,62]],[4000,[4,16,36]],[6000,[1,4,12]]];
+const ZONES = [[0,"ENTRANCE"],[200,"TUNNELS"],[1000,"DEEP CAVE"],[4000,"CHIP MINE"],[6000,"DORITO CORE"]];
+const ROCK = [[0,[92,66,52]],[200,[70,49,44]],[1000,[48,33,42]],[2500,[34,22,36]],[4000,[40,18,16]],[6000,[58,28,4]]];
+const MAX_DORITOS = 60;    // how many are on screen at the very bottom
 
 const COUNTDOWN = 3;       // seconds to read the question before the clock starts
 // real depths, shown as you sink past them
-const FACTS = [[200,"sunlight fades out"],[332,"deepest scuba dive"],[500,"emperor penguins dive here"],
-  [1000,"the midnight zone"],[2000,"sperm whales hunt here"],[3800,"the Titanic wreck"],[6000,"the hadal zone"]];
+const FACTS = [[150,"daylight is gone"],[330,"Cave of Swallows, Mexico"],[1000,"something smells cheesy"],
+  [2200,"deepest known cave"],[4000,"deepest mines reach here"],[6000,"Dorito country"]];
 
 const TIERS = {
   bocchi:{label:"Bocchi", note:"common",    pts:10,  img:"krills/bocchi.png", colour:"#ff5cab", escort:0},
-  ryo:   {label:"Ryo",    note:"schooler",  pts:35,  img:"krills/ryo.png",    colour:"#7d97ff", escort:3},
+  ryo:   {label:"Ryo",    note:"uncommon",  pts:35,  img:"krills/ryo.png",    colour:"#7d97ff", escort:3},
   kita:  {label:"Kita",   note:"rare",      pts:60,  img:"krills/kita.png",   colour:"#ff6272", escort:4},
   kikuri:{label:"Kikuri", note:"deep cut",  pts:85,  img:"krills/kikuri.png", colour:"#bd80ff", escort:5},
-  nijika:{label:"Nijika", note:"krillion",  pts:100, img:"krills/nijika.png", colour:"#ffc14d", escort:7}
+  nijika:{label:"Nijika", note:"doritillion",  pts:100, img:"krills/nijika.png", colour:"#ffc14d", escort:7}
 };
 
 const $ = id => document.getElementById(id);
@@ -31,31 +32,32 @@ let tierLines = [];        // where each tier would land during a dive
 const metres = m => Math.round(m).toLocaleString("en-US") + "m";
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-function waterColour(m){
-  let n = WATER.findIndex(w => w[0] > m);
-  if(n < 0) return `rgb(${WATER.at(-1)[1]})`;
-  const [d0,c0] = WATER[n-1], [d1,c1] = WATER[n];
+function rockColour(m){
+  let n = ROCK.findIndex(w => w[0] > m);
+  if(n < 0) return `rgb(${ROCK.at(-1)[1]})`;
+  const [d0,c0] = ROCK[n-1], [d1,c1] = ROCK[n];
   const k = (m-d0)/(d1-d0);
   return `rgb(${c0.map((c,j) => Math.round(c + (c1[j]-c)*k))})`;
 }
 
-// moves the "camera" to a depth: water, scenery, depth ruler and readouts
+// moves the "camera" to a depth: rock, scenery, depth ruler and readouts
 function setDepth(m){
   depth = m;
-  document.documentElement.style.setProperty("--water", waterColour(m));
+  document.documentElement.style.setProperty("--rock", rockColour(m));
   $("depth").textContent = metres(m);
   $("zone").textContent = ZONES.filter(z => m >= z[0]).at(-1)[1];
-  // the krill starts at the top of the stage and works its way down all game
+  // the character starts at the top of the stage and works its way down all game
   const stage = $("stage"), diver = $("diver");
   const deepest = (deck.length || ROUNDS) * TIERS.nijika.pts * METRES_PER_POINT;
-  const y = 6 + Math.min(1, m/deepest) * Math.max(0, stage.clientHeight - diver.offsetHeight - 12);
+  const room = Math.max(0, stage.clientHeight - diver.offsetHeight - 20);
+  const y = 10 + Math.min(1, m/deepest) * room;
   diver.style.top = y + "px";
   const visible = stage.clientHeight > 0;
-  // screen position of the krill, so depth marks line up with it
+  // screen position of the character, so depth marks line up with it
   const mid = visible ? stage.getBoundingClientRect().top + y + diver.offsetHeight/2 : innerHeight*0.62;
   const at = d => mid + (d-m)*PX_PER_METRE;
   $("sky").style.transform = `translateY(${at(0) - 36 - innerHeight}px)`;
-  $("scenery").style.opacity = Math.max(.25, 1 - m/4000);
+  scrollCave(m, at(0));
   const span = innerHeight/PX_PER_METRE;
   let html = "";
   for(let d = Math.max(0, Math.floor((m-span)/100)*100); d <= m+span; d += 100)
@@ -201,7 +203,7 @@ function submit(){
   $("hint").classList.remove("hide");
 }
 
-// bubbles drifting up from the krill
+// crumbs flying off the character
 function puff(count){
   if(calm.matches) return;
   const box = $("diver").getBoundingClientRect();
@@ -210,7 +212,7 @@ function puff(count){
     b.className = "puff";
     b.style.cssText = `left:${box.left + box.width/2 + (Math.random()-.5)*70}px;top:${box.top + box.height/2 + (Math.random()-.5)*30}px;width:${size}px;height:${size}px;--dx:${(Math.random()-.5)*60}px;animation-delay:${Math.random()*.2}s`;
     b.onanimationend = () => b.remove();
-    $("sea").append(b);
+    $("cave").append(b);
   }
 }
 
@@ -249,29 +251,28 @@ function answer(hit){
     $("stage").classList.remove("diving");
     $("res").className = "res" + (t ? "" : " miss") + (hit?.tier === "nijika" ? " best" : "");
     $("res").style.setProperty("--tier", t ? t.colour : "var(--warn)");
-    $("ricon").src = t ? t.img : TIERS.bocchi.img;
     $("rpts").textContent = t ? t.label.toUpperCase() : "TIME'S UP";
     $("rquote").textContent = t ? `"${guess}"` : "nothing landed";
-    $("rsub").textContent = t ? t.note : "the krill stays put";
-    countUp($("rgain"), 0, pts, 500, v => `+${v} PTS - sink ${metres(v*METRES_PER_POINT)}`);
+    $("rsub").textContent = t ? t.note : "you stay put";
+    countUp($("rgain"), 0, pts, 500, v => `+${v} PTS - down ${metres(v*METRES_PER_POINT)}`);
     $("score").textContent = total + "pt";
     if(pts) $("score").animate?.([{transform:"scale(1.5)"},{transform:"scale(1)"}], 400);
     drawDots();
-    $("next").textContent = (i >= deck.length-1) ? "SURFACE" : "NEXT";
+    $("next").textContent = (i >= deck.length-1) ? "CLIMB OUT" : "NEXT";
     $("next").classList.remove("hide");
     $("next").focus({preventScroll:true});
   };
 
-  if(!t){ reveal(); return; }  // the krill stays where it is
+  if(!t){ reveal(); return; }  // you stay where you are
   $("rimg").src = t.img;
-  $("rimg").alt = t.label + " krill";
+  $("rimg").alt = t.label;
   const from = before*METRES_PER_POINT;
   tierLines = Object.values(TIERS).filter(x => x.pts <= pts)
     .map(x => ({depth: from + x.pts*METRES_PER_POINT, colour: x.colour, text: `${x.label.toUpperCase()} ${x.pts}`}));
-  // the answer sinks with the krill, joined by more krill for rarer tiers
+  // the answer falls with the character, joined by more friends for rarer tiers
   const tag = $("tag");
   tag.innerHTML = `<span></span>` + Array.from({length:t.escort}, (_,n) =>
-    `<img src="${t.img}" alt="" style="--x:${Math.cos(n/t.escort*6.28)*120}px;--y:${Math.sin(n/t.escort*6.28)*48}px;animation-delay:-${n*.23}s">`).join("");
+    `<img src="${t.img}" alt="" style="--x:${(n%2 ? 1 : -1)*(70 + (n>>1)*28)}px;--y:${-30 - (n%3)*8}px;animation-delay:-${n*.23}s">`).join("");
   tag.firstChild.textContent = guess;
   tag.style.setProperty("--tier", t.colour);
   tag.classList.remove("hide");
@@ -280,9 +281,10 @@ function answer(hit){
   animate(1300 + pts*20, k => {
     setDepth(from + sink*ease(k));
     $("diver").style.transform = `translateX(${Math.sin(k*Math.PI*4)*28*(1-k)}px)`;
-    // the tag trails just under the krill, kept inside the water
-    const under = $("diver").offsetTop + $("diver").offsetHeight + 8;
-    tag.style.top = Math.min(under, $("stage").clientHeight - tag.offsetHeight) + "px";
+    // the tag trails just under the character, or sits above it when there is no room
+    const diver = $("diver"), under = diver.offsetTop + diver.offsetHeight + 6;
+    const fits = under + tag.offsetHeight <= $("stage").clientHeight;
+    tag.style.top = (fits ? under : diver.offsetTop - tag.offsetHeight - 10) + "px";
     if(k*14 > puffs){ puffs++; puff(3); }
   }, () => {
     $("diver").style.transform = "";
@@ -298,7 +300,7 @@ function next(){
   i++; show();
 }
 
-// swim back up before showing the results
+// climb back out before showing the results
 function surface(){
   halt();
   phase = "surface";
@@ -314,7 +316,7 @@ function puffAnywhere(){
   b.className = "puff";
   b.style.cssText = `left:${Math.random()*innerWidth}px;top:${Math.random()*innerHeight}px;width:8px;height:8px;--dx:0px`;
   b.onanimationend = () => b.remove();
-  $("sea").append(b);
+  $("cave").append(b);
 }
 
 function finish(){
@@ -324,7 +326,7 @@ function finish(){
   $("marks").classList.add("hide");  // keep the recap easy to read
   countUp($("total"), 0, total*METRES_PER_POINT, 1200, metres);
   $("totalpts").textContent = total + "pt";
-  // dive log: the rarer the answer, the deeper its krill hangs
+  // dive log: the rarer the answer, the deeper it hangs
   $("chart").innerHTML = log.map((l,n) =>
     `<div style="--deep:${(l.t?l.t.pts:0)/100};--wait:${.3+n*.12}s">${l.t?`<i style="background:${l.t.colour}"></i><img src="${l.t.img}" alt="">`:`<b>-</b>`}</div>`).join("");
   $("recap").innerHTML = log.map((l,n) =>
@@ -342,24 +344,58 @@ function menu(){
   $("start").focus({preventScroll:true});
 }
 
-// kelp along both edges and a few fish passing by
-function makeScenery(){
-  let html = "";
-  for(let n = 0; n < 8; n++){
-    const left = n < 4 ? n*5 - 3 : 80 + (n-4)*5;
-    html += `<div class="kelp" style="left:${left}%;height:${22 + Math.random()*34}%;animation-delay:-${Math.random()*6}s"></div>`;
-  }
-  for(let n = 0; n < 9; n++){
-    const secs = 14 + Math.random()*18;
-    html += `<div class="fish${n%2 ? " back" : ""}" style="top:${20 + Math.random()*65}%;animation-duration:${secs}s;animation-delay:-${Math.random()*secs}s"></div>`;
-  }
-  $("scenery").innerHTML = html;
+// scenery positions are random but fixed for the whole visit
+let doritos = [], ledges = [];
+
+function makeCave(){
+  const decor = $("decor");
+  decor.innerHTML = "";
+  // Doritos crowd the walls first, then spread towards the middle
+  doritos = Array.from({length:MAX_DORITOS}, (_,n) => {
+    const img = document.createElement("img");
+    img.src = TIERS.nijika.img;
+    img.alt = "";
+    img.className = "dorito";
+    const edge = Math.random()*(n < 30 ? .18 : .45);
+    const x = n%2 ? edge : 1-edge;
+    const size = 34 + Math.random()*46;
+    img.style.cssText = `width:${size}px;height:${size}px;rotate:${Math.random()*70-35}deg`;
+    decor.append(img);
+    return {img, x, size, y:Math.random(), speed:.35 + size/160};
+  });
+  // the others sit on ledges, alternating sides
+  ledges = ["bocchi","ryo","kita","kikuri"].map((name,n) => {
+    const div = document.createElement("div");
+    div.className = "ledge " + (n%2 ? "right" : "left");
+    div.innerHTML = `<img src="${TIERS[name].img}" alt="">`;
+    decor.append(div);
+    return {div, depth:350 + n*600};
+  });
 }
 
-function makeBubbles(){
-  $("bubbles").innerHTML = Array.from({length:18}, () => {
-    const size = 4 + Math.random()*8, secs = 6 + Math.random()*10;
-    return `<div class="bubble" style="left:${Math.random()*100}%;width:${size}px;height:${size}px;animation-duration:${secs}s;animation-delay:-${Math.random()*secs}s"></div>`;
+function scrollCave(m, ground){
+  $("wallL").style.backgroundPositionY = $("wallR").style.backgroundPositionY = `${-m*.4}px`;
+  // nothing from underground may show up in the sky
+  $("decor").style.clipPath = $("wallL").style.clipPath = $("wallR").style.clipPath =
+    `inset(${Math.max(0, ground)}px 0 0 0)`;
+  const count = Math.floor(Math.min(1, m/(ROUNDS*1000*.85))*MAX_DORITOS);
+  const height = innerHeight + 100;
+  doritos.forEach((d,n) => {
+    d.img.classList.toggle("found", n < count);
+    const y = ((d.y*height - m*d.speed) % height + height) % height - 80;
+    d.img.style.transform = `translate(${d.x*(innerWidth - d.size)}px, ${y}px)`;
+  });
+  // each ledge comes round again every 2400 m
+  for(const l of ledges){
+    const offset = ((l.depth - m) % 2400 + 3600) % 2400 - 1200;
+    l.div.style.transform = `translateY(${innerHeight*.62 + offset*PX_PER_METRE*1.2}px)`;
+  }
+}
+
+function makeDust(){
+  $("dust").innerHTML = Array.from({length:16}, () => {
+    const size = 2 + Math.random()*4, secs = 7 + Math.random()*11;
+    return `<div class="speck" style="left:${Math.random()*100}%;width:${size}px;height:${size}px;animation-duration:${secs}s;animation-delay:-${Math.random()*secs}s"></div>`;
   }).join("");
 }
 
@@ -398,10 +434,10 @@ function fit(){
 addEventListener("resize", fit);
 window.visualViewport?.addEventListener("resize", fit);
 window.visualViewport?.addEventListener("scroll", fit);
-// re-place the krill whenever the water area changes size (e.g. a longer question)
+// re-place the character whenever the cave area changes size (e.g. a longer question)
 new ResizeObserver(() => setDepth(depth)).observe($("stage"));
-makeBubbles();
-makeScenery();
+makeCave();
+makeDust();
 fit();
 menu();
 

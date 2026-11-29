@@ -7,6 +7,7 @@ Files
   match.js        answer checking and autocorrect
   questions.json  your questions
   krills/         tier images (bocchi, ryo, kita, kikuri, nijika .png)
+                  nijika.png is also the Dorito scattered through the cave
 
 questions.json format
 {
@@ -23,15 +24,15 @@ Each game picks 7 questions at random (ROUNDS in game.js).
 Add "type": "song" to a song question; at most 2 appear per game (MAX_SONGS).
 tier is one of: bocchi, ryo, kita, kikuri, nijika. Unlisted answers score 0.
 
-Diving
-Bocchi 10, Ryo 35, Kita 60, Kikuri 85, Nijika 100 points. Each point sinks
-you 10 m. 25 seconds per question; running out is the only way to miss.
+Going down
+Bocchi 10, Ryo 35, Kita 60, Kikuri 85, Nijika 100 points. Each point takes
+you down 10 m. 25 seconds per question; running out is the only way to miss.
 A wrong guess just shakes. A typo is autocorrected: press DIVE again to
 accept it.
 
 Animations
 Each question has a 3 second countdown (COUNTDOWN in game.js). Tap or press
-Enter to skip a countdown or dive.
+Enter to skip a countdown or fall.
 
 Running
 questions.json is loaded with fetch(), which browsers block when you
