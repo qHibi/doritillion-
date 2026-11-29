@@ -176,5 +176,5 @@ button:disabled{opacity:.4;cursor:default;animation:none!important}
 /* short screens, or the keyboard is open */
 @media (max-height:700px){.chart{--drop:36px;height:64px}}
 @media (max-height:500px){.chart{display:none}}
-@media (max-height:500px){.friend{width:38px}.q{font-size:10px;min-height:5.1em}.card{padding:4px 10px}.top{margin-bottom:4px}.hud{margin-bottom:4px}.hint,.nope{font-size:8px;line-height:1.4;padding:3px 6px;margin-bottom:4px}.bottom{height:96px}.hud{font-size:12px}.box{padding:2px 8px}.res .pts{font-size:16px}.res .sub{display:none}.diver{width:44px;height:44px;margin-left:-22px}}
+@media (max-height:500px){.friend{width:38px}.friend[src$="ryo.png"]{left:62%!important;top:11%!important}.q{font-size:10px;min-height:5.1em}.card{padding:4px 10px}.top{margin-bottom:4px}.hud{margin-bottom:4px}.hint,.nope{font-size:8px;line-height:1.4;padding:3px 6px;margin-bottom:4px}.bottom{height:96px}.hud{font-size:12px}.box{padding:2px 8px}.res .pts{font-size:16px}.res .sub{display:none}.diver{width:44px;height:44px;margin-left:-22px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.speck,.puff{display:none}}
