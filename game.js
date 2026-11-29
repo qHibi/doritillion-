@@ -17,9 +17,6 @@ const TIERS = {
 };
 
 const $ = id => document.getElementById(id);
-// strips accents and punctuation but keeps Japanese text (including dakuten)
-const norm = s => String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f'’]/g,"").normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim();
-
 let i, total, log;
 let depth = 0, frame = 0, ticker = 0, deadline = 0, skipDive = null;
 
@@ -66,6 +63,8 @@ function start(){
   }
   let songs = 0;
   deck = deck.filter(q => q.type !== "song" || ++songs <= MAX_SONGS).slice(0, ROUNDS);
+  $("menu").classList.add("hide");
+  $("hud").classList.remove("hide");
   $("end").classList.add("hide");
   $("marks").classList.remove("hide");
   $("play").classList.remove("hide");
@@ -81,6 +80,7 @@ function show(){
   $("inwrap").classList.remove("hide");
   $("stage").className = "stage";
   $("in").value = "";
+  clearHint();
   $("in").focus();
   deadline = performance.now() + SECONDS*1000;
   clearInterval(ticker);
@@ -93,32 +93,48 @@ function tick(){
   $("secs").textContent = Math.ceil(left) + "s";
   $("bar").style.transform = `scaleX(${left/SECONDS})`;
   $("play").classList.toggle("low", left <= 7);
-  if(left === 0) answer(true);
+  if(left === 0) answer(null);
 }
 
-function find(item, guess){
-  // ignore spacing so "Fuwafuwa Time" matches "Fuwa Fuwa Time"
-  const key = s => norm(s).replace(/ /g,"");
-  const g = key(guess);
-  if(!g) return null;
-  return item.answers.find(x => x.a.some(n => key(n) === g)) || null;
+function clearHint(){
+  $("hint").classList.add("hide");
+  $("inwrap").classList.remove("bad");
 }
 
+function shake(){
+  const wrap = $("inwrap");
+  wrap.classList.remove("bad");
+  void wrap.offsetWidth;  // restarts the animation on repeated wrong guesses
+  wrap.classList.add("bad");
+}
+
+// only valid answers dive: typos are offered as a correction, anything else shakes
 function submit(){
-  if(norm($("in").value)) answer(false);
+  const item = deck[i], guess = $("in").value.trim();
+  // a late submit (e.g. after the tab was in the background) still counts as time up
+  if(performance.now() >= deadline){ answer(null); return; }
+  if(!norm(guess)){ shake(); return; }
+  const hit = find(item, guess);
+  if(hit){ answer(hit); return; }
+  const fix = suggest(item, guess);
+  clearHint();
+  if(!fix){ shake(); return; }
+  $("in").value = fix.alias;
+  $("old").textContent = guess;
+  $("new").textContent = fix.alias;
+  $("hint").classList.remove("hide");
 }
 
-function answer(timedOut){
+// hit is the matched answer, or null when the timer ran out (the only way to miss)
+function answer(hit){
   clearInterval(ticker);
-  const guess = $("in").value.trim();
-  // a late submit (e.g. after the tab was in the background) still counts as time up
-  if(performance.now() >= deadline) timedOut = true;
-  const hit = timedOut ? null : find(deck[i], guess);
+  clearHint();
+  const guess = hit ? $("in").value.trim() : "(no answer)";
   const t = hit ? TIERS[hit.tier] : null;
   const pts = t ? t.pts : 0;
   const sink = pts*METRES_PER_POINT;
   total += pts;
-  log.push({guess: guess || "(no answer)", t, depth: total*METRES_PER_POINT});
+  log.push({guess, t, depth: total*METRES_PER_POINT});
   $("inwrap").classList.add("hide");
   $("in").blur();
 
@@ -126,8 +142,8 @@ function answer(timedOut){
     $("stage").classList.remove("diving");
     $("res").classList.remove("hide");
     $("res").className = "res" + (t ? "" : " miss") + (hit?.tier === "nijika" ? " best" : "");
-    $("rpts").textContent = t ? `${t.label.toUpperCase()} +${pts}` : timedOut ? "TIME'S UP +0" : "MISS +0";
-    $("rsub").textContent = t ? `${t.note} · ${guess}` : guess;
+    $("rpts").textContent = t ? `${t.label.toUpperCase()} +${pts}` : "TIME'S UP +0";
+    $("rsub").textContent = t ? `${t.note} · ${guess}` : "miss";
     $("score").textContent = total + "pt";
     $("next").textContent = (i >= deck.length-1) ? "FINISH" : "NEXT";
     $("next").focus({preventScroll:true});
@@ -182,6 +198,16 @@ function finish(){
   scrollTo(0,0);
 }
 
+function menu(){
+  clearInterval(ticker);
+  cancelAnimationFrame(frame);
+  for(const id of ["hud","play","end"]) $(id).classList.add("hide");
+  $("menu").classList.remove("hide");
+  $("marks").classList.add("hide");
+  setDepth(0);
+  $("start").focus({preventScroll:true});
+}
+
 function makeBubbles(){
   $("bubbles").innerHTML = Array.from({length:18}, () => {
     const size = 4 + Math.random()*8, secs = 6 + Math.random()*10;
@@ -190,17 +216,23 @@ function makeBubbles(){
 }
 
 function fail(message){
-  $("q").textContent = message;
-  $("inwrap").classList.add("hide");
-  $("timer").classList.add("hide");
+  $("error").textContent = message;
 }
 
 $("go").onclick = submit;
+// keeps the mobile keyboard open when DIVE is tapped
+$("go").addEventListener("pointerdown", e => e.preventDefault());
+$("in").addEventListener("input", clearHint);
+$("start").onclick = start;
+$("tomenu").onclick = menu;
 $("next").onclick = next;
 $("again").onclick = start;
 // preventDefault stops the same Enter press from also clicking the NEXT button
 $("in").addEventListener("keydown", e => {
-  if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); submit(); }
+  if(e.key==="Enter" && !e.isComposing){
+    e.preventDefault();
+    if(!e.repeat) submit();  // holding Enter must not confirm a correction by itself
+  }
 });
 // tap the water or press Enter to skip the dive animation
 $("stage").addEventListener("click", () => skipDive?.());
@@ -221,6 +253,7 @@ window.visualViewport?.addEventListener("scroll", fit);
 new ResizeObserver(() => setDepth(depth)).observe($("stage"));
 makeBubbles();
 fit();
+menu();
 
 fetch("questions.json")
   .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
@@ -228,7 +261,9 @@ fetch("questions.json")
     QUESTIONS = d.questions || [];
     if(QUESTIONS.length === 0){
       fail("No questions yet. Add them to questions.json.");
-      $("prog").textContent = `0/${ROUNDS}`;
-    }else start();
+    }else{
+      $("start").disabled = false;
+      $("start").focus({preventScroll:true});
+    }
   })
   .catch(() => fail("Could not load questions.json. Run a local server (see README)."));

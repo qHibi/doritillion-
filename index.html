@@ -13,11 +13,16 @@
   <div id="bubbles"></div>
 </div>
 <main id="app">
-  <div class="hud">
+  <div id="menu">
+    <h1>DORITILLION</h1>
+    <button id="start" disabled>DIVE</button>
+    <div class="sub" id="error" role="alert"></div>
+  </div>
+  <div class="hud hide" id="hud">
     <div><small>DEPTH</small><span id="depth">0m</span></div>
     <div class="right"><small id="zone">SUNLIGHT</small><span id="score">0pt</span></div>
   </div>
-  <div id="play">
+  <div id="play" class="hide">
     <div class="top"><span id="prog"></span><span id="secs"></span></div>
     <div class="timer" id="timer"><div id="bar"></div></div>
     <div class="q" id="q"></div>
@@ -25,6 +30,7 @@
       <div class="diver" id="diver"><img id="rimg" src="krills/bocchi.png" alt=""></div>
     </div>
     <div class="bottom">
+      <div class="hint hide" id="hint" aria-live="polite">'<span id="old"></span>' is autocorrected to <span class="new" id="new"></span></div>
       <div id="inwrap">
         <input id="in" type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button id="go">DIVE</button>
@@ -42,8 +48,10 @@
     <div class="sub" id="totalpts"></div>
     <div class="recap" id="recap"></div>
     <button id="again">DIVE AGAIN</button>
+    <button id="tomenu">MENU</button>
   </div>
 </main>
+<script src="match.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

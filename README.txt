@@ -4,6 +4,7 @@ Files
   index.html      page structure
   style.css       look
   game.js         gameplay, dive animation, tier points and timer (top of file)
+  match.js        answer checking and autocorrect
   questions.json  your questions
   krills/         tier images (bocchi, ryo, kita, kikuri, nijika .png)
 
@@ -24,8 +25,10 @@ tier is one of: bocchi, ryo, kita, kikuri, nijika. Unlisted answers score 0.
 
 Diving
 Bocchi 10, Ryo 35, Kita 60, Kikuri 85, Nijika 100 points. Each point sinks
-you 10 m. 25 seconds per question; running out is a miss. Tap the water or
-press Enter to skip a dive.
+you 10 m. 25 seconds per question; running out is the only way to miss.
+A wrong guess just shakes. A typo is autocorrected: press DIVE again to
+accept it.
+Tap the water or press Enter to skip a dive.
 
 Running
 questions.json is loaded with fetch(), which browsers block when you

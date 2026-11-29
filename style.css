@@ -51,7 +51,17 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 #end{text-align:center}
 .recap{flex:0 1 auto;min-height:0;overflow-y:auto;margin:10px 0 12px;background:var(--panel);padding:0 12px;text-align:left}
-#again{flex:none}
+#again,#tomenu{flex:none}
+#tomenu{margin-top:8px;background:transparent;color:var(--fg)}
+#menu{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;text-align:center}
+h1{margin:0;font-size:clamp(18px,7vw,32px);font-weight:400;color:var(--accent);text-shadow:3px 3px 0 rgba(0,0,0,.5)}
+#start{min-width:180px}
+button:disabled{opacity:.4;cursor:default}
+.hint{background:var(--panel);padding:6px 8px;margin-bottom:6px;font-size:10px;overflow-wrap:anywhere}
+.hint .new{color:#5cb8ff}
+/* wrong guess: the answer box shakes and turns red */
+#inwrap.bad{animation:shake .4s}
+#inwrap.bad input{border-color:var(--warn)}
 .row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:2px solid rgba(255,255,255,.12);font-size:10px}
 .row img,.row i{width:28px;flex:none;text-align:center;font-style:normal}
 .row span{flex:1;overflow-wrap:anywhere}
