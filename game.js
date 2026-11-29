@@ -414,6 +414,9 @@ $("go").onclick = submit;
 $("go").addEventListener("pointerdown", e => e.preventDefault());
 $("in").addEventListener("input", clearHint);
 $("start").onclick = start;
+$("info").onclick = () => $("about").showModal();
+// tapping outside the box closes it too
+$("about").addEventListener("click", e => { if(e.target === $("about")) $("about").close(); });
 $("tomenu").onclick = menu;
 $("next").onclick = next;
 $("again").onclick = start;

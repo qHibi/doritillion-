@@ -19,8 +19,16 @@
 <div id="alarm" aria-hidden="true"></div>
 <main id="app">
   <div id="menu">
+    <div class="meadow" aria-hidden="true">
+      <i class="sun"></i><i class="cloud"></i><i class="cloud"></i><i class="cloud"></i>
+      <div class="grass"></div>
+      <i class="bird" style="top:9%;animation-duration:19s,.5s;animation-delay:-4s,0s"></i><i class="bird" style="top:14%;animation-duration:19s,.5s;animation-delay:-3s,0s"></i><i class="bird" style="top:27%;animation-duration:26s,.5s;animation-delay:-17s,0s"></i><i class="bird" style="top:4%;animation-duration:31s,.5s;animation-delay:-25s,0s"></i>
+      <img class="chip" src="krills/nijika.png" alt="" style="left:35%;top:5%;width:34px;animation-delay:-1s"><img class="chip" src="krills/nijika.png" alt="" style="left:86%;top:43%;width:40px;animation-delay:-3s"><img class="chip" src="krills/nijika.png" alt="" style="left:2%;top:38%;width:30px;animation-delay:-2s"><img class="chip" src="krills/nijika.png" alt="" style="left:44%;top:83%;width:46px;animation-delay:-0s"><img class="chip" src="krills/nijika.png" alt="" style="left:63%;top:8%;width:24px;animation-delay:-4s"><img class="chip" src="krills/nijika.png" alt="" style="left:22%;top:89%;width:28px;animation-delay:-2.5s">
+      <img class="friend" src="krills/bocchi.png" alt="" style="left:7%;top:11%;animation-delay:-0s"><img class="friend" src="krills/ryo.png" alt="" style="left:76%;top:17%;animation-delay:-1.4s"><img class="friend" src="krills/kita.png" alt="" style="left:5%;top:68%;animation-delay:-2.3s"><img class="friend" src="krills/kikuri.png" alt="" style="left:77%;top:73%;animation-delay:-0.7s">
+    </div>
+    <button id="info" aria-label="About this game" aria-haspopup="dialog">i</button>
     <h1>DORITILLION</h1>
-    <button id="start" disabled>STRUM</button>
+    <button id="start" disabled>PERFORM</button>
     <div class="sub" id="error" role="alert"></div>
   </div>
   <div class="hud hide" id="hud">
@@ -61,10 +69,17 @@
     <div class="sub" id="totalpts"></div>
     <div class="chart" id="chart" aria-hidden="true"></div>
     <div class="recap" id="recap"></div>
-    <button id="again">ENCORE</button>
+    <button id="again">NEXT TRACK</button>
     <button id="tomenu">MENU</button>
   </div>
 </main>
+<dialog id="about" aria-labelledby="abouttitle">
+  <h2 id="abouttitle">ABOUT</h2>
+  <p>Doritillion is a fan-made girls band quiz.</p>
+  <p>Just so you know, it's vibecoded: it was built with the help of AI, so you may spot a bug, a missing answer or a mistake.</p>
+  <p>Thank you for your patience, and enjoy the show!</p>
+  <form method="dialog"><button>CLOSE</button></form>
+</dialog>
 <script src="match.js"></script>
 <script src="game.js"></script>
 </body>

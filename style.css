@@ -132,6 +132,29 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #again,#tomenu{flex:none}
 #tomenu{margin-top:8px;background:transparent;color:var(--fg)}
 #menu{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;text-align:center}
+/* menu: a sunny meadow with birds, floating Doritos and friends */
+.meadow{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(#7cc6f2,#ffe3c2 74%)}
+.meadow .cloud{bottom:auto;top:20%}
+.meadow .cloud:nth-of-type(3){top:34%}
+.meadow .cloud:nth-of-type(4){top:55%}
+.meadow .sun{bottom:auto;top:7%;right:30%}
+.grass{position:absolute;left:0;right:0;bottom:0;height:27%;background:linear-gradient(#78c95a,#3f8f3b);border-top:6px solid #9be070}
+/* pixel tufts poking up along the edge and scattered over the field */
+.grass::before,.grass::after{content:"";position:absolute;left:0;right:0;height:14px;background:linear-gradient(90deg,transparent 4px,#9be070 4px 8px,transparent 8px) 0 100%/22px 10px repeat-x,linear-gradient(90deg,transparent 10px,#9be070 10px 14px,transparent 14px) 0 100%/22px 14px repeat-x}
+.grass::before{bottom:100%;margin-bottom:6px}
+.grass::after{top:38%;left:8px;opacity:.5}
+.bird{position:absolute;left:-40px;width:26px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%23334a63' d='M0 0H2V2H4V4H9V2H11V0H13V2H11V4H9V6H4V4H2V2H0ZM13 6H15V4H17V2H19V4H20V2H22V4H24V6H26V8H24V6H22V4H17V6H15V8H13Z'/%3E%3C/svg%3E") 0 0/52px 16px;animation-name:flock,flap;animation-timing-function:linear,steps(2);animation-iteration-count:infinite}
+@keyframes flock{to{transform:translateX(calc(100vw + 80px))}}
+@keyframes flap{to{background-position:-52px 0}}
+.friend,.chip{position:absolute;animation:drifting 5s ease-in-out infinite}
+.friend{width:clamp(48px,17vmin,110px)}
+.chip{animation-duration:6.5s}
+@keyframes drifting{50%{transform:translateY(-18px) rotate(14deg)}}
+#menu{position:relative}
+#info{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;font-size:16px}
+dialog{width:min(320px,calc(100vw - 32px));max-height:calc(100% - 32px);padding:16px;background:#1f1014;color:var(--fg);border:3px solid var(--accent);font-size:10px;line-height:2;text-align:center}
+dialog::backdrop{background:rgba(10,20,35,.6)}
+dialog h2{margin:0 0 8px;font-size:16px;font-weight:400;color:var(--accent)}
 h1{animation:float 3s ease-in-out infinite;margin:0;font-size:clamp(18px,7vw,32px);font-weight:400;color:var(--accent);text-shadow:3px 3px 0 rgba(0,0,0,.5)}
 #start{min-width:180px;animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{50%{transform:scale(1.07);box-shadow:0 0 22px #fff}}
@@ -153,5 +176,5 @@ button:disabled{opacity:.4;cursor:default;animation:none!important}
 /* short screens, or the keyboard is open */
 @media (max-height:700px){.chart{--drop:36px;height:64px}}
 @media (max-height:500px){.chart{display:none}}
-@media (max-height:500px){.q{font-size:10px;min-height:5.1em}.card{padding:4px 10px}.top{margin-bottom:4px}.hud{margin-bottom:4px}.hint,.nope{font-size:8px;line-height:1.4;padding:3px 6px;margin-bottom:4px}.bottom{height:96px}.hud{font-size:12px}.box{padding:2px 8px}.res .pts{font-size:16px}.res .sub{display:none}.diver{width:44px;height:44px;margin-left:-22px}}
+@media (max-height:500px){.friend{width:38px}.q{font-size:10px;min-height:5.1em}.card{padding:4px 10px}.top{margin-bottom:4px}.hud{margin-bottom:4px}.hint,.nope{font-size:8px;line-height:1.4;padding:3px 6px;margin-bottom:4px}.bottom{height:96px}.hud{font-size:12px}.box{padding:2px 8px}.res .pts{font-size:16px}.res .sub{display:none}.diver{width:44px;height:44px;margin-left:-22px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.speck,.puff{display:none}}
