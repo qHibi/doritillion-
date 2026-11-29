@@ -1,7 +1,7 @@
 // Answer correction: finds the answer a mistyped guess most likely meant.
 
 // strips accents and punctuation but keeps Japanese text (including dakuten)
-const norm = s => String(s).toLowerCase().normalize("NFKD").replace(/[̀-ͯ'’]/g,"").normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim();
+const norm = s => String(s).replace(/[#♯]/g," sharp ").replace(/♭/g," flat ").toLowerCase().normalize("NFKD").replace(/[̀-ͯ'’]/g,"").normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim();
 // ignore spacing so "Fuwafuwa Time" matches "Fuwa Fuwa Time"
 const key = s => norm(s).replace(/ /g,"");
 

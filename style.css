@@ -118,10 +118,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 
 #end{text-align:center;background:var(--panel);padding:10px;animation:riseup .5s ease-out}
-.chart{display:flex;flex:none;height:100px;margin-top:8px;border-top:2px dashed rgba(255,255,255,.4)}
+.chart{--drop:72px;display:flex;flex:none;height:100px;margin-top:8px;border-top:2px dashed rgba(255,255,255,.4)}
 .chart div{flex:1;position:relative}
-.chart img{position:absolute;left:50%;width:24px;margin-left:-12px;top:calc(var(--deep)*72px);animation:sinkin .8s ease-out var(--wait) backwards}
-.chart i{position:absolute;left:50%;top:0;width:2px;height:calc(var(--deep)*72px + 6px);opacity:.6;transform-origin:top;animation:line .8s ease-out var(--wait) backwards}
+.chart img{position:absolute;left:50%;width:24px;margin-left:-12px;top:calc(var(--deep)*var(--drop));animation:sinkin .8s ease-out var(--wait) backwards}
+.chart i{position:absolute;left:50%;top:0;width:2px;height:calc(var(--deep)*var(--drop) + 6px);opacity:.6;transform-origin:top;animation:line .8s ease-out var(--wait) backwards}
 .chart b{color:var(--warn);font-size:10px}
 @keyframes sinkin{from{top:0;opacity:0}}
 @keyframes line{from{transform:scaleY(0)}}
@@ -151,6 +151,7 @@ button:disabled{opacity:.4;cursor:default;animation:none!important}
 .hide{display:none!important}
 
 /* short screens, or the keyboard is open */
-@media (max-height:700px){.chart{display:none}}
+@media (max-height:700px){.chart{--drop:36px;height:64px}}
+@media (max-height:500px){.chart{display:none}}
 @media (max-height:500px){.q{font-size:10px;min-height:5.1em}.card{padding:4px 10px}.top{margin-bottom:4px}.hud{margin-bottom:4px}.hint,.nope{font-size:8px;line-height:1.4;padding:3px 6px;margin-bottom:4px}.bottom{height:96px}.hud{font-size:12px}.box{padding:2px 8px}.res .pts{font-size:16px}.res .sub{display:none}.diver{width:44px;height:44px;margin-left:-22px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.speck,.puff{display:none}}

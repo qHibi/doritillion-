@@ -196,9 +196,10 @@ function submit(){
   const hit = find(item, guess);
   if(hit){ answer(hit); return; }
   clearHint();
-  const starts = partial(item, guess);
+  // "exact" questions (keys, time signatures) are too short to guess a correction for
+  const starts = item.exact ? [] : partial(item, guess);
   if(starts.length > 1){ shake(`"${guess}" fits more than one answer, type more`); return; }
-  const fix = starts[0] || suggest(item, guess)?.entry;
+  const fix = starts[0] || (!item.exact && suggest(item, guess)?.entry);
   if(!fix){ shake(); return; }
   const full = fix.a[0];
   $("in").value = full;

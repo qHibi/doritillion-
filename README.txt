@@ -23,6 +23,7 @@ questions.json format
 Each game picks 7 questions at random (ROUNDS in game.js).
 Add "type": "song" to a song question; at most 2 appear per game (MAX_SONGS).
 tier is one of: bocchi, ryo, kita, kikuri, nijika. Unlisted answers score 0.
+Add "exact": true to turn autocorrect off for a question (very short answers).
 
 Going down
 Bocchi 10, Ryo 35, Kita 60, Kikuri 85, Nijika 100 points. Each point takes
