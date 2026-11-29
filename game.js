@@ -108,7 +108,6 @@ function drawDots(){
 
 function start(){
   halt();
-  $("cave").classList.remove("onmenu");
   i = 0; total = 0; log = [];
   $("score").textContent = "0pt";
   $("rimg").src = TIERS.bocchi.img;
@@ -346,7 +345,6 @@ function menu(){
   phase = "menu";
   for(const id of ["hud","play","end","surfacing","marks"]) $(id).classList.add("hide");
   $("menu").classList.remove("hide");
-  $("cave").classList.add("onmenu");
   setDepth(0);
   $("start").focus({preventScroll:true});
 }
@@ -406,14 +404,6 @@ function makeDust(){
   }).join("");
 }
 
-// Doritos tumbling behind the band on the main menu
-function makeRain(){
-  $("rain").innerHTML = Array.from({length:14}, (_,n) => {
-    const size = 14 + Math.random()*30, secs = 5 + Math.random()*7;
-    return `<img src="${TIERS.nijika.img}" alt="" style="left:${(n + Math.random())*100/14}%;width:${size}px;animation-duration:${secs}s;animation-delay:-${Math.random()*secs}s">`;
-  }).join("");
-}
-
 function fail(message){
   $("error").textContent = message;
 }
@@ -453,7 +443,6 @@ window.visualViewport?.addEventListener("scroll", fit);
 new ResizeObserver(() => setDepth(depth)).observe($("stage"));
 makeCave();
 makeDust();
-makeRain();
 fit();
 menu();
 
