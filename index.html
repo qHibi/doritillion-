@@ -27,7 +27,8 @@
       <img class="friend" src="krills/bocchi.png" alt="" style="left:7%;top:11%;animation-delay:-0s"><img class="friend" src="krills/ryo.png" alt="" style="left:76%;top:17%;animation-delay:-1.4s"><img class="friend" src="krills/kita.png" alt="" style="left:5%;top:68%;animation-delay:-2.3s"><img class="friend" src="krills/kikuri.png" alt="" style="left:77%;top:73%;animation-delay:-0.7s">
     </div>
     <button id="info" aria-label="About this game" aria-haspopup="dialog">i</button>
-    <h1>DORITILLION</h1>
+    <button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button>
+    <h1 aria-label="Doritillion"><span aria-hidden="true" style="--n:0">D</span><span aria-hidden="true" style="--n:1">O</span><span aria-hidden="true" style="--n:2">R</span><span aria-hidden="true" style="--n:3">I</span><span aria-hidden="true" style="--n:4">T</span><span aria-hidden="true" style="--n:5">I</span><span aria-hidden="true" style="--n:6">L</span><span aria-hidden="true" style="--n:7">L</span><span aria-hidden="true" style="--n:8">I</span><span aria-hidden="true" style="--n:9">O</span><span aria-hidden="true" style="--n:10">N</span></h1>
     <button id="start" disabled>PERFORM</button>
     <div class="sub" id="error" role="alert"></div>
   </div>
@@ -50,6 +51,7 @@
     <div class="stage" id="stage">
       <div class="diver" id="diver"><img id="rimg" src="krills/bocchi.png" alt=""></div>
       <div class="tag hide" id="tag"></div>
+      <button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button>
     </div>
     <div class="bottom">
       <div class="count hide" id="count"></div>
@@ -80,7 +82,10 @@
   <p>Thank you for your patience, and enjoy the show!</p>
   <form method="dialog"><button>CLOSE</button></form>
 </dialog>
+<div id="fx" aria-hidden="true"></div>
 <script src="match.js"></script>
+<script src="sound.js"></script>
+<script src="fx.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

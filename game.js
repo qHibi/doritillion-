@@ -24,6 +24,7 @@ const TIERS = {
 
 const $ = id => document.getElementById(id);
 let i, total, log;
+let warned = 0;
 let depth = 0, frame = 0, scoreFrame = 0, ticker = 0, counter = 0, deadline = 0;
 let phase = "menu";        // menu, count, answer, dive, result, surface, end
 let skip = null;           // finishes the current animation early
@@ -74,6 +75,7 @@ function setDepth(m){
 function halt(){
   clearInterval(ticker);
   clearInterval(counter);
+  Sound.hush();
   cancelAnimationFrame(frame);
   cancelAnimationFrame(scoreFrame);
   skip = null;
@@ -108,6 +110,8 @@ function drawDots(){
 
 function start(){
   halt();
+  Sound.play("perform");
+  FX.wipe();
   i = 0; total = 0; log = [];
   $("score").textContent = "0pt";
   $("rimg").src = TIERS.bocchi.img;
@@ -130,7 +134,14 @@ function show(){
   halt();
   phase = "count";
   $("prog").textContent = `QUESTION ${i+1} OF ${deck.length}`;
-  $("q").textContent = deck[i].q;
+  // the words of the question drop in one after another
+  $("q").replaceChildren(...deck[i].q.split(" ").flatMap((w,n) => {
+    const span = document.createElement("span");
+    span.textContent = w;
+    span.style.setProperty("--n", n);
+    return n ? [" ", span] : [span];
+  }));
+  Sound.play("appear", null, i ? 0 : .6);
   for(const id of ["res","next","tag"]) $(id).classList.add("hide");
   for(const id of ["inwrap","count"]) $(id).classList.remove("hide");
   $("play").className = "counting";
@@ -142,9 +153,15 @@ function show(){
   $("bar").style.transform = "scaleX(1)";
   setDepth(depth);
   let left = COUNTDOWN;
-  const say = () => $("count").textContent = `tuning up - clock starts in ${left}`;
+  const say = () => {
+    $("count").textContent = `tuning up - clock starts in ${left}`;
+    FX.bump($("count"), 1.12);
+  };
   say();
-  counter = setInterval(() => { if(--left > 0) say(); else begin(); }, 1000);
+  counter = setInterval(() => {
+    if(--left > 0){ say(); Sound.play("count", left); }
+    else begin();
+  }, 1000);
   skip = begin;
 }
 
@@ -156,6 +173,10 @@ function begin(){
   $("count").classList.add("hide");
   $("in").focus({preventScroll:true});
   deadline = performance.now() + SECONDS*1000;
+  warned = 6;
+  Sound.play("go");
+  const stage = $("stage").getBoundingClientRect();
+  FX.word("GO!", innerWidth/2, stage.top + stage.height*.72, "#ffd166");
   ticker = setInterval(tick, 100);
   tick();
 }
@@ -163,6 +184,8 @@ function begin(){
 function tick(){
   const left = Math.max(0, deadline - performance.now())/1000;
   $("secs").textContent = Math.ceil(left) + "s";
+  const second = Math.ceil(left);
+  if(second > 0 && second < warned){ warned = second; Sound.play("warn", second); }
   $("bar").style.transform = `scaleX(${left/SECONDS})`;
   $("play").classList.toggle("low", left <= 7);
   $("alarm").className = left <= 5 ? "on" : "";
@@ -183,6 +206,8 @@ function shake(message){
   const guess = $("in").value.trim();
   $("nope").textContent = message || (guess ? `"${guess}" is not on the list, try again` : "type an answer first");
   $("nope").classList.remove("hide");
+  Sound.play("wrong");
+  FX.quake($("play"), 5);
 }
 
 // only valid answers count: shortened or mistyped ones are offered as a correction,
@@ -206,6 +231,8 @@ function submit(){
   $("old").textContent = guess;
   $("new").textContent = full;
   $("hint").classList.remove("hide");
+  Sound.play("fix");
+  FX.bump($("in"), 1.05);
 }
 
 // crumbs flying off the character
@@ -223,9 +250,12 @@ function puff(count){
 
 function countUp(el, from, to, ms, write){
   const began = performance.now();
+  let shown = from;
   const step = now => {
     const k = calm.matches ? 1 : Math.min(1, Math.max(0, now-began)/ms);
-    el.textContent = write(Math.round(from + (to-from)*k));
+    const value = Math.round(from + (to-from)*k);
+    if(value !== shown){ shown = value; Sound.play("coin"); }
+    el.textContent = write(value);
     if(k < 1) scoreFrame = requestAnimationFrame(step);
   };
   step(began);
@@ -262,8 +292,8 @@ function answer(hit){
     $("rsub").textContent = t ? t.note : "you stay put";
     countUp($("rgain"), 0, pts, 500, v => `+${v} PTS - down ${metres(v*METRES_PER_POINT)}`);
     $("score").textContent = total + "pt";
-    if(pts) $("score").animate?.([{transform:"scale(1.5)"},{transform:"scale(1)"}], 400);
     drawDots();
+    celebrate(hit, t);
     $("next").textContent = (i >= deck.length-1) ? "CLIMB OUT" : "NEXT";
     $("next").classList.remove("hide");
     $("next").focus({preventScroll:true});
@@ -283,7 +313,11 @@ function answer(hit){
   tag.style.setProperty("--tier", t.colour);
   tag.classList.remove("hide");
   $("stage").className = "stage diving";
-  let puffs = 0;
+  let puffs = 0, passed = 0;
+  const secs = calm.matches ? 0 : (1300 + pts*20)/1000;
+  Sound.play("strum");
+  if(secs) Sound.play("dive", secs);
+  FX.burst(...FX.centre($("diver")), {count:10, colours:[t.colour,"#fff"], spread:80});
   animate(1300 + pts*20, k => {
     setDepth(from + sink*ease(k));
     $("diver").style.transform = `translateX(${Math.sin(k*Math.PI*4)*28*(1-k)}px)`;
@@ -292,6 +326,16 @@ function answer(hit){
     const fits = under + tag.offsetHeight <= $("stage").clientHeight;
     tag.style.top = (fits ? under : diver.offsetTop - tag.offsetHeight - 10) + "px";
     if(k*14 > puffs){ puffs++; puff(3); }
+    if(k < .9) FX.streak();
+    // cheer for every tier line on the way down
+    while(k < 1 && passed < tierLines.length && depth >= tierLines[passed].depth - 1){
+      const line = tierLines[passed];
+      Sound.play("pass", passed++);
+      FX.ring($("diver"), line.colour);
+      // low on the screen, clear of the character and the question
+      const stage = $("stage").getBoundingClientRect();
+      FX.word(line.text.split(" ")[0] + "!", innerWidth/2, stage.bottom - 6, line.colour);
+    }
   }, () => {
     $("diver").style.transform = "";
     $("stage").classList.toggle("best", hit.tier === "nijika");
@@ -300,8 +344,33 @@ function answer(hit){
   });
 }
 
+// the landing: more noise and more confetti for rarer answers
+function celebrate(hit, t){
+  if(!t){
+    Sound.play("miss");
+    FX.flash("#ff4d5e");
+    FX.quake($("app"), 10);
+    return;
+  }
+  const rank = Object.keys(TIERS).indexOf(hit.tier);
+  Sound.hush();
+  Sound.play("land");
+  Sound.play(hit.tier, null, .08);
+  const at = FX.centre($("diver"));
+  FX.flash(t.colour);
+  FX.ring($("diver"), t.colour);
+  FX.ring($("diver"), "#fff", 130);
+  FX.burst(...at, {count:18 + rank*12, colours:[t.colour,"#fff","#ffd166"], spread:110 + rank*35});
+  FX.burst(...at, {count:3 + rank*2, img:t.img, spread:120 + rank*30});
+  FX.fly(`+${t.pts}`, $("diver"), $("score"), t.colour);
+  setTimeout(() => FX.bump($("score"), 1.6), 750);
+  if(rank >= 2) FX.quake($("app"), rank*3);
+  if(rank >= 3) FX.rain(rank === 4 ? 50 : 30, rank === 4 ? {img:TIERS.nijika.img} : {colours:[t.colour,"#fff"]});
+}
+
 function next(){
   if(phase !== "result") return;
+  Sound.play("next");
   if(i >= deck.length-1){ surface(); return; }
   i++; show();
 }
@@ -314,6 +383,7 @@ function surface(){
   $("hud").classList.add("hide");
   $("surfacing").classList.remove("hide");
   const from = depth;
+  if(!calm.matches) Sound.play("climb");
   animate(1800, k => { setDepth(from*(1-ease(k))); if(Math.random() < .08) puffAnywhere(); }, finish);
 }
 
@@ -338,6 +408,11 @@ function finish(){
   $("recap").innerHTML = log.map((l,n) =>
     `<div class="row" style="--wait:${.3+n*.12}s">${l.t?`<img src="${l.t.img}" alt="${l.t.label}">`:`<i>-</i>`}<span></span><b>+${l.t?l.t.pts:0}<br>${metres(l.depth)}</b></div>`).join("");
   [...$("recap").querySelectorAll("span")].forEach((s,n)=> s.textContent = log[n].guess);
+  Sound.hush();
+  log.forEach((l,n) => Sound.play("row", n, .3 + n*.12));
+  Sound.play("finale", null, .5 + log.length*.12);
+  FX.wipe();
+  if(total) FX.rain(30 + Math.min(40, total/10), total >= 400 ? {img:TIERS.nijika.img} : {});
   $("again").focus({preventScroll:true});
 }
 
@@ -415,9 +490,44 @@ $("go").addEventListener("pointerdown", e => e.preventDefault());
 $("in").addEventListener("input", clearHint);
 $("start").onclick = start;
 $("info").onclick = () => $("about").showModal();
+$("about").addEventListener("close", () => Sound.play("close"));
 // tapping outside the box closes it too
 $("about").addEventListener("click", e => { if(e.target === $("about")) $("about").close(); });
-$("tomenu").onclick = menu;
+$("tomenu").onclick = () => { menu(); FX.wipe(); };
+
+// ----- sound and sparkle for everything you can touch -----
+function showMute(){
+  for(const b of document.querySelectorAll(".mute")) b.setAttribute("aria-pressed", String(!Sound.muted));
+}
+for(const b of document.querySelectorAll(".mute")){
+  b.addEventListener("pointerdown", e => e.preventDefault());  // keeps the keyboard open
+  b.onclick = () => { Sound.toggle(); showMute(); Sound.play("tap"); };
+}
+showMute();
+document.addEventListener("click", e => {
+  const button = e.target.closest("button");
+  if(button){
+    // PERFORM, STRUM, NEXT and NEXT TRACK have their own sounds
+    if(["tomenu","info"].includes(button.id)) Sound.play(button.id === "info" ? "open" : "tap");
+    if(e.clientX || e.clientY) FX.burst(e.clientX, e.clientY, {count:10, colours:["#ffd166","#fff","#ff5cab"], spread:55});
+    return;
+  }
+  // everything else answers back too
+  const toy = e.target.closest(".friend,.chip,.diver,h1");
+  if(toy){
+    Sound.play(toy.matches(".chip") ? "crunch" : "squeak");
+    FX.bump(toy, 1.35);
+    FX.burst(...FX.centre(toy), {count:12, colours:["#fff","#ffd166"], spread:70,
+      img:toy.matches(".chip") ? TIERS.nijika.img : null});
+    return;
+  }
+  if(!skip && e.target.closest(".box,.mid,.card,.res,.top,.row,.chart,.big,.count,.hint,.nope")){
+    Sound.play("soft");
+    FX.bump(e.target.closest(".box,.mid,.card,.res,.top,.row,.chart,.big,.count,.hint,.nope"), 1.04);
+  }
+}, true);
+$("in").addEventListener("focus", () => { if(phase === "answer") Sound.play("focus"); });
+$("in").addEventListener("input", e => Sound.play(e.inputType?.startsWith("delete") ? "erase" : "type"));
 $("next").onclick = next;
 $("again").onclick = start;
 // preventDefault stops the same Enter press from also clicking the NEXT button

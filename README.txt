@@ -40,3 +40,8 @@ questions.json is loaded with fetch(), which browsers block when you
 double-click index.html. Serve the folder instead:
   python3 -m http.server
 then open http://localhost:8000
+
+Sound and effects
+sound.js synthesises every sound in the browser (no audio files). fx.js draws the
+confetti, rings, flashes and wipes. The speaker button turns sound off and is
+remembered. Reduced-motion settings turn the effects off.

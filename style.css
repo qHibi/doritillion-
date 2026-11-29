@@ -177,4 +177,55 @@ button:disabled{opacity:.4;cursor:default;animation:none!important}
 @media (max-height:700px){.chart{--drop:36px;height:64px}}
 @media (max-height:500px){.chart{display:none}}
 @media (max-height:500px){.friend{width:38px}.friend[src$="ryo.png"]{left:62%!important;top:11%!important}.q{font-size:10px;min-height:5.1em}.card{padding:4px 10px}.top{margin-bottom:4px}.hud{margin-bottom:4px}.hint,.nope{font-size:8px;line-height:1.4;padding:3px 6px;margin-bottom:4px}.bottom{height:96px}.hud{font-size:12px}.box{padding:2px 8px}.res .pts{font-size:16px}.res .sub{display:none}.diver{width:44px;height:44px;margin-left:-22px}}
+/* effects layer (fx.js) */
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+#fx>*{position:absolute;display:block;font-style:normal}
+.ring{width:80px;height:80px;border:5px solid;border-radius:50%}
+.flash{inset:0}
+.word{font-size:26px;white-space:nowrap;text-shadow:3px 3px 0 #1f1014,-2px -2px 0 #1f1014}
+.word.small{font-size:16px}
+.streak{width:3px;background:linear-gradient(transparent,rgba(255,255,255,.75))}
+.wipe{left:0;right:0;top:0;height:120%;background:linear-gradient(#78c95a,#3f8f3b);border-bottom:10px solid #9be070}
+
+/* sound on and off */
+.mute{position:absolute;width:44px;height:44px;padding:0;display:grid;place-items:center;pointer-events:auto}
+.mute svg{fill:currentColor}
+.mute .off,.mute[aria-pressed="false"] .on{display:none}
+.mute[aria-pressed="false"] .off{display:inline}
+#menu>.mute{top:0;left:0}
+.stage .mute{left:0;bottom:0;width:36px;height:36px;background:var(--panel);color:var(--fg);border-color:rgba(255,255,255,.5);z-index:2}
+
+/* pressing, popping and glowing */
+button{transition:translate .08s,filter .15s}
+button:active:not(:disabled){translate:0 3px;filter:brightness(.85)}
+@media (hover:hover){button:hover:not(:disabled){translate:0 -2px}}
+#menu{pointer-events:none}
+#menu>button,#menu h1,.friend,.chip{pointer-events:auto;cursor:pointer}
+/* the title letters hop in a wave */
+#menu h1 span{display:inline-block;animation:letterin .5s cubic-bezier(.3,1.7,.5,1) calc(var(--n)*50ms + .2s) backwards,wave 2.2s ease-in-out calc(var(--n)*110ms + 1.4s) infinite}
+@keyframes letterin{from{opacity:0;transform:translateY(-60px) rotate(-40deg)}}
+@keyframes wave{0%,40%,100%{transform:none;color:var(--accent)}15%{transform:translateY(-8px);color:#fff}}
+#start{position:relative;overflow:hidden}
+#start:not(:disabled)::after{content:"";position:absolute;top:0;bottom:0;width:30px;left:-50px;background:rgba(255,209,102,.7);transform:skewX(-25deg);animation:shine 2.4s ease-in-out infinite}
+@keyframes shine{55%,100%{left:120%}}
+.q span{display:inline-block;animation:wordin .35s cubic-bezier(.3,1.6,.5,1) calc(var(--n)*45ms) backwards}
+.diving .q span{animation:none}
+@keyframes wordin{from{opacity:0;transform:translateY(-12px) scale(1.3)}}
+#dots i.done{animation:dotpop .5s cubic-bezier(.3,2,.5,1)}
+@keyframes dotpop{from{scale:2.4}}
+.low .top{animation:throb 1s infinite}
+@keyframes throb{15%{scale:1.04}}
+.res::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%) 200% 0/250% 100% no-repeat;animation:sweep .9s ease-out .25s}
+@keyframes sweep{from{background-position:130% 0}to{background-position:-60% 0}}
+.best{animation:halo 1s ease-in-out infinite alternate}
+.res.best>.pts{animation:pop .45s ease-out backwards,rainbow 1.2s linear .5s infinite}
+@keyframes halo{to{box-shadow:0 0 44px 8px var(--tier)}}
+@keyframes rainbow{50%{color:#fff;text-shadow:0 0 14px var(--tier)}}
+.stage.best{animation:none;box-shadow:none}
+.stage.best .diver{animation:spin 1s cubic-bezier(.3,1.5,.5,1)}
+@keyframes spin{from{rotate:-360deg;scale:1.8}}
+.result .diver img{animation:cheer .6s ease-in-out 3,bob 2.4s ease-in-out 1.8s infinite}
+@keyframes cheer{40%{transform:translateY(-16px) scale(1.12,.9) rotate(8deg)}70%{transform:scale(.92,1.08)}}
+#total{animation:pop .6s ease-out .2s backwards}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.speck,.puff{display:none}}
