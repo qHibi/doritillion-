@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "song": "Name any track from bocchi the rock (manga, and covers included)",
+      "answers": [
+  { "Gloomy Goodbye": ["Gloomy Goodbye"], "tier": "nijika" },
+  { "1977": ["1977"], "tier": "nijika" },
+  { "Kaze Hike no Uta": ["Kaze Hike no Uta", "Sing a Catch-a-Cold Song"], "tier": "nijika" },
+  { "Cocktail no Uta": ["Cocktail no Uta"], "tier": "nijika" },
+  { "Double Kurorekishi": ["Double Kurorekishi", "Bocchi Hikigatari Ver."], "tier": "nijika" },
+  { "Sono Hi Haitta Shinjin yori Tsukaenai Dame Baito no Elegy": ["Sono Hi Haitta Shinjin yori Tsukaenai Dame Baito no Elegy"], "tier": "nijika" },
+  { "Guitar wa Tomodachi": ["Guitar wa Tomodachi"], "tier": "nijika" },
+  { "Won(*3*)Chu KissMe!": ["Won(*3*)Chu KissMe!"], "tier": "kikuri" },
+  { "KIRUMII NO BEIBEE!": ["KIRUMII NO BEIBEE!", "Kill Me Baby!"], "tier": "kikuri" },
+  { "Daydream café": ["Daydream café", "Daydream cafe"], "tier": "kikuri" },
+  { "SHINY DAYS": ["SHINY DAYS"], "tier": "kikuri" },
+  { "Cagayake! GIRLS": ["Cagayake! GIRLS"], "tier": "kikuri" },
+  { "Watashi Nanka": ["Watashi Nanka"], "tier": "kikuri" },
+  { "Bundle up your dreams": ["Bundle up your dreams", "Yume wo Tabanete", "夢を束ねて"], "tier": "kikuri" },
+  { "UNITE": ["UNITE"], "tier": "kikuri" },
+  { "milky way": ["milky way"], "tier": "kikuri" },
+  { "Planet": ["Planet", "Madou Hoshi", "惑う星"], "tier": "kikuri" },
+  { "I'm the Only Ghost": ["I'm the Only Ghost", "Watashi Dake Yuurei", "ワタシダケユウレイ"], "tier": "kita" },
+  { "Doppelganger": ["Doppelganger", "ドッペルゲンガー"], "tier": "kita" },
+  { "Now, I'm Going from Underground": ["Now, I'm Going from Underground", "Ima, Boku, Underground kara", "今、僕、アンダーグラウンドから"], "tier": "kita" },
+  { "Re:Re:": ["Re:Re:"], "tier": "kita" },
+  { "The Little Sea": ["The Little Sea", "Chiisana Umi", "小さな海"], "tier": "kita" },
+  { "Shine as Usual": ["Shine as Usual", "Tsukinami ni Kagayake", "月並みに輝け"], "tier": "kita" },
+  { "Secret Base": ["Secret Base", "Himitsu Kichi", "ひみつ基地"], "tier": "kita" },
+  { "I Can't Sing a Love Song": ["I Can't Sing a Love Song", "Love Song ga Utaenai", "ラブソングが歌えない"], "tier": "kita" },
+  { "Chronostasis": ["Chronostasis", "Byoushin Shoujo", "秒針少女"], "tier": "ryo" },
+  { "Me and the Three Primary Colors": ["Me and the Three Primary Colors", "Boku to Sangenshoku", "僕と三原色"], "tier": "ryo" },
+  { "Blue Spring and Western Sky": ["Blue Spring and Western Sky", "Aoi Haru to Nishi no Sora", "青い春と西の空"], "tier": "ryo" },
+  { "Flashbacker": ["Flashbacker", "フラッシュバッカー"], "tier": "ryo" },
+  { "Hitoribocchi Tokyo": ["Hitoribocchi Tokyo", "ひとりぼっち東京"], "tier": "ryo" },
+  { "Into the Light": ["Into the Light", "Hikari no Naka e", "光の中へ"], "tier": "ryo" },
+  { "What Is Wrong With": ["What Is Wrong With", "Nani ga Warui", "なにが悪い"], "tier": "ryo" },
+  { "Rockn' Roll, Morning Light Falls on You": ["Rockn' Roll, Morning Light Falls on You", "Korogaru Iwa, Kimi ni Asa ga Furu", "転がる岩、君に朝が降る"], "tier": "bocchi" },
+  { "Karakara": ["Karakara", "カラカラ"], "tier": "bocchi" },
+  { "Distortion!!": ["Distortion!!", "Distortion"], "tier": "bocchi" },
+  { "Never Forget": ["Never Forget", "Wasurete Yaranai", "忘れてやらない"], "tier": "bocchi" },
+  { "That Band": ["That Band", "Ano Band", "あのバンド"], "tier": "bocchi" },
+  { "If I Could Be a Constellation": ["If I Could Be a Constellation", "Seiza ni Naretara", "星座になれたら"], "tier": "bocchi" },
+  { "Guitar, Loneliness and Blue Planet": ["Guitar, Loneliness and Blue Planet", "Guitar to Kodoku to Aoi Hoshi", "ギターと孤独と蒼い惑星"], "tier": "bocchi" },
+  { "Seishun Complex": ["Seishun Complex", "青春コンプレックス"], "tier": "bocchi" }
+      ]
+    }
+  ]
+}
