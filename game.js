@@ -45,9 +45,11 @@ function show(){
 }
 
 function find(item, guess){
-  const g = norm(guess);
+  // ignore spacing so "Fuwafuwa Time" matches "Fuwa Fuwa Time"
+  const key = s => norm(s).replace(/ /g,"");
+  const g = key(guess);
   if(!g) return null;
-  return item.answers.find(x => x.a.some(n => norm(n) === g)) || null;
+  return item.answers.find(x => x.a.some(n => key(n) === g)) || null;
 }
 
 function submit(){
