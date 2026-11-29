@@ -18,6 +18,7 @@ questions.json format
     }
   ]
 }
+Each game picks 6 questions at random (ROUNDS in game.js).
 tier is one of: bocchi, ryo, kita, kikuri, nijika. Unlisted answers score 0.
 
 Running

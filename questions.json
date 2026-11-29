@@ -1,48 +1,167 @@
 {
   "questions": [
     {
-      "song": "Name any track from bocchi the rock (manga, and covers included)",
+      "q": "Name any track from bocchi the rock (manga, and covers included)",
       "answers": [
-  { "Gloomy Goodbye": ["Gloomy Goodbye"], "tier": "nijika" },
-  { "1977": ["1977"], "tier": "nijika" },
-  { "Kaze Hike no Uta": ["Kaze Hike no Uta", "Sing a Catch-a-Cold Song"], "tier": "nijika" },
-  { "Cocktail no Uta": ["Cocktail no Uta"], "tier": "nijika" },
-  { "Double Kurorekishi": ["Double Kurorekishi", "Bocchi Hikigatari Ver."], "tier": "nijika" },
-  { "Sono Hi Haitta Shinjin yori Tsukaenai Dame Baito no Elegy": ["Sono Hi Haitta Shinjin yori Tsukaenai Dame Baito no Elegy"], "tier": "nijika" },
-  { "Guitar wa Tomodachi": ["Guitar wa Tomodachi"], "tier": "nijika" },
-  { "Won(*3*)Chu KissMe!": ["Won(*3*)Chu KissMe!"], "tier": "kikuri" },
-  { "KIRUMII NO BEIBEE!": ["KIRUMII NO BEIBEE!", "Kill Me Baby!"], "tier": "kikuri" },
-  { "Daydream café": ["Daydream café", "Daydream cafe"], "tier": "kikuri" },
-  { "SHINY DAYS": ["SHINY DAYS"], "tier": "kikuri" },
-  { "Cagayake! GIRLS": ["Cagayake! GIRLS"], "tier": "kikuri" },
-  { "Watashi Nanka": ["Watashi Nanka"], "tier": "kikuri" },
-  { "Bundle up your dreams": ["Bundle up your dreams", "Yume wo Tabanete", "夢を束ねて"], "tier": "kikuri" },
-  { "UNITE": ["UNITE"], "tier": "kikuri" },
-  { "milky way": ["milky way"], "tier": "kikuri" },
-  { "Planet": ["Planet", "Madou Hoshi", "惑う星"], "tier": "kikuri" },
-  { "I'm the Only Ghost": ["I'm the Only Ghost", "Watashi Dake Yuurei", "ワタシダケユウレイ"], "tier": "kita" },
-  { "Doppelganger": ["Doppelganger", "ドッペルゲンガー"], "tier": "kita" },
-  { "Now, I'm Going from Underground": ["Now, I'm Going from Underground", "Ima, Boku, Underground kara", "今、僕、アンダーグラウンドから"], "tier": "kita" },
-  { "Re:Re:": ["Re:Re:"], "tier": "kita" },
-  { "The Little Sea": ["The Little Sea", "Chiisana Umi", "小さな海"], "tier": "kita" },
-  { "Shine as Usual": ["Shine as Usual", "Tsukinami ni Kagayake", "月並みに輝け"], "tier": "kita" },
-  { "Secret Base": ["Secret Base", "Himitsu Kichi", "ひみつ基地"], "tier": "kita" },
-  { "I Can't Sing a Love Song": ["I Can't Sing a Love Song", "Love Song ga Utaenai", "ラブソングが歌えない"], "tier": "kita" },
-  { "Chronostasis": ["Chronostasis", "Byoushin Shoujo", "秒針少女"], "tier": "ryo" },
-  { "Me and the Three Primary Colors": ["Me and the Three Primary Colors", "Boku to Sangenshoku", "僕と三原色"], "tier": "ryo" },
-  { "Blue Spring and Western Sky": ["Blue Spring and Western Sky", "Aoi Haru to Nishi no Sora", "青い春と西の空"], "tier": "ryo" },
-  { "Flashbacker": ["Flashbacker", "フラッシュバッカー"], "tier": "ryo" },
-  { "Hitoribocchi Tokyo": ["Hitoribocchi Tokyo", "ひとりぼっち東京"], "tier": "ryo" },
-  { "Into the Light": ["Into the Light", "Hikari no Naka e", "光の中へ"], "tier": "ryo" },
-  { "What Is Wrong With": ["What Is Wrong With", "Nani ga Warui", "なにが悪い"], "tier": "ryo" },
-  { "Rockn' Roll, Morning Light Falls on You": ["Rockn' Roll, Morning Light Falls on You", "Korogaru Iwa, Kimi ni Asa ga Furu", "転がる岩、君に朝が降る"], "tier": "bocchi" },
-  { "Karakara": ["Karakara", "カラカラ"], "tier": "bocchi" },
-  { "Distortion!!": ["Distortion!!", "Distortion"], "tier": "bocchi" },
-  { "Never Forget": ["Never Forget", "Wasurete Yaranai", "忘れてやらない"], "tier": "bocchi" },
-  { "That Band": ["That Band", "Ano Band", "あのバンド"], "tier": "bocchi" },
-  { "If I Could Be a Constellation": ["If I Could Be a Constellation", "Seiza ni Naretara", "星座になれたら"], "tier": "bocchi" },
-  { "Guitar, Loneliness and Blue Planet": ["Guitar, Loneliness and Blue Planet", "Guitar to Kodoku to Aoi Hoshi", "ギターと孤独と蒼い惑星"], "tier": "bocchi" },
-  { "Seishun Complex": ["Seishun Complex", "青春コンプレックス"], "tier": "bocchi" }
+        { "a": ["Gloomy Goodbye"], "tier": "nijika" },
+        { "a": ["1977"], "tier": "nijika" },
+        { "a": ["Kaze Hike no Uta", "Sing a Catch-a-Cold Song"], "tier": "nijika" },
+        { "a": ["Cocktail no Uta"], "tier": "nijika" },
+        { "a": ["Double Kurorekishi", "Bocchi Hikigatari Ver."], "tier": "nijika" },
+        { "a": ["Sono Hi Haitta Shinjin yori Tsukaenai Dame Baito no Elegy"], "tier": "nijika" },
+        { "a": ["Guitar wa Tomodachi"], "tier": "nijika" },
+        { "a": ["Won(*3*)Chu KissMe!"], "tier": "kikuri" },
+        { "a": ["KIRUMII NO BEIBEE!", "Kill Me Baby!"], "tier": "kikuri" },
+        { "a": ["Daydream café", "Daydream cafe"], "tier": "kikuri" },
+        { "a": ["SHINY DAYS"], "tier": "kikuri" },
+        { "a": ["Cagayake! GIRLS"], "tier": "kikuri" },
+        { "a": ["Watashi Nanka"], "tier": "kikuri" },
+        { "a": ["Bundle up your dreams", "Yume wo Tabanete", "夢を束ねて"], "tier": "kikuri" },
+        { "a": ["UNITE"], "tier": "kikuri" },
+        { "a": ["milky way"], "tier": "kikuri" },
+        { "a": ["Planet", "Madou Hoshi", "惑う星"], "tier": "kikuri" },
+        { "a": ["I'm the Only Ghost", "Watashi Dake Yuurei", "ワタシダケユウレイ"], "tier": "kita" },
+        { "a": ["Doppelganger", "ドッペルゲンガー"], "tier": "kita" },
+        { "a": ["Now, I'm Going from Underground", "Ima, Boku, Underground kara", "今、僕、アンダーグラウンドから"], "tier": "kita" },
+        { "a": ["Re:Re:"], "tier": "kita" },
+        { "a": ["The Little Sea", "Chiisana Umi", "小さな海"], "tier": "kita" },
+        { "a": ["Shine as Usual", "Tsukinami ni Kagayake", "月並みに輝け"], "tier": "kita" },
+        { "a": ["Secret Base", "Himitsu Kichi", "ひみつ基地"], "tier": "kita" },
+        { "a": ["I Can't Sing a Love Song", "Love Song ga Utaenai", "ラブソングが歌えない"], "tier": "kita" },
+        { "a": ["Chronostasis", "Byoushin Shoujo", "秒針少女"], "tier": "ryo" },
+        { "a": ["Me and the Three Primary Colors", "Boku to Sangenshoku", "僕と三原色"], "tier": "ryo" },
+        { "a": ["Blue Spring and Western Sky", "Aoi Haru to Nishi no Sora", "青い春と西の空"], "tier": "ryo" },
+        { "a": ["Flashbacker", "フラッシュバッカー"], "tier": "ryo" },
+        { "a": ["Hitoribocchi Tokyo", "ひとりぼっち東京"], "tier": "ryo" },
+        { "a": ["Into the Light", "Hikari no Naka e", "光の中へ"], "tier": "ryo" },
+        { "a": ["What Is Wrong With", "Nani ga Warui", "なにが悪い"], "tier": "ryo" },
+        { "a": ["Rockn' Roll, Morning Light Falls on You", "Korogaru Iwa, Kimi ni Asa ga Furu", "転がる岩、君に朝が降る"], "tier": "bocchi" },
+        { "a": ["Karakara", "カラカラ"], "tier": "bocchi" },
+        { "a": ["Distortion!!", "Distortion"], "tier": "bocchi" },
+        { "a": ["Never Forget", "Wasurete Yaranai", "忘れてやらない"], "tier": "bocchi" },
+        { "a": ["That Band", "Ano Band", "あのバンド"], "tier": "bocchi" },
+        { "a": ["If I Could Be a Constellation", "Seiza ni Naretara", "星座になれたら"], "tier": "bocchi" },
+        { "a": ["Guitar, Loneliness and Blue Planet", "Guitar to Kodoku to Aoi Hoshi", "ギターと孤独と蒼い惑星"], "tier": "bocchi" },
+        { "a": ["Seishun Complex", "青春コンプレックス"], "tier": "bocchi" }
+      ]
+    },
+    {
+      "q": "Name a character from Bocchi the Rock",
+      "answers": [
+        { "a": ["Hitori", "Hitori Gotoh", "Gotoh Hitori", "Hitori Goto", "Goto Hitori", "Hitori Gotou", "Gotou Hitori", "Bocchi", "Bocchi-chan", "後藤ひとり", "後藤 ひとり"], "tier": "bocchi" },
+        { "a": ["Nijika", "Nijika Ijichi", "Ijichi Nijika", "伊地知虹夏", "虹夏"], "tier": "ryo" },
+        { "a": ["Ryo", "Ryo Yamada", "Yamada Ryo", "Ryou", "Ryou Yamada", "Yamada Ryou", "山田リョウ", "リョウ"], "tier": "ryo" },
+        { "a": ["Ikuyo", "Ikuyo Kita", "Kita Ikuyo", "Kita", "Kita-chan", "喜多郁代", "喜多"], "tier": "ryo" },
+        { "a": ["Kikuri", "Kikuri Hiroi", "Hiroi Kikuri", "廣井きくり", "きくり"], "tier": "kita" },
+        { "a": ["Seika", "Seika Ijichi", "Ijichi Seika", "伊地知星歌", "星歌"], "tier": "kita" },
+        { "a": ["Futari", "Futari Gotoh", "Gotoh Futari", "Futari Goto", "Goto Futari", "後藤ふたり", "ふたり"], "tier": "kikuri" },
+        { "a": ["PA-san", "PA san", "PA", "PAさん"], "tier": "kikuri" },
+        { "a": ["Yoyoko", "Yoyoko Otsuki", "Otsuki Yoyoko", "Ootsuki Yoyoko", "Yoyoko Ootsuki", "大槻ヨヨコ", "ヨヨコ"], "tier": "kikuri" },
+        { "a": ["Eliza", "Eliza Shimizu", "Shimizu Eliza", "清水イライザ", "イライザ"], "tier": "kikuri" },
+        { "a": ["Shima", "Shima Iwashita", "Iwashita Shima", "岩下志麻", "志麻"], "tier": "kikuri" },
+        { "a": ["Jimihen", "JimiHen", "Jimi Hen", "ジミヘン"], "tier": "kikuri" },
+        { "a": ["Michiyo", "Michiyo Gotoh", "Gotoh Michiyo", "Michiyo Goto", "Goto Michiyo", "後藤美智代", "美智代"], "tier": "nijika" },
+        { "a": ["Naoki", "Naoki Gotoh", "Gotoh Naoki", "Naoki Goto", "Goto Naoki", "後藤直樹", "直樹"], "tier": "nijika" },
+        { "a": ["Akubi", "Akubi Hasegawa", "Hasegawa Akubi", "長谷川あくび", "あくび"], "tier": "nijika" },
+        { "a": ["Fuko", "Fuko Honjo", "Honjo Fuko", "Fuuko", "Fuuko Honjou", "Honjou Fuuko", "本城楓子", "楓子"], "tier": "nijika" },
+        { "a": ["Yuyu", "Yuyu Uchida", "Uchida Yuyu", "内田幽々", "幽々"], "tier": "nijika" },
+        { "a": ["Ginjiro", "Ginjiro Yoshida", "Yoshida Ginjiro", "Ginjirou", "Ginjirou Yoshida", "吉田銀次郎"], "tier": "nijika" },
+        { "a": ["Poison Yami", "Poison♡Yami", "ぽいずんやみ", "ぽいずん♡やみ"], "tier": "nijika" },
+        { "a": ["Miyako", "Miyako Shiba", "Shiba Miyako", "司馬都"], "tier": "nijika" }
+      ]
+    },
+    {
+      "q": "Name a Japanese voice actor from the Bocchi the Rock anime",
+      "answers": [
+        { "a": ["Yoshino", "Yoshino Aoyama", "Aoyama Yoshino", "青山吉能"], "tier": "bocchi" },
+        { "a": ["Sayumi", "Sayumi Suzushiro", "Suzushiro Sayumi", "鈴代紗弓"], "tier": "ryo" },
+        { "a": ["Saku", "Saku Mizuno", "Mizuno Saku", "水野朔"], "tier": "ryo" },
+        { "a": ["Ikumi", "Ikumi Hasegawa", "Hasegawa Ikumi", "長谷川育美"], "tier": "ryo" },
+        { "a": ["Sayaka", "Sayaka Senbongi", "Senbongi Sayaka", "千本木彩花"], "tier": "kita" },
+        { "a": ["Maaya", "Maaya Uchida", "Uchida Maaya", "内田真礼"], "tier": "kita" },
+        { "a": ["Kotori", "Kotori Koiwai", "Koiwai Kotori", "小岩井ことり"], "tier": "kikuri" },
+        { "a": ["Sally", "Sally Amaki", "Amaki Sally", "天城サリー"], "tier": "kikuri" },
+        { "a": ["Maki", "Maki Kawase", "Kawase Maki", "河瀬茉希"], "tier": "kikuri" },
+        { "a": ["Katsuyuki", "Katsuyuki Miura", "Miura Katsuyuki", "三浦勝之"], "tier": "nijika" },
+        { "a": ["Rie", "Rie Suegara", "Suegara Rie", "末柄里恵"], "tier": "nijika" },
+        { "a": ["Junji", "Junji Majima", "Majima Junji", "間島淳司"], "tier": "nijika" },
+        { "a": ["Misaki", "Misaki Watada", "Watada Misaki", "和多田美咲"], "tier": "nijika" },
+        { "a": ["Kana", "Kana Ichinose", "Ichinose Kana", "市ノ瀬加那"], "tier": "nijika" },
+        { "a": ["Miyuri", "Miyuri Shimabukuro", "Shimabukuro Miyuri", "島袋美由利"], "tier": "nijika" }
+      ]
+    },
+    {
+      "q": "Name an anime episode title (season 1)",
+      "answers": [
+        { "a": ["Lonely Rolling Bocchi", "Korogaru Bocchi", "転がるぼっち"], "tier": "bocchi" },
+        { "a": ["Bocchi the Rock", "ぼっち・ざ・ろっく！", "ぼっちざろっく"], "tier": "bocchi" },
+        { "a": ["Morning Light Falls on You", "Kimi ni Asa ga Furu", "君に朝が降る"], "tier": "ryo" },
+        { "a": ["See You Tomorrow", "Mata Ashita", "また明日"], "tier": "ryo" },
+        { "a": ["Enoshima Escar", "Enoshima Esukaa", "江ノ島エスカー"], "tier": "kita" },
+        { "a": ["Flightless Fish", "Tobenai Sakana", "飛べない魚"], "tier": "kita" },
+        { "a": ["Jumping Girl(s)", "Jumping Girls", "Jumping Girl", "ジャンピングガール(ズ)", "ジャンピングガールズ"], "tier": "kita" },
+        { "a": ["After Dark", "アフターダーク"], "tier": "kikuri" },
+        { "a": ["To Your House", "Kimi no Ie made", "君の家まで"], "tier": "kikuri" },
+        { "a": ["Be Right There", "Hasesanzu", "Hase Sanzu", "馳せサンズ"], "tier": "nijika" },
+        { "a": ["Eight Views", "Hakkei", "八景"], "tier": "nijika" },
+        { "a": ["Duodecimal Sunset", "Juunishinhou no Yuukei", "Junishinho no Yukei", "十二進法の夕景"], "tier": "nijika" }
+      ]
+    },
+    {
+      "q": "Name a real-life place that appears in Bocchi the Rock",
+      "answers": [
+        { "a": ["Shimokitazawa", "Shimokita", "下北沢"], "tier": "bocchi" },
+        { "a": ["Enoshima", "江ノ島"], "tier": "ryo" },
+        { "a": ["Shinjuku", "新宿"], "tier": "kita" },
+        { "a": ["Kanazawa Hakkei", "Kanazawa-Hakkei", "金沢八景"], "tier": "kita" },
+        { "a": ["Shelter", "Shimokitazawa Shelter", "下北沢SHELTER"], "tier": "kikuri" },
+        { "a": ["Ochanomizu", "御茶ノ水", "お茶の水"], "tier": "kikuri" },
+        { "a": ["Village Vanguard", "ヴィレッジヴァンガード"], "tier": "nijika" },
+        { "a": ["Senrogai", "Shimokita Senrogai", "下北線路街"], "tier": "nijika" },
+        { "a": ["Adrift", "ADRIFT"], "tier": "nijika" }
+      ]
+    },
+    {
+      "q": "Name a member of SICK HACK or SIDEROS",
+      "answers": [
+        { "a": ["Kikuri", "Kikuri Hiroi", "Hiroi Kikuri", "廣井きくり", "きくり"], "tier": "bocchi" },
+        { "a": ["Yoyoko", "Yoyoko Otsuki", "Otsuki Yoyoko", "Ootsuki Yoyoko", "Yoyoko Ootsuki", "大槻ヨヨコ", "ヨヨコ"], "tier": "ryo" },
+        { "a": ["Eliza", "Eliza Shimizu", "Shimizu Eliza", "清水イライザ", "イライザ"], "tier": "kita" },
+        { "a": ["Shima", "Shima Iwashita", "Iwashita Shima", "岩下志麻", "志麻"], "tier": "kita" },
+        { "a": ["Akubi", "Akubi Hasegawa", "Hasegawa Akubi", "長谷川あくび", "あくび"], "tier": "kikuri" },
+        { "a": ["Fuko", "Fuko Honjo", "Honjo Fuko", "Fuuko", "Fuuko Honjou", "Honjou Fuuko", "本城楓子", "楓子"], "tier": "nijika" },
+        { "a": ["Yuyu", "Yuyu Uchida", "Uchida Yuyu", "内田幽々", "幽々"], "tier": "nijika" }
+      ]
+    },
+    {
+      "q": "Name a drummer or bassist character",
+      "answers": [
+        { "a": ["Ryo", "Ryo Yamada", "Yamada Ryo", "Ryou", "Ryou Yamada", "Yamada Ryou", "山田リョウ", "リョウ"], "tier": "bocchi" },
+        { "a": ["Nijika", "Nijika Ijichi", "Ijichi Nijika", "伊地知虹夏", "虹夏"], "tier": "ryo" },
+        { "a": ["Kikuri", "Kikuri Hiroi", "Hiroi Kikuri", "廣井きくり", "きくり"], "tier": "kita" },
+        { "a": ["Shima", "Shima Iwashita", "Iwashita Shima", "岩下志麻", "志麻"], "tier": "kikuri" },
+        { "a": ["Akubi", "Akubi Hasegawa", "Hasegawa Akubi", "長谷川あくび", "あくび"], "tier": "nijika" },
+        { "a": ["Yuyu", "Yuyu Uchida", "Uchida Yuyu", "内田幽々", "幽々"], "tier": "nijika" }
+      ]
+    },
+    {
+      "q": "Name a member of the Gotoh family (pets count)",
+      "answers": [
+        { "a": ["Hitori", "Hitori Gotoh", "Gotoh Hitori", "Hitori Goto", "Goto Hitori", "Hitori Gotou", "Gotou Hitori", "Bocchi", "Bocchi-chan", "後藤ひとり", "後藤 ひとり"], "tier": "bocchi" },
+        { "a": ["Futari", "Futari Gotoh", "Gotoh Futari", "Futari Goto", "Goto Futari", "後藤ふたり", "ふたり"], "tier": "ryo" },
+        { "a": ["Jimihen", "JimiHen", "Jimi Hen", "ジミヘン"], "tier": "kikuri" },
+        { "a": ["Michiyo", "Michiyo Gotoh", "Gotoh Michiyo", "Michiyo Goto", "Goto Michiyo", "後藤美智代", "美智代"], "tier": "nijika" },
+        { "a": ["Naoki", "Naoki Gotoh", "Gotoh Naoki", "Naoki Goto", "Goto Naoki", "後藤直樹", "直樹"], "tier": "nijika" }
+      ]
+    },
+    {
+      "q": "Name a person on the manga or anime staff",
+      "answers": [
+        { "a": ["Aki Hamazi", "Hamazi Aki", "Aki Hamaji", "Hamaji Aki", "はまじあき"], "tier": "bocchi" },
+        { "a": ["Keiichiro", "Keiichiro Saito", "Saito Keiichiro", "Keiichirou Saitou", "Saitou Keiichirou", "斎藤圭一郎"], "tier": "kita" },
+        { "a": ["Erika", "Erika Yoshida", "Yoshida Erika", "吉田恵里香"], "tier": "kikuri" },
+        { "a": ["Kerorira", "けろりら"], "tier": "kikuri" },
+        { "a": ["Tomoki", "Tomoki Kikuya", "Kikuya Tomoki", "菊谷知樹"], "tier": "nijika" }
       ]
     }
   ]
