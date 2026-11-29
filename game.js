@@ -1,6 +1,7 @@
 let QUESTIONS = [];
 let deck = [];
 const ROUNDS = 6;
+const MAX_SONGS = 2;
 
 const TIERS = {
   bocchi:{label:"Bocchi", note:"common",    pts:1,  img:"krills/bocchi.png"},
@@ -27,7 +28,8 @@ function start(){
     const r = Math.floor(Math.random()*(n+1));
     [deck[n], deck[r]] = [deck[r], deck[n]];
   }
-  deck = deck.slice(0, ROUNDS);
+  let songs = 0;
+  deck = deck.filter(q => q.type !== "song" || ++songs <= MAX_SONGS).slice(0, ROUNDS);
   $("end").classList.add("hide");
   $("play").classList.remove("hide");
   show();
