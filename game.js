@@ -108,6 +108,7 @@ function drawDots(){
 
 function start(){
   halt();
+  $("cave").classList.remove("onmenu");
   i = 0; total = 0; log = [];
   $("score").textContent = "0pt";
   $("rimg").src = TIERS.bocchi.img;
@@ -142,7 +143,7 @@ function show(){
   $("bar").style.transform = "scaleX(1)";
   setDepth(depth);
   let left = COUNTDOWN;
-  const say = () => $("count").textContent = `diving - clock starts in ${left}`;
+  const say = () => $("count").textContent = `tuning up - clock starts in ${left}`;
   say();
   counter = setInterval(() => { if(--left > 0) say(); else begin(); }, 1000);
   skip = begin;
@@ -175,17 +176,18 @@ function clearHint(){
   $("inwrap").classList.remove("bad");
 }
 
-function shake(){
+function shake(message){
   const wrap = $("inwrap");
   wrap.classList.remove("bad");
   void wrap.offsetWidth;  // restarts the animation on repeated wrong guesses
   wrap.classList.add("bad");
   const guess = $("in").value.trim();
-  $("nope").textContent = guess ? `"${guess}" is not on the list, try again` : "type an answer first";
+  $("nope").textContent = message || (guess ? `"${guess}" is not on the list, try again` : "type an answer first");
   $("nope").classList.remove("hide");
 }
 
-// only valid answers dive: typos are offered as a correction, anything else shakes
+// only valid answers count: shortened or mistyped ones are offered as a correction,
+// anything else shakes
 function submit(){
   if(phase !== "answer") return;
   const item = deck[i], guess = $("in").value.trim();
@@ -194,12 +196,15 @@ function submit(){
   if(!norm(guess)){ clearHint(); shake(); return; }
   const hit = find(item, guess);
   if(hit){ answer(hit); return; }
-  const fix = suggest(item, guess);
   clearHint();
+  const starts = partial(item, guess);
+  if(starts.length > 1){ shake(`"${guess}" fits more than one answer, type more`); return; }
+  const fix = starts[0] || suggest(item, guess)?.entry;
   if(!fix){ shake(); return; }
-  $("in").value = fix.alias;
+  const full = fix.a[0];
+  $("in").value = full;
   $("old").textContent = guess;
-  $("new").textContent = fix.alias;
+  $("new").textContent = full;
   $("hint").classList.remove("hide");
 }
 
@@ -228,7 +233,8 @@ function countUp(el, from, to, ms, write){
 
 // hit is the matched answer, or null when the timer ran out (the only way to miss)
 function answer(hit){
-  const guess = hit ? $("in").value.trim() : "(no answer)";
+  // nicknames and other spellings are shown as the main name
+  const guess = hit ? hit.a[0] : "(no answer)";
   halt();
   clearHint();
   phase = "dive";
@@ -340,6 +346,7 @@ function menu(){
   phase = "menu";
   for(const id of ["hud","play","end","surfacing","marks"]) $(id).classList.add("hide");
   $("menu").classList.remove("hide");
+  $("cave").classList.add("onmenu");
   setDepth(0);
   $("start").focus({preventScroll:true});
 }
@@ -399,12 +406,20 @@ function makeDust(){
   }).join("");
 }
 
+// Doritos tumbling behind the band on the main menu
+function makeRain(){
+  $("rain").innerHTML = Array.from({length:14}, (_,n) => {
+    const size = 14 + Math.random()*30, secs = 5 + Math.random()*7;
+    return `<img src="${TIERS.nijika.img}" alt="" style="left:${(n + Math.random())*100/14}%;width:${size}px;animation-duration:${secs}s;animation-delay:-${Math.random()*secs}s">`;
+  }).join("");
+}
+
 function fail(message){
   $("error").textContent = message;
 }
 
 $("go").onclick = submit;
-// keeps the mobile keyboard open when DIVE is tapped
+// keeps the mobile keyboard open when STRUM is tapped
 $("go").addEventListener("pointerdown", e => e.preventDefault());
 $("in").addEventListener("input", clearHint);
 $("start").onclick = start;
@@ -438,6 +453,7 @@ window.visualViewport?.addEventListener("scroll", fit);
 new ResizeObserver(() => setDepth(depth)).observe($("stage"));
 makeCave();
 makeDust();
+makeRain();
 fit();
 menu();
 

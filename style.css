@@ -22,6 +22,7 @@ img{image-rendering:pixelated;display:block}
 .ledge.left{left:0}
 .ledge.right{right:30px}
 .ledge.right img{scale:-1 1}
+.onmenu .ledge{display:none}
 .mark{position:absolute;right:0;width:14px;border-top:2px solid rgba(255,255,255,.35);font-size:8px;color:rgba(255,255,255,.5);display:flex;justify-content:flex-end}
 .mark{white-space:nowrap;line-height:2.2}
 .fact{position:absolute;left:0;right:0;text-align:center;font-size:8px;color:rgba(255,255,255,.4)}
@@ -131,17 +132,34 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .surfacing{flex:1;display:flex;align-items:center;justify-content:center;letter-spacing:.3em;animation:blink 1s infinite;text-shadow:2px 2px 0 rgba(0,0,0,.6)}
 #again,#tomenu{flex:none}
 #tomenu{margin-top:8px;background:transparent;color:var(--fg)}
-#menu{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;text-align:center}
-h1{animation:float 3s ease-in-out infinite;margin:0;font-size:clamp(18px,7vw,32px);font-weight:400;color:var(--accent);text-shadow:3px 3px 0 rgba(0,0,0,.5)}
-#start{min-width:180px;animation:glow 1.6s ease-in-out infinite}
-@keyframes glow{50%{transform:scale(1.07);box-shadow:0 0 22px #fff}}
+#menu{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(3.5vh,28px);text-align:center}
+/* the menu is a little concert: spotlights, falling Doritos and the band on stage */
+.show{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,#6a2b6e 0,#2c1238 45%,#12081a 100%)}
+.beam{position:absolute;top:-8%;left:-5%;width:55%;height:95%;background:linear-gradient(rgba(255,110,190,.5),rgba(255,110,190,0));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;animation:sway 4s ease-in-out infinite alternate}
+.beam+.beam{left:auto;right:-5%;background:linear-gradient(rgba(110,190,255,.45),rgba(110,190,255,0));animation-delay:-4s}
+@keyframes sway{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+#rain img{position:absolute;top:-60px;opacity:.5;animation:tumble linear infinite}
+@keyframes tumble{to{transform:translateY(calc(100vh + 120px)) rotate(360deg)}}
+.tagline{margin:0;font-size:10px;color:#ffc9e4;letter-spacing:.15em}
+.band{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:440px;padding-bottom:18px}
+/* the stage they stand on */
+.band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:repeating-linear-gradient(90deg,#8a5636 0 46px,#6f422a 46px 50px);border-top:4px solid #c98a52;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.band img{position:relative;z-index:1;width:19%;max-height:16vh;object-fit:contain;animation:hop .9s ease-in-out infinite}
+.band img:nth-child(3){width:28%;max-height:23vh;filter:drop-shadow(0 0 14px var(--accent))}
+.band img:nth-child(2),.band img:nth-child(4){animation-delay:-.3s}
+.band img:nth-child(1),.band img:nth-child(5){animation-delay:-.6s}
+@keyframes hop{50%{transform:translateY(-10px) rotate(5deg)}}
+h1{animation:float 3s ease-in-out infinite;margin:0;font-size:clamp(28px,min(11vw,9vh),56px);line-height:1.25;font-weight:400;color:var(--accent);text-shadow:4px 4px 0 #d6317f,8px 8px 0 rgba(0,0,0,.5)}
+h1 span{display:block}
+h1 span:first-child{font-size:1.25em;color:#fff}
+#start{flex:none;min-width:220px;height:56px;font-size:16px;background:var(--accent);border-color:#fff;box-shadow:0 6px 0 #d6317f;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.07);box-shadow:0 6px 0 #d6317f,0 0 26px var(--accent)}}
 button:disabled{opacity:.4;cursor:default;animation:none!important}
 @keyframes float{50%{transform:translateY(-8px)}}
-#menu h1{background:var(--panel);padding:14px 10px}
 .hint{background:var(--panel);padding:6px 8px;margin-bottom:6px;font-size:10px;overflow-wrap:anywhere}
 .hint .new{color:#5cb8ff}
 /* wrong guess: the answer box shakes and turns red */
-#inwrap.bad{animation:shake .4s}
+#inwrap.bad>*{animation:shake .4s}
 #inwrap.bad input{border-color:var(--warn)}
 .row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:2px solid rgba(255,255,255,.12);font-size:10px}
 .row img,.row i{width:28px;flex:none;text-align:center;font-style:normal}
@@ -153,4 +171,4 @@ button:disabled{opacity:.4;cursor:default;animation:none!important}
 /* short screens, or the keyboard is open */
 @media (max-height:700px){.chart{display:none}}
 @media (max-height:500px){.q{font-size:10px;min-height:5.1em}.card{padding:4px 10px}.top{margin-bottom:4px}.hud{margin-bottom:4px}.hint,.nope{font-size:8px;line-height:1.4;padding:3px 6px;margin-bottom:4px}.bottom{height:96px}.hud{font-size:12px}.box{padding:2px 8px}.res .pts{font-size:16px}.res .sub{display:none}.diver{width:44px;height:44px;margin-left:-22px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.speck,.puff{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.speck,.puff,#rain{display:none}}

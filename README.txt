@@ -27,7 +27,7 @@ tier is one of: bocchi, ryo, kita, kikuri, nijika. Unlisted answers score 0.
 Going down
 Bocchi 10, Ryo 35, Kita 60, Kikuri 85, Nijika 100 points. Each point takes
 you down 10 m. 25 seconds per question; running out is the only way to miss.
-A wrong guess just shakes. A typo is autocorrected: press DIVE again to
+A wrong guess just shakes. A typo is autocorrected: press STRUM again to
 accept it.
 
 Animations

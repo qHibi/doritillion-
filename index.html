@@ -19,8 +19,13 @@
 <div id="alarm" aria-hidden="true"></div>
 <main id="app">
   <div id="menu">
-    <h1>DORITILLION</h1>
-    <button id="start" disabled>DIVE</button>
+    <div class="show" aria-hidden="true"><i class="beam"></i><i class="beam"></i><div id="rain"></div></div>
+    <h1><span>DORI</span><span>TILLION</span></h1>
+    <p class="tagline">the girls band quiz</p>
+    <div class="band" aria-hidden="true">
+      <img src="krills/bocchi.png" alt=""><img src="krills/ryo.png" alt=""><img src="krills/nijika.png" alt=""><img src="krills/kita.png" alt=""><img src="krills/kikuri.png" alt="">
+    </div>
+    <button id="start" disabled>STRUM</button>
     <div class="sub" id="error" role="alert"></div>
   </div>
   <div class="hud hide" id="hud">
@@ -49,7 +54,7 @@
       <div class="hint hide" id="hint" aria-live="polite">'<span id="old"></span>' is autocorrected to <span class="new" id="new"></span></div>
       <div id="inwrap">
         <input id="in" type="text" aria-label="Your answer" placeholder="type one answer" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <button id="go">DIVE</button>
+        <button id="go">STRUM</button>
       </div>
       <button class="hide" id="next">NEXT</button>
     </div>
@@ -61,7 +66,7 @@
     <div class="sub" id="totalpts"></div>
     <div class="chart" id="chart" aria-hidden="true"></div>
     <div class="recap" id="recap"></div>
-    <button id="again">DIVE AGAIN</button>
+    <button id="again">ENCORE</button>
     <button id="tomenu">MENU</button>
   </div>
 </main>

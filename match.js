@@ -56,6 +56,21 @@ function find(item, guess){
   return item.answers.find(x => x.a.some(n => key(n) === g)) || null;
 }
 
+// words too vague to stand for a longer answer
+const VAGUE = new Set(["the","and","for","name","new","girls","band","song","anime","love","girl"]);
+
+// answers that begin with exactly these whole words, e.g. "toei" for "Toei Animation"
+function partial(item, guess){
+  const g = norm(guess).replace(/^the /,"");
+  const short = /[^a-z0-9 ]/.test(g) ? 2 : 3;
+  if(g.length < short || VAGUE.has(g)) return [];
+  const digits = s => (s.match(/\d+/g) || []).join();
+  return item.answers.filter(x => x.a.some(alias => {
+    const t = norm(alias).replace(/^the /,"");
+    return t.startsWith(g + " ") && digits(t) === digits(g);
+  }));
+}
+
 // the single closest answer, or null when nothing is close or two answers tie
 function suggest(item, guess){
   let best = null, score = Infinity, tied = false;
