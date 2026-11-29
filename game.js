@@ -1,6 +1,6 @@
 let QUESTIONS = [];
 let deck = [];
-const ROUNDS = 6;
+const ROUNDS = 7;
 const MAX_SONGS = 2;
 const SECONDS = 25;        // time limit per question
 const METRES_PER_POINT = 10;
@@ -19,9 +19,6 @@ const TIERS = {
 const $ = id => document.getElementById(id);
 // strips accents and punctuation but keeps Japanese text (including dakuten)
 const norm = s => String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f'’]/g,"").normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim();
-
-$("legend").innerHTML = Object.values(TIERS).map(t =>
-  `<div><img src="${t.img}" alt="">${t.label}<br>${t.pts}pt</div>`).join("");
 
 let i, total, log;
 let depth = 0, frame = 0, ticker = 0, deadline = 0, skipDive = null;
@@ -43,7 +40,13 @@ function setDepth(m){
   document.documentElement.style.setProperty("--water", waterColour(m));
   $("depth").textContent = metres(m);
   $("zone").textContent = ZONES.filter(z => m >= z[0]).at(-1)[1];
-  const mid = innerHeight*0.55, span = innerHeight/PX_PER_METRE;
+  // the krill starts at the top of the stage and works its way down all game
+  const stage = $("stage"), diver = $("diver");
+  const deepest = (deck.length || ROUNDS) * TIERS.nijika.pts * METRES_PER_POINT;
+  const y = 6 + Math.min(1, m/deepest) * Math.max(0, stage.clientHeight - diver.offsetHeight - 12);
+  diver.style.top = y + "px";
+  // depth markers line up with the krill, so it sits exactly at its depth
+  const mid = stage.getBoundingClientRect().top + y + diver.offsetHeight/2, span = innerHeight/PX_PER_METRE;
   let html = "";
   for(let d = Math.max(0, Math.floor((m-span)/100)*100); d <= m+span; d += 100)
     html += `<div class="mark" style="top:${mid + (d-m)*PX_PER_METRE}px">${metres(d)}</div>`;
@@ -53,9 +56,9 @@ function setDepth(m){
 function start(){
   i = 0; total = 0; log = [];
   cancelAnimationFrame(frame);
-  setDepth(0);
   $("score").textContent = "0pt";
-  $("diver").classList.add("hide");
+  $("rimg").src = TIERS.bocchi.img;
+  $("rimg").alt = "";
   deck = [...QUESTIONS];
   for(let n = deck.length-1; n > 0; n--){
     const r = Math.floor(Math.random()*(n+1));
@@ -64,7 +67,9 @@ function start(){
   let songs = 0;
   deck = deck.filter(q => q.type !== "song" || ++songs <= MAX_SONGS).slice(0, ROUNDS);
   $("end").classList.add("hide");
+  $("marks").classList.remove("hide");
   $("play").classList.remove("hide");
+  setDepth(0);
   show();
 }
 
@@ -74,7 +79,7 @@ function show(){
   $("q").textContent = item.q;
   $("res").classList.add("hide");
   $("inwrap").classList.remove("hide");
-  $("stage").className = "stage idle";
+  $("stage").className = "stage";
   $("in").value = "";
   $("in").focus();
   deadline = performance.now() + SECONDS*1000;
@@ -122,20 +127,19 @@ function answer(timedOut){
     $("res").classList.remove("hide");
     $("res").className = "res" + (t ? "" : " miss") + (hit?.tier === "nijika" ? " best" : "");
     $("rpts").textContent = t ? `${t.label.toUpperCase()} +${pts}` : timedOut ? "TIME'S UP +0" : "MISS +0";
-    $("rsub").textContent = t ? `${t.note} · ${guess} · sank ${metres(sink)}` : guess;
+    $("rsub").textContent = t ? `${t.note} · ${guess}` : guess;
     $("score").textContent = total + "pt";
     $("next").textContent = (i >= deck.length-1) ? "FINISH" : "NEXT";
     $("next").focus({preventScroll:true});
   };
 
-  if(!t){ $("diver").classList.add("hide"); reveal(); return; }
+  if(!t){ reveal(); return; }  // the krill stays where it is
   $("rimg").src = t.img;
   $("rimg").alt = t.label + " krill";
-  $("diver").classList.remove("hide");
   dive(depth, depth + sink, 800 + pts*20, hit.tier === "nijika", reveal);
 }
 
-// the krill drops in from the top of the stage while the ocean scrolls past
+// the krill swims on from where it stopped while the ocean scrolls past
 function dive(from, to, ms, best, done){
   const stage = $("stage"), diver = $("diver");
   stage.className = "stage diving";
@@ -155,8 +159,7 @@ function dive(from, to, ms, best, done){
     if(k === 1) return finishDive();
     const ease = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k+2, 3)/2;
     setDepth(from + (to-from)*ease);
-    const drop = -stage.clientHeight*0.5 * Math.pow(1-k, 3);
-    diver.style.transform = `translate(${Math.sin(k*Math.PI*4)*24*(1-k)}px, ${drop}px)`;
+    diver.style.transform = `translateX(${Math.sin(k*Math.PI*4)*20*(1-k)}px)`;
     frame = requestAnimationFrame(step);
   };
   frame = requestAnimationFrame(step);
@@ -170,6 +173,7 @@ function next(){
 function finish(){
   $("play").classList.add("hide");
   $("end").classList.remove("hide");
+  $("marks").classList.add("hide");  // keep the recap easy to read
   $("total").textContent = metres(total*METRES_PER_POINT);
   $("totalpts").textContent = total + "pt";
   $("recap").innerHTML = log.map(l =>
@@ -203,9 +207,20 @@ $("stage").addEventListener("click", () => skipDive?.());
 document.addEventListener("keydown", e => {
   if(e.key==="Enter" && !e.repeat && !e.defaultPrevented && skipDive){ e.preventDefault(); skipDive(); }
 });
-addEventListener("resize", () => setDepth(depth));
+function fit(){
+  const view = window.visualViewport;
+  const root = document.documentElement.style;
+  root.setProperty("--height", (view ? view.height : innerHeight) + "px");
+  root.setProperty("--top", (view ? view.offsetTop : 0) + "px");
+  setDepth(depth);
+}
+addEventListener("resize", fit);
+window.visualViewport?.addEventListener("resize", fit);
+window.visualViewport?.addEventListener("scroll", fit);
+// re-place the krill whenever the water area changes size (e.g. a longer question)
+new ResizeObserver(() => setDepth(depth)).observe($("stage"));
 makeBubbles();
-setDepth(0);
+fit();
 
 fetch("questions.json")
   .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
@@ -213,7 +228,7 @@ fetch("questions.json")
     QUESTIONS = d.questions || [];
     if(QUESTIONS.length === 0){
       fail("No questions yet. Add them to questions.json.");
-      $("prog").textContent = "0/6";
+      $("prog").textContent = `0/${ROUNDS}`;
     }else start();
   })
   .catch(() => fail("Could not load questions.json. Run a local server (see README)."));

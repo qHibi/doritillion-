@@ -18,7 +18,7 @@ questions.json format
     }
   ]
 }
-Each game picks 6 questions at random (ROUNDS in game.js).
+Each game picks 7 questions at random (ROUNDS in game.js).
 Add "type": "song" to a song question; at most 2 appear per game (MAX_SONGS).
 tier is one of: bocchi, ryo, kita, kikuri, nijika. Unlisted answers score 0.
 

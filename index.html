@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Doritillion</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -12,8 +12,7 @@
   <div id="marks"></div>
   <div id="bubbles"></div>
 </div>
-<main>
-  <div class="legend" id="legend"></div>
+<main id="app">
   <div class="hud">
     <div><small>DEPTH</small><span id="depth">0m</span></div>
     <div class="right"><small id="zone">SUNLIGHT</small><span id="score">0pt</span></div>
@@ -22,17 +21,19 @@
     <div class="top"><span id="prog"></span><span id="secs"></span></div>
     <div class="timer" id="timer"><div id="bar"></div></div>
     <div class="q" id="q"></div>
-    <div id="inwrap">
-      <input id="in" type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button id="go">DIVE</button>
-    </div>
     <div class="stage" id="stage">
-      <div class="diver hide" id="diver"><img id="rimg" alt=""></div>
+      <div class="diver" id="diver"><img id="rimg" src="krills/bocchi.png" alt=""></div>
     </div>
-    <div class="res hide" id="res" aria-live="polite">
-      <div class="pts" id="rpts"></div>
-      <div class="sub" id="rsub"></div>
-      <button id="next">NEXT</button>
+    <div class="bottom">
+      <div id="inwrap">
+        <input id="in" type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button id="go">DIVE</button>
+      </div>
+      <div class="res hide" id="res" aria-live="polite">
+        <div class="pts" id="rpts"></div>
+        <div class="sub" id="rsub"></div>
+        <button id="next">NEXT</button>
+      </div>
     </div>
   </div>
   <div id="end" class="hide">
