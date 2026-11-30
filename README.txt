@@ -56,6 +56,7 @@ The character's name and band are shown next to you and on every result, in a
 colour taken from their hair (for dark or white hair, the accent colour, e.g. red
 for Ran Mitake).
 To add a character: put a png in krills/ and add a line to characters.js.
+Only the bands in BANDS_ON (bottom of characters.js) can be picked.
 
 When time runs out
 Whatever is typed in the box is played if it matches an answer or autocorrects to

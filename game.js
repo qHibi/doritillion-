@@ -27,7 +27,7 @@ const DORITO = "krills/nijika-ijichi-kessoku-band.png";  // the chips in the cav
 
 // ----- character selection: saved in the browser -----
 const CAST_KEY = "doritillion.cast";
-const charOf = id => CHARACTERS.find(c => c.id === id);
+const charOf = id => PICKABLE.find(c => c.id === id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const defaultCast = () => ({
   mode:"best",                       // "best": the best tier so far this run, "constant": always the same character
@@ -196,9 +196,9 @@ function openPick(target, title){
   pickFor = target;
   $("picktitle").textContent = title;
   const now = target.kind === "tier" ? cast.tiers[target.key] : target.kind === "diver" ? cast.constant : null;
-  const bands = [...new Set(CHARACTERS.map(c => c.band))];
+  const bands = [...new Set(PICKABLE.map(c => c.band))];
   $("pickgrid").innerHTML = bands.map(b =>
-    `<h3>${esc(b)}</h3><div class="grid">` + CHARACTERS.filter(c => c.band === b).map(c =>
+    `<h3>${esc(b)}</h3><div class="grid">` + PICKABLE.filter(c => c.band === b).map(c =>
       `<button class="char${c.id === now ? " now" : ""}" data-id="${esc(c.id)}" style="--hair:${c.colour}"><img src="krills/${esc(c.id)}.png" alt=""><span>${esc(c.name)}</span></button>`
     ).join("") + `</div>`).join("");
   showCast("pick");

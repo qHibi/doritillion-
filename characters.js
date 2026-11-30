@@ -63,3 +63,8 @@ const CHARACTERS = [
   {id:"uika-misumi-ave-mujica", name:"Uika Misumi", short:"Uika", band:"Ave Mujica", colour:"#a85fd8"},
   {id:"mutsumi-wakaba-ave-mujica", name:"Mutsumi Wakaba", short:"Mutsumi", band:"Ave Mujica", colour:"#e8e0d0"},
 ];
+
+// The bands that are switched on. Anyone from another band is hidden (their line and picture
+// stay): add the band here to bring it back.
+const BANDS_ON = ["Kessoku Band","Sick Hack","K-On!","Afterglow","RAISE A SUILEN","Ave Mujica"];
+const PICKABLE = CHARACTERS.filter(c => BANDS_ON.includes(c.band));
