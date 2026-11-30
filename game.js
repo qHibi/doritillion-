@@ -15,11 +15,11 @@ const FACTS = [[150,"daylight is gone"],[330,"Cave of Swallows, Mexico"],[1000,"
   [2200,"deepest known cave"],[4000,"deepest mines reach here"],[6000,"Dorito country"]];
 
 const TIERS = {
-  bocchi:{label:"Bocchi", note:"common",    pts:10,  img:"krills/bocchi.png", colour:"#ff5cab", escort:0},
-  ryo:   {label:"Ryo",    note:"uncommon",  pts:35,  img:"krills/ryo.png",    colour:"#7d97ff", escort:3},
-  kita:  {label:"Kita",   note:"rare",      pts:60,  img:"krills/kita.png",   colour:"#ff6272", escort:4},
-  kikuri:{label:"Kikuri", note:"deep cut",  pts:85,  img:"krills/kikuri.png", colour:"#bd80ff", escort:5},
-  nijika:{label:"Nijika", note:"doritillion",  pts:100, img:"krills/nijika.png", colour:"#ffc14d", escort:7}
+  bocchi:{label:"Bocchi", note:"common",    pts:10,  img:"krills/hitori-gotoh-kessoku-band.png", colour:"#ff5cab", escort:0},
+  ryo:   {label:"Ryo",    note:"uncommon",  pts:35,  img:"krills/ryo-yamada-kessoku-band.png",    colour:"#7d97ff", escort:3},
+  kita:  {label:"Kita",   note:"rare",      pts:60,  img:"krills/kita-ikuyo-kessoku-band.png",   colour:"#ff6272", escort:4},
+  kikuri:{label:"Kikuri", note:"deep cut",  pts:85,  img:"krills/kikuri-hiroi-sick-hack.png", colour:"#bd80ff", escort:5},
+  nijika:{label:"Nijika", note:"doritillion",  pts:100, img:"krills/nijika-ijichi-kessoku-band.png", colour:"#ffc14d", escort:7}
 };
 
 const $ = id => document.getElementById(id);
