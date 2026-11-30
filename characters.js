@@ -57,14 +57,20 @@ const CHARACTERS = [
   {id:"anon-chihaya-mygo", name:"Anon Chihaya", short:"Anon", band:"MyGO!!!!!", colour:"#e08a8a"},
   {id:"soyo-nagasaki-mygo", name:"Soyo Nagasaki", short:"Soyo", band:"MyGO!!!!!", colour:"#d89aa8"},
   {id:"rana-kaname-mygo", name:"Rana Kaname", short:"Rana", band:"MyGO!!!!!", colour:"#aedcbf"},
-  {id:"sakiko-togawa-ave-mujica", name:"Sakiko Togawa", short:"Sakiko", band:"Ave Mujica", colour:"#b494ab"},
-  {id:"umiri-yahata-ave-mujica", name:"Umiri Yahata", short:"Umiri", band:"Ave Mujica", colour:"#c8c0e6"},
-  {id:"nyamu-yutenji-ave-mujica", name:"Nyamu Yutenji", short:"Nyamu", band:"Ave Mujica", colour:"#e8c68e"},
-  {id:"uika-misumi-ave-mujica", name:"Uika Misumi", short:"Uika", band:"Ave Mujica", colour:"#a85fd8"},
+  {id:"sakiko-togawa-ave-mujica", name:"Sakiko Togawa", short:"Sakiko", band:"Ave Mujica", colour:"#b9b4ee"},
+  {id:"umiri-yahata-ave-mujica", name:"Umiri Yahata", short:"Umiri", band:"Ave Mujica", colour:"#b494ab"},
+  {id:"nyamu-yutenji-ave-mujica", name:"Nyamu Yutenji", short:"Nyamu", band:"Ave Mujica", colour:"#a85fd8"},
+  {id:"uika-misumi-ave-mujica", name:"Uika Misumi", short:"Uika", band:"Ave Mujica", colour:"#e8c68e"},
   {id:"mutsumi-wakaba-ave-mujica", name:"Mutsumi Wakaba", short:"Mutsumi", band:"Ave Mujica", colour:"#e8e0d0"},
+  {id:"nina-iseri-togenashi-togeari", name:"Nina Iseri", short:"Nina", band:"Togenashi Togeari", colour:"#d8707f"},
+  {id:"momoka-kawaragi-togenashi-togeari", name:"Momoka Kawaragi", short:"Momoka", band:"Togenashi Togeari", colour:"#e6dde4"},
+  {id:"subaru-awa-togenashi-togeari", name:"Subaru Awa", short:"Subaru", band:"Togenashi Togeari", colour:"#8fa3c9"},
+  {id:"tomo-ebizuka-togenashi-togeari", name:"Tomo Ebizuka", short:"Tomo", band:"Togenashi Togeari", colour:"#c3a6ff"},
+  {id:"rupa-togenashi-togeari", name:"Rupa", short:"Rupa", band:"Togenashi Togeari", colour:"#b5ac98"},
 ];
 
 // The bands that are switched on. Anyone from another band is hidden (their line and picture
 // stay): add the band here to bring it back.
-const BANDS_ON = ["Kessoku Band","Sick Hack","K-On!","Afterglow","RAISE A SUILEN","Ave Mujica"];
+const BANDS_ON = ["Kessoku Band","Sick Hack","K-On!","Afterglow","RAISE A SUILEN","Ave Mujica",
+  "Togenashi Togeari"];
 const PICKABLE = CHARACTERS.filter(c => BANDS_ON.includes(c.band));
