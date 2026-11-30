@@ -14,18 +14,54 @@ const COUNTDOWN = 3;       // seconds to read the question before the clock star
 const FACTS = [[150,"daylight is gone"],[330,"Cave of Swallows, Mexico"],[1000,"something smells cheesy"],
   [2200,"deepest known cave"],[4000,"deepest mines reach here"],[6000,"Dorito country"]];
 
+// the five tiers. Which character stands for each tier is chosen on the menu (see CHARACTERS in characters.js)
+const TIER_KEYS = ["bocchi","ryo","kita","kikuri","nijika"];
 const TIERS = {
-  bocchi:{label:"Bocchi", note:"common",    pts:10,  img:"krills/hitori-gotoh-kessoku-band.png", colour:"#ff5cab", escort:0},
-  ryo:   {label:"Ryo",    note:"uncommon",  pts:35,  img:"krills/ryo-yamada-kessoku-band.png",    colour:"#7d97ff", escort:3},
-  kita:  {label:"Kita",   note:"rare",      pts:60,  img:"krills/kita-ikuyo-kessoku-band.png",   colour:"#ff6272", escort:4},
-  kikuri:{label:"Kikuri", note:"deep cut",  pts:85,  img:"krills/kikuri-hiroi-sick-hack.png", colour:"#bd80ff", escort:5},
-  nijika:{label:"Nijika", note:"doritillion",  pts:100, img:"krills/nijika-ijichi-kessoku-band.png", colour:"#ffc14d", escort:7}
+  bocchi:{note:"common",     pts:10,  escort:0, def:"hitori-gotoh-kessoku-band"},
+  ryo:   {note:"uncommon",   pts:35,  escort:3, def:"ryo-yamada-kessoku-band"},
+  kita:  {note:"rare",       pts:60,  escort:4, def:"kita-ikuyo-kessoku-band"},
+  kikuri:{note:"deep cut",   pts:85,  escort:5, def:"kikuri-hiroi-sick-hack"},
+  nijika:{note:"doritillion",pts:100, escort:7, def:"nijika-ijichi-kessoku-band"}
 };
+const DORITO = "krills/nijika-ijichi-kessoku-band.png";  // the chips in the cave and on the menu, whoever you pick
+
+// ----- character selection: saved in the browser -----
+const CAST_KEY = "doritillion.cast";
+const charOf = id => CHARACTERS.find(c => c.id === id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const defaultCast = () => ({
+  mode:"best",                       // "best": the best tier so far this run, "constant": always the same character
+  constant:TIERS.bocchi.def,
+  tiers:Object.fromEntries(TIER_KEYS.map(k => [k, TIERS[k].def]))
+});
+function loadCast(){
+  const cast = defaultCast();
+  try{
+    const saved = JSON.parse(localStorage.getItem(CAST_KEY) || "{}");
+    if(saved.mode === "constant") cast.mode = "constant";
+    if(charOf(saved.constant)) cast.constant = saved.constant;
+    for(const k of TIER_KEYS) if(charOf(saved.tiers?.[k])) cast.tiers[k] = saved.tiers[k];
+  }catch{}
+  return cast;
+}
+let cast = loadCast();
+function saveCast(){
+  try{ localStorage.setItem(CAST_KEY, JSON.stringify(cast)); }catch{}
+}
+// copies the chosen characters into the tiers (label, name, band, picture, hair colour)
+function applyTiers(){
+  for(const k of TIER_KEYS){
+    const c = charOf(cast.tiers[k]);
+    Object.assign(TIERS[k], {char:c, label:c.short, name:c.name, band:c.band, img:"krills/" + c.id + ".png", colour:c.colour});
+  }
+}
+applyTiers();
 
 const $ = id => document.getElementById(id);
 let i, total, log;
 let warned = 0;
 let depth = 0, frame = 0, scoreFrame = 0, ticker = 0, counter = 0, deadline = 0;
+let best = null;           // the best tier hit so far this run
 let phase = "menu";        // menu, count, answer, dive, result, surface, end
 let skip = null;           // finishes the current animation early
 let tierLines = [];        // where each tier would land during a dive
@@ -108,14 +144,85 @@ function drawDots(){
   }).join("");
 }
 
+// the character on screen: the best tier hit so far this run, or the same one all the time
+function diverChar(){
+  if(cast.mode === "constant") return charOf(cast.constant);
+  return TIERS[best || "bocchi"].char;
+}
+// picture and nameplate (name and band, in the hair colour)
+function showDiver(){
+  const c = diverChar();
+  $("rimg").src = "krills/" + c.id + ".png";
+  $("rimg").alt = c.name;
+  $("plate").style.setProperty("--hair", c.colour);
+  $("pname").textContent = c.name;
+  $("pband").textContent = c.band;
+}
+
+// puts the chosen characters everywhere that shows a tier: the menu friends and the cave ledges
+function applyCast(){
+  applyTiers();
+  for(const img of document.querySelectorAll(".friend[data-tier]")) img.src = TIERS[img.dataset.tier].img;
+  for(const l of ledges) l.div.firstChild.src = TIERS[l.name].img;
+  showDiver();
+}
+
+// ----- the CHARACTERS box -----
+let pickFor = null;   // what the picker is choosing for: {kind:"tier",key} | {kind:"all"} | {kind:"diver"}
+
+function who(c){
+  return `<span class="who"><b>${esc(c.name)}</b><small>${esc(c.band)}</small></span>`;
+}
+function renderCast(){
+  $("tierlist").innerHTML = TIER_KEYS.map(k => {
+    const t = TIERS[k];
+    return `<button class="slot" data-tier="${k}" style="--hair:${t.colour}"><img src="${t.img}" alt="">${who(t.char)}<em>${t.note}<br>${t.pts}pt</em></button>`;
+  }).join("");
+  for(const b of document.querySelectorAll("#modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === cast.mode));
+  const c = charOf(cast.constant);
+  $("diverrow").classList.toggle("hide", cast.mode !== "constant");
+  $("diverpick").style.setProperty("--hair", c.colour);
+  $("diverpick").innerHTML = `<img src="krills/${c.id}.png" alt="">${who(c)}`;
+  $("modenote").textContent = cast.mode === "best"
+    ? "you start as the first tier's character and change to the best tier you hit"
+    : "you are the same character all game";
+}
+function showCast(view){
+  $("castmain").classList.toggle("hide", view !== "main");
+  $("castpick").classList.toggle("hide", view !== "pick");
+  $("castbox").scrollTop = 0;
+}
+function openPick(target, title){
+  pickFor = target;
+  $("picktitle").textContent = title;
+  const now = target.kind === "tier" ? cast.tiers[target.key] : target.kind === "diver" ? cast.constant : null;
+  const bands = [...new Set(CHARACTERS.map(c => c.band))];
+  $("pickgrid").innerHTML = bands.map(b =>
+    `<h3>${esc(b)}</h3><div class="grid">` + CHARACTERS.filter(c => c.band === b).map(c =>
+      `<button class="char${c.id === now ? " now" : ""}" data-id="${esc(c.id)}" style="--hair:${c.colour}"><img src="krills/${esc(c.id)}.png" alt=""><span>${esc(c.name)}</span></button>`
+    ).join("") + `</div>`).join("");
+  showCast("pick");
+  Sound.play("open");
+}
+function choose(id){
+  if(pickFor.kind === "tier") cast.tiers[pickFor.key] = id;
+  else if(pickFor.kind === "all") for(const k of TIER_KEYS) cast.tiers[k] = id;
+  else cast.constant = id;
+  saveCast();
+  applyCast();
+  renderCast();
+  showCast("main");
+  Sound.play("tap");
+}
+
 function start(){
   halt();
   Sound.play("perform");
   FX.wipe();
   i = 0; total = 0; log = [];
   $("score").textContent = "0pt";
-  $("rimg").src = TIERS.bocchi.img;
-  $("rimg").alt = "";
+  best = null;
+  showDiver();
   deck = [...QUESTIONS];
   for(let n = deck.length-1; n > 0; n--){
     const r = Math.floor(Math.random()*(n+1));
@@ -189,7 +296,7 @@ function tick(){
   $("bar").style.transform = `scaleX(${left/SECONDS})`;
   $("play").classList.toggle("low", left <= 7);
   $("alarm").className = left <= 5 ? "on" : "";
-  if(left === 0) answer(null);
+  if(left === 0) timeUp();
 }
 
 function clearHint(){
@@ -210,21 +317,31 @@ function shake(message){
   FX.quake($("play"), 5);
 }
 
+// what a typed guess stands for: an exact answer (hit), a shortened or mistyped one (fix),
+// or nothing / too many things (neither)
+function lookup(item, guess){
+  if(!norm(guess)) return {};
+  const hit = find(item, guess);
+  if(hit) return {hit};
+  // "exact" questions (keys, time signatures) are too short to guess a correction for
+  const starts = item.exact ? [] : partial(item, guess);
+  if(starts.length > 1) return {many:true};
+  const fix = starts[0] || (!item.exact && suggest(item, guess)?.entry) || null;
+  return fix ? {fix} : {};
+}
+
 // only valid answers count: shortened or mistyped ones are offered as a correction,
 // anything else shakes
 function submit(){
   if(phase !== "answer") return;
   const item = deck[i], guess = $("in").value.trim();
   // a late submit (e.g. after the tab was in the background) still counts as time up
-  if(performance.now() >= deadline){ answer(null); return; }
+  if(performance.now() >= deadline){ timeUp(); return; }
   if(!norm(guess)){ clearHint(); shake(); return; }
-  const hit = find(item, guess);
+  const {hit, fix, many} = lookup(item, guess);
   if(hit){ answer(hit); return; }
   clearHint();
-  // "exact" questions (keys, time signatures) are too short to guess a correction for
-  const starts = item.exact ? [] : partial(item, guess);
-  if(starts.length > 1){ shake(`"${guess}" fits more than one answer, type more`); return; }
-  const fix = starts[0] || (!item.exact && suggest(item, guess)?.entry);
+  if(many){ shake(`"${guess}" fits more than one answer, type more`); return; }
   if(!fix){ shake(); return; }
   const full = fix.a[0];
   $("in").value = full;
@@ -233,6 +350,15 @@ function submit(){
   $("hint").classList.remove("hide");
   Sound.play("fix");
   FX.bump($("in"), 1.05);
+}
+
+// the clock ran out: whatever is typed gets played if it matches (or autocorrects to) an answer,
+// otherwise it is a miss
+function timeUp(){
+  if(phase !== "answer") return;
+  const {hit, fix} = lookup(deck[i], $("in").value.trim());
+  const entry = hit || fix || null;
+  answer(entry, !!entry);
 }
 
 // crumbs flying off the character
@@ -262,7 +388,7 @@ function countUp(el, from, to, ms, write){
 }
 
 // hit is the matched answer, or null when the timer ran out (the only way to miss)
-function answer(hit){
+function answer(hit, auto = false){
   // nicknames and other spellings are shown as the main name
   const guess = hit ? hit.a[0] : "(no answer)";
   halt();
@@ -287,9 +413,12 @@ function answer(hit){
     $("stage").classList.remove("diving");
     $("res").className = "res" + (t ? "" : " miss") + (hit?.tier === "nijika" ? " best" : "");
     $("res").style.setProperty("--tier", t ? t.colour : "var(--warn)");
-    $("rpts").textContent = t ? t.label.toUpperCase() : "TIME'S UP";
+    $("rpts").textContent = t ? t.name.toUpperCase() : "TIME'S UP";
+    $("rpts").style.setProperty("--len", t ? t.name.length : 9);
+    $("rband").textContent = t ? t.band.toUpperCase() : "";
+    $("rband").classList.toggle("hide", !t);
     $("rquote").textContent = t ? `"${guess}"` : "nothing landed";
-    $("rsub").textContent = t ? t.note : "you stay put";
+    $("rsub").textContent = t ? t.note + (auto ? " - auto-played" : "") : "you stay put";
     countUp($("rgain"), 0, pts, 500, v => `+${v} PTS - down ${metres(v*METRES_PER_POINT)}`);
     $("score").textContent = total + "pt";
     drawDots();
@@ -300,8 +429,8 @@ function answer(hit){
   };
 
   if(!t){ reveal(); return; }  // you stay where you are
-  $("rimg").src = t.img;
-  $("rimg").alt = t.label;
+  if(!best || t.pts > TIERS[best].pts) best = hit.tier;
+  showDiver();
   const from = before*METRES_PER_POINT;
   tierLines = Object.values(TIERS).filter(x => x.pts <= pts)
     .map(x => ({depth: from + x.pts*METRES_PER_POINT, colour: x.colour, text: `${x.label.toUpperCase()} ${x.pts}`}));
@@ -406,8 +535,16 @@ function finish(){
   $("chart").innerHTML = log.map((l,n) =>
     `<div style="--deep:${(l.t?l.t.pts:0)/100};--wait:${.3+n*.12}s">${l.t?`<i style="background:${l.t.colour}"></i><img src="${l.t.img}" alt="">`:`<b>-</b>`}</div>`).join("");
   $("recap").innerHTML = log.map((l,n) =>
-    `<div class="row" style="--wait:${.3+n*.12}s">${l.t?`<img src="${l.t.img}" alt="${l.t.label}">`:`<i>-</i>`}<span></span><b>+${l.t?l.t.pts:0}<br>${metres(l.depth)}</b></div>`).join("");
-  [...$("recap").querySelectorAll("span")].forEach((s,n)=> s.textContent = log[n].guess);
+    `<div class="row" style="--wait:${.3+n*.12}s">${l.t?`<img src="${l.t.img}" alt="${l.t.name}">`:`<i>-</i>`}<span></span><b>+${l.t?l.t.pts:0}<br>${metres(l.depth)}</b></div>`).join("");
+  [...$("recap").querySelectorAll("span")].forEach((s,n)=> {
+    s.textContent = log[n].guess;
+    const t = log[n].t;
+    if(!t) return;
+    const who = document.createElement("small");
+    who.textContent = t.name + " - " + t.band;
+    who.style.color = t.colour;
+    s.append(who);
+  });
   Sound.hush();
   log.forEach((l,n) => Sound.play("row", n, .3 + n*.12));
   Sound.play("finale", null, .5 + log.length*.12);
@@ -434,7 +571,7 @@ function makeCave(){
   // Doritos crowd the walls first, then spread towards the middle
   doritos = Array.from({length:MAX_DORITOS}, (_,n) => {
     const img = document.createElement("img");
-    img.src = TIERS.nijika.img;
+    img.src = DORITO;
     img.alt = "";
     img.className = "dorito";
     const edge = Math.random()*(n < 30 ? .18 : .45);
@@ -450,7 +587,7 @@ function makeCave(){
     div.className = "ledge " + (n%2 ? "right" : "left");
     div.innerHTML = `<img src="${TIERS[name].img}" alt="">`;
     decor.append(div);
-    return {div, depth:350 + n*600};
+    return {div, name, depth:350 + n*600};
   });
 }
 
@@ -495,6 +632,29 @@ $("about").addEventListener("close", () => Sound.play("close"));
 $("about").addEventListener("click", e => { if(e.target === $("about")) $("about").close(); });
 $("tomenu").onclick = () => { menu(); FX.wipe(); };
 
+// ----- character selection wiring -----
+$("cast").onclick = () => { Sound.play("open"); renderCast(); showCast("main"); $("castbox").showModal(); };
+$("castbox").addEventListener("close", () => Sound.play("close"));
+$("castbox").addEventListener("click", e => { if(e.target === $("castbox")) $("castbox").close(); });
+$("tierlist").addEventListener("click", e => {
+  const slot = e.target.closest(".slot");
+  if(slot) openPick({kind:"tier", key:slot.dataset.tier}, `${TIERS[slot.dataset.tier].note.toUpperCase()} - ${TIERS[slot.dataset.tier].pts}pt`);
+});
+$("allsame").onclick = () => openPick({kind:"all"}, "ALL TIERS");
+$("castreset").onclick = () => { cast = defaultCast(); saveCast(); applyCast(); renderCast(); Sound.play("fix"); };
+$("modes").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if(!b) return;
+  cast.mode = b.dataset.mode;
+  saveCast(); applyCast(); renderCast(); Sound.play("tap");
+});
+$("diverpick").onclick = () => openPick({kind:"diver"}, "YOUR CHARACTER");
+$("pickgrid").addEventListener("click", e => {
+  const b = e.target.closest(".char");
+  if(b) choose(b.dataset.id);
+});
+$("pickback").onclick = () => { showCast("main"); Sound.play("close"); };
+
 // ----- sound and sparkle for everything you can touch -----
 function showMute(){
   for(const b of document.querySelectorAll(".mute")) b.setAttribute("aria-pressed", String(!Sound.muted));
@@ -518,7 +678,7 @@ document.addEventListener("click", e => {
     Sound.play(toy.matches(".chip") ? "crunch" : "squeak");
     FX.bump(toy, 1.35);
     FX.burst(...FX.centre(toy), {count:12, colours:["#fff","#ffd166"], spread:70,
-      img:toy.matches(".chip") ? TIERS.nijika.img : null});
+      img:toy.matches(".chip") ? DORITO : null});
     return;
   }
   if(!skip && e.target.closest(".box,.mid,.card,.res,.top,.row,.chart,.big,.count,.hint,.nope")){
@@ -557,6 +717,7 @@ window.visualViewport?.addEventListener("scroll", fit);
 new ResizeObserver(() => setDepth(depth)).observe($("stage"));
 makeCave();
 makeDust();
+applyCast();
 fit();
 menu();
 

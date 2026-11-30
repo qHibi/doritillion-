@@ -176,7 +176,7 @@ button:disabled{opacity:.4;cursor:default;animation:none!important}
 /* short screens, or the keyboard is open */
 @media (max-height:700px){.chart{--drop:36px;height:64px}}
 @media (max-height:500px){.chart{display:none}}
-@media (max-height:500px){.friend{width:38px}.friend[src$="ryo.png"]{left:62%!important;top:11%!important}.q{font-size:10px;min-height:5.1em}.card{padding:4px 10px}.top{margin-bottom:4px}.hud{margin-bottom:4px}.hint,.nope{font-size:8px;line-height:1.4;padding:3px 6px;margin-bottom:4px}.bottom{height:96px}.hud{font-size:12px}.box{padding:2px 8px}.res .pts{font-size:16px}.res .sub{display:none}.diver{width:44px;height:44px;margin-left:-22px}}
+@media (max-height:500px){.friend{width:38px}.friend[data-tier="ryo"]{left:62%!important;top:11%!important}.q{font-size:10px;min-height:5.1em}.card{padding:4px 10px}.top{margin-bottom:4px}.hud{margin-bottom:4px}.hint,.nope{font-size:8px;line-height:1.4;padding:3px 6px;margin-bottom:4px}.bottom{height:96px}.hud{font-size:12px}.box{padding:2px 8px}.res .pts{font-size:16px}.res .sub{display:none}.diver{width:44px;height:44px;margin-left:-22px}}
 /* effects layer (fx.js) */
 #fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 #fx>*{position:absolute;display:block;font-style:normal}
@@ -229,3 +229,40 @@ button:active:not(:disabled){translate:0 3px;filter:brightness(.85)}
 #total{animation:pop .6s ease-out .2s backwards}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.speck,.puff{display:none}}
+
+/* character plate beside the character: name and band in the hair colour */
+.plate{position:absolute;right:calc(100% + 6px);top:50%;translate:0 -50%;width:max-content;max-width:min(150px,32vw);padding:4px 6px;background:var(--panel);border-right:3px solid var(--hair);text-align:right;font-size:8px;line-height:1.5;pointer-events:none}
+.plate b{display:block;color:var(--hair);font-weight:400;text-transform:uppercase;overflow-wrap:anywhere}
+.plate small{display:block;font-size:7px;color:var(--dim);text-transform:uppercase;overflow-wrap:anywhere}
+.res .band{font-size:8px;color:var(--tier);opacity:.85}
+.res .pts{font-size:min(20px,calc((100vw - 56px)/var(--len,9)))}
+.row span small{display:block;font-size:8px;line-height:1.5}
+@media (max-height:500px){.plate small{display:none}.res .band{display:none}}
+
+/* menu buttons and the CHARACTERS box */
+.mbtns{display:flex;flex-direction:column;align-items:center;gap:12px}
+.mbtns button{pointer-events:auto}
+#cast{min-width:180px;background:var(--panel);color:var(--fg)}
+#castbox{width:min(520px,calc(100vw - 24px));text-align:left}
+#castbox h2{text-align:center}
+#castbox h3{margin:14px 0 4px;font-size:10px;font-weight:400;color:var(--accent)}
+#castbox .note{margin:0 0 8px;font-size:8px;line-height:1.6;color:var(--dim)}
+#castmain>form{margin-top:14px}
+#castmain>form button,#pickback{width:100%}
+#pickback{margin-top:12px}
+.slot{display:flex;align-items:center;gap:8px;width:100%;height:auto;margin-bottom:6px;padding:4px 8px;text-align:left;background:var(--panel);color:var(--fg);border-color:var(--hair);font-size:10px}
+.slot img{width:40px;flex:none}
+.slot .who{flex:1;min-width:0}
+.who b,.who small{display:block;overflow-wrap:anywhere}
+.who b{color:var(--hair);font-weight:400;text-transform:uppercase;font-size:10px;line-height:1.5}
+.who small{color:var(--dim);font-size:8px;text-transform:uppercase;line-height:1.5}
+.slot em{flex:none;font-style:normal;font-size:8px;line-height:1.5;text-align:right;color:var(--dim)}
+.pair{display:flex;gap:8px;margin-bottom:4px}
+.pair button{flex:1;height:auto;min-height:40px;padding:6px 4px;font-size:8px;line-height:1.5;background:transparent;color:var(--fg)}
+.pair button[aria-pressed="true"]{background:var(--accent);color:#1f1014;border-color:var(--accent)}
+#pickgrid h3{margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.char{display:flex;flex-direction:column;align-items:center;gap:4px;height:auto;padding:6px 2px;background:var(--panel);color:var(--hair);border-color:var(--hair);font-size:7px;line-height:1.5;text-align:center;text-transform:uppercase}
+.char img{width:48px}
+.char span{overflow-wrap:anywhere}
+.char.now{background:var(--hair);color:#1f1014}

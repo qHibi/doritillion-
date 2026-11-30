@@ -23,13 +23,13 @@
       <i class="sun"></i><i class="cloud"></i><i class="cloud"></i><i class="cloud"></i>
       <div class="grass"></div>
       <i class="bird" style="top:9%;animation-duration:19s,.5s;animation-delay:-4s,0s"></i><i class="bird" style="top:14%;animation-duration:19s,.5s;animation-delay:-3s,0s"></i><i class="bird" style="top:27%;animation-duration:26s,.5s;animation-delay:-17s,0s"></i><i class="bird" style="top:4%;animation-duration:31s,.5s;animation-delay:-25s,0s"></i>
-      <img class="chip" src="krills/nijika.png" alt="" style="left:35%;top:5%;width:34px;animation-delay:-1s"><img class="chip" src="krills/nijika.png" alt="" style="left:86%;top:43%;width:40px;animation-delay:-3s"><img class="chip" src="krills/nijika.png" alt="" style="left:2%;top:38%;width:30px;animation-delay:-2s"><img class="chip" src="krills/nijika.png" alt="" style="left:44%;top:83%;width:46px;animation-delay:-0s"><img class="chip" src="krills/nijika.png" alt="" style="left:63%;top:8%;width:24px;animation-delay:-4s"><img class="chip" src="krills/nijika.png" alt="" style="left:22%;top:89%;width:28px;animation-delay:-2.5s">
-      <img class="friend" src="krills/bocchi.png" alt="" style="left:7%;top:11%;animation-delay:-0s"><img class="friend" src="krills/ryo.png" alt="" style="left:76%;top:17%;animation-delay:-1.4s"><img class="friend" src="krills/kita.png" alt="" style="left:5%;top:68%;animation-delay:-2.3s"><img class="friend" src="krills/kikuri.png" alt="" style="left:77%;top:73%;animation-delay:-0.7s">
+      <img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:35%;top:5%;width:34px;animation-delay:-1s"><img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:86%;top:43%;width:40px;animation-delay:-3s"><img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:2%;top:38%;width:30px;animation-delay:-2s"><img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:44%;top:83%;width:46px;animation-delay:-0s"><img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:63%;top:8%;width:24px;animation-delay:-4s"><img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:22%;top:89%;width:28px;animation-delay:-2.5s">
+      <img class="friend" data-tier="bocchi" src="krills/hitori-gotoh-kessoku-band.png" alt="" style="left:7%;top:11%;animation-delay:-0s"><img class="friend" data-tier="ryo" src="krills/ryo-yamada-kessoku-band.png" alt="" style="left:76%;top:17%;animation-delay:-1.4s"><img class="friend" data-tier="kita" src="krills/kita-ikuyo-kessoku-band.png" alt="" style="left:5%;top:68%;animation-delay:-2.3s"><img class="friend" data-tier="kikuri" src="krills/kikuri-hiroi-sick-hack.png" alt="" style="left:77%;top:73%;animation-delay:-0.7s">
     </div>
     <button id="info" aria-label="About this game" aria-haspopup="dialog">i</button>
     <button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button>
     <h1 aria-label="Doritillion"><span aria-hidden="true" style="--n:0">D</span><span aria-hidden="true" style="--n:1">O</span><span aria-hidden="true" style="--n:2">R</span><span aria-hidden="true" style="--n:3">I</span><span aria-hidden="true" style="--n:4">T</span><span aria-hidden="true" style="--n:5">I</span><span aria-hidden="true" style="--n:6">L</span><span aria-hidden="true" style="--n:7">L</span><span aria-hidden="true" style="--n:8">I</span><span aria-hidden="true" style="--n:9">O</span><span aria-hidden="true" style="--n:10">N</span></h1>
-    <button id="start" disabled>PERFORM</button>
+    <div class="mbtns"><button id="start" disabled>PERFORM</button><button id="cast">CHARACTERS</button></div>
     <div class="sub" id="error" role="alert"></div>
   </div>
   <div class="hud hide" id="hud">
@@ -43,13 +43,14 @@
       <div class="card" id="card"><small id="prog"></small><div class="q" id="q"></div></div>
       <div class="res hide" id="res" aria-live="polite">
         <div class="pts" id="rpts"></div>
+        <div class="band" id="rband"></div>
         <div class="quote" id="rquote"></div>
         <div class="gain" id="rgain"></div>
         <div class="sub" id="rsub"></div>
       </div>
     </div>
     <div class="stage" id="stage">
-      <div class="diver" id="diver"><img id="rimg" src="krills/bocchi.png" alt=""></div>
+      <div class="diver" id="diver"><img id="rimg" src="krills/hitori-gotoh-kessoku-band.png" alt=""><div class="plate" id="plate"><b id="pname"></b><small id="pband"></small></div></div>
       <div class="tag hide" id="tag"></div>
       <button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button>
     </div>
@@ -82,8 +83,28 @@
   <p>Thank you for your patience, and enjoy the show!</p>
   <form method="dialog"><button>CLOSE</button></form>
 </dialog>
+<dialog id="castbox" aria-labelledby="casttitle">
+  <div id="castmain">
+    <h2 id="casttitle">CHARACTERS</h2>
+    <h3>TIERS</h3>
+    <p class="note">tap a tier to give it any character, even the same one for every tier</p>
+    <div id="tierlist"></div>
+    <div class="pair"><button id="allsame" type="button">SAME FOR ALL</button><button id="castreset" type="button">RESET</button></div>
+    <h3>YOU</h3>
+    <div id="modes" class="pair"><button type="button" data-mode="best">BEST TIER</button><button type="button" data-mode="constant">ALWAYS THE SAME</button></div>
+    <div id="diverrow"><button id="diverpick" class="slot" type="button"></button></div>
+    <p class="note" id="modenote"></p>
+    <form method="dialog"><button>DONE</button></form>
+  </div>
+  <div id="castpick" class="hide">
+    <h2 id="picktitle"></h2>
+    <div id="pickgrid"></div>
+    <button id="pickback" type="button">BACK</button>
+  </div>
+</dialog>
 <div id="fx" aria-hidden="true"></div>
 <script src="match.js"></script>
+<script src="characters.js"></script>
 <script src="sound.js"></script>
 <script src="fx.js"></script>
 <script src="game.js"></script>
