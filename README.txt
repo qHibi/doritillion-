@@ -6,35 +6,45 @@ Files
   game.js         gameplay, dive animation, tier points and timer (top of file)
   characters.js   every pickable character: name, band and hair colour
   match.js        answer checking and autocorrect
-  questions.json  your questions
+  questions.db    your questions (SQLite)
+  qdb.py          tool to list, view, add and edit questions
+  vendor/         sql.js, which lets the browser read the database
   krills/         character images, named first-last-band.png
                   nijika-ijichi-kessoku-band.png is also the Dorito scattered through the cave
 
-questions.json format
-{
-  "questions": [
-    {
-      "q": "question text",
-      "answers": [
-        { "a": ["answer", "alias", "alias"], "tier": "bocchi" }
-      ]
-    }
-  ]
-}
+Editing questions (qdb.py, needs only Python 3)
+  python3 qdb.py list [word]                     all questions, or those containing a word
+  python3 qdb.py view 3                          one question with its answers by tier
+  python3 qdb.py add "Name a ..." [--type song] [--exact]
+  python3 qdb.py append 3 kita "Main name=other spelling" "Another answer"
+  python3 qdb.py edit 3 --text "New wording"     also --type and --exact yes/no
+  python3 qdb.py edit-answer 3 "Main name" --tier ryo --names "Main name=alias"
+  python3 qdb.py remove 3 "Main name"            one answer
+  python3 qdb.py remove 3 --yes                  the whole question
+  python3 qdb.py check                           duplicates and nijika count
+
+YouTube Music (pip install ytmusicapi)
+  python3 qdb.py search "Togenashi Togeari" [--filter songs|artists|albums|videos]
+  python3 qdb.py songs "Togenashi Togeari"       every track title on albums and singles
+  python3 qdb.py songs "Togenashi Togeari" --append 3          show what question 3 lacks
+  python3 qdb.py songs "Togenashi Togeari" --append 3 --yes    add them (kikuri tier)
+Look over what it adds: remixes, live versions and wrong artist matches can slip in.
+
 Each game picks 7 questions at random (ROUNDS in game.js).
-Add "type": "song" to a song question; at most 2 appear per game (MAX_SONGS).
+A question of type song counts as a song question; at most 2 appear per game (MAX_SONGS).
 tier is one of: bocchi, ryo, kita, kikuri, clever, nijika. Unlisted answers score 0.
 
 Question rules
 Not too general (add a constraint) and not too specific (more than a handful of answers).
-No real-world time or place knowledge. Every valid answer must be listed.
+No real-world time or place knowledge. Every valid answer must be listed, so no questions
+with open-ended answer lists. No episode titles from lesser-known shows.
 Themes: all-girl anime bands and their shows, songs and cast; J-Rock; music and music theory;
-instruments and instrument brands (constrained).
+instruments and instrument brands (only if the list can be completed).
 Rarity: bocchi = first thing people think of, ryo = second thought, kita = rare,
 kikuri = deep cut, nijika = rarest (exactly one per question), clever = outside the box.
 How well known a show is: Bocchi the Rock!, K-On!, Girls Band Cry; then MyGO!!!!! and
 Ave Mujica; then BanG Dream! seasons 1-3; then Jellyfish Can't Swim in the Night.
-Add "exact": true to turn autocorrect off for a question (very short answers).
+Mark a question exact to turn autocorrect off (very short answers).
 
 Going down
 Bocchi 10, Ryo 35, Kita 60, Kikuri 85, Clever 90, Nijika 100 points. Each point takes
@@ -47,7 +57,7 @@ Each question has a 3 second countdown (COUNTDOWN in game.js). Tap or press
 Enter to skip a countdown or fall.
 
 Running
-questions.json is loaded with fetch(), which browsers block when you
+questions.db is loaded with fetch(), which browsers block when you
 double-click index.html. Serve the folder instead:
   python3 -m http.server
 then open http://localhost:8000

@@ -324,7 +324,7 @@ function lookup(item, guess){
   if(!norm(guess)) return {};
   const hit = find(item, guess);
   if(hit) return {hit};
-  // "exact" questions (keys, time signatures) are too short to guess a correction for
+  // "exact" questions (keys, intervals) are too short to guess a correction for
   const starts = item.exact ? [] : partial(item, guess);
   if(starts.length > 1) return {many:true};
   const fix = starts[0] || (!item.exact && suggest(item, guess)?.entry) || null;
@@ -723,15 +723,36 @@ applyCast();
 fit();
 menu();
 
-fetch("questions.json")
-  .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
-  .then(d => {
-    QUESTIONS = d.questions || [];
+// reads the question database (edit it with qdb.py) into the shape the game uses
+async function loadQuestions(){
+  const [SQL, file] = await Promise.all([
+    initSqlJs({locateFile: name => "vendor/" + name}),
+    fetch("questions.db", {cache:"no-cache"}).then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+  ]);
+  const db = new SQL.Database(new Uint8Array(file));
+  const rows = sql => db.exec(sql)[0]?.values || [];
+  const questions = new Map(rows("SELECT id, text, type, exact FROM questions ORDER BY id")
+    .map(([id,q,type,exact]) => [id, {q, type, exact:!!exact, answers:[]}]));
+  const answers = new Map();
+  for(const [id,qid,tier,name] of rows("SELECT a.id, a.question_id, a.tier, n.name FROM answers a JOIN names n ON n.answer_id = a.id ORDER BY a.id, n.position")){
+    if(!answers.has(id)){
+      answers.set(id, {a:[], tier});
+      questions.get(qid).answers.push(answers.get(id));
+    }
+    answers.get(id).a.push(name);
+  }
+  db.close();
+  return [...questions.values()].filter(q => q.answers.length);
+}
+
+loadQuestions()
+  .then(list => {
+    QUESTIONS = list;
     if(QUESTIONS.length === 0){
-      fail("No questions yet. Add them to questions.json.");
+      fail("No questions yet. Add them with qdb.py.");
     }else{
       $("start").disabled = false;
       $("start").focus({preventScroll:true});
     }
   })
-  .catch(() => fail("Could not load questions.json. Run a local server (see README)."));
+  .catch(() => fail("Could not load questions.db. Run a local server (see README)."));
