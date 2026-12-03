@@ -14,13 +14,14 @@ const COUNTDOWN = 3;       // seconds to read the question before the clock star
 const FACTS = [[150,"daylight is gone"],[330,"Cave of Swallows, Mexico"],[1000,"something smells cheesy"],
   [2200,"deepest known cave"],[4000,"deepest mines reach here"],[6000,"Dorito country"]];
 
-// the five tiers. Which character stands for each tier is chosen on the menu (see CHARACTERS in characters.js)
-const TIER_KEYS = ["bocchi","ryo","kita","kikuri","nijika"];
+// the six tiers. Which character stands for each tier is chosen on the menu (see CHARACTERS in characters.js)
+const TIER_KEYS = ["bocchi","ryo","kita","kikuri","clever","nijika"];
 const TIERS = {
   bocchi:{note:"common",     pts:10,  escort:0, def:"hitori-gotoh-kessoku-band"},
   ryo:   {note:"uncommon",   pts:35,  escort:3, def:"ryo-yamada-kessoku-band"},
   kita:  {note:"rare",       pts:60,  escort:4, def:"kita-ikuyo-kessoku-band"},
   kikuri:{note:"deep cut",   pts:85,  escort:5, def:"kikuri-hiroi-sick-hack"},
+  clever:{note:"clever",     pts:90,  escort:6, def:"rupa-togenashi-togeari"},
   nijika:{note:"doritillion",pts:100, escort:7, def:"nijika-ijichi-kessoku-band"}
 };
 const DORITO = "krills/nijika-ijichi-kessoku-band.png";  // the chips in the cave and on the menu, whoever you pick
@@ -494,7 +495,8 @@ function celebrate(hit, t){
   FX.fly(`+${t.pts}`, $("diver"), $("score"), t.colour);
   setTimeout(() => FX.bump($("score"), 1.6), 750);
   if(rank >= 2) FX.quake($("app"), rank*3);
-  if(rank >= 3) FX.rain(rank === 4 ? 50 : 30, rank === 4 ? {img:TIERS.nijika.img} : {colours:[t.colour,"#fff"]});
+  const top = hit.tier === "nijika";
+  if(rank >= 3) FX.rain(top ? 50 : 30, top ? {img:TIERS.nijika.img} : {colours:[t.colour,"#fff"]});
 }
 
 function next(){
