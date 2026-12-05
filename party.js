@@ -344,11 +344,6 @@ function render(next){
       return span;
     }));
   }
-  $("said").replaceChildren(...room.category.said.slice().reverse().map(s => {
-    const chip = el("span", {textContent:s.answer, title:s.name});
-    chip.style.setProperty("--tier", TIER_COLOURS[s.tier]);
-    return chip;
-  }));
   $("inwrap").classList.toggle("hide", over);
   $("again").classList.toggle("hide", !over);
   $("again").textContent = room.hostId === me ? "BACK TO LOBBY" : "LEAVE";
@@ -383,10 +378,11 @@ function renderSeats(){
     if(node && node.dataset.character !== c.id){ node.remove(); node = null; }
     if(!node){
       node = el("div", {}, el("img", {alt:""}), el("div", {className:"info"},
-        el("span", {className:"n"}), el("span", {className:"h"}), el("span", {className:"m"}, el("i"))));
+        el("span", {className:"n"}), el("span", {className:"h"}), el("span", {className:"m"}, el("i"))), el("div", {className:"last"}));
       node.dataset.character = c.id;
       node.style.setProperty("--hair", c.colour);
       node.style.setProperty("--wait", `${-n * .37}s`);
+      node.firstChild.onload = e => e.target.classList.toggle("square", e.target.naturalWidth === e.target.naturalHeight);
       node.firstChild.src = `krills/${c.id}.png`;
       node.firstChild.alt = c.name;
       seats.set(p.id, node);
@@ -398,6 +394,16 @@ function renderSeats(){
     node.querySelector(".n").textContent = p.name;
     node.querySelector(".h").textContent = p.lives <= 0 ? "OUT" : p.lives > 5 ? `♥x${p.lives}` : "♥".repeat(p.lives);
     node.querySelector(".m").title = `${p.bar}/${room.settings.barMax}`;
+    // their latest accepted answer in this category (older servers only send the name)
+    const said = room.category.said.findLast(s => s.id ? s.id === p.id : s.name === p.name);
+    const last = node.querySelector(".last"), text = said?.answer || "";
+    if(last.textContent !== text){
+      last.textContent = last.title = text;
+      last.classList.remove("fresh");
+      void last.offsetWidth;
+      if(text) last.classList.add("fresh");
+    }
+    if(said) last.style.setProperty("--tier", TIER_COLOURS[said.tier]);
     node.querySelector("i").style.width = `${Math.min(100, p.bar / room.settings.barMax * 100)}%`;
   });
   place();
@@ -407,12 +413,16 @@ function renderSeats(){
 function place(){
   if(!room || $("game").classList.contains("hide")) return;
   const w = $("field").clientWidth, h = $("field").clientHeight, n = room.players.length;
-  const size = Math.max(28, Math.min(76, w / (n > 10 ? 8 : n > 6 ? 6 : 4.8), h / 5.6));
-  const width = Math.max(46, size * 1.12), tall = size * .72 + 26;
+  const wide = w >= 800;
+  $("seats").classList.toggle("roomy", n <= 4);
+  const size = Math.max(28, Math.min(wide ? 130 : 76, w / (n > 10 ? 8 : n > 6 ? 6 : 4.8), h / (n > 10 ? 6.2 : n > 6 ? 5.4 : 4.6)));
+  // height of a whole seat: picture, name, hearts and bar, then the latest answer underneath
+  const width = Math.max(46, size * (wide ? 1.35 : 1.12)), info = parseFloat(getComputedStyle($("field").querySelector(".seat") || $("field")).fontSize) * 7.5;
+  const tall = size * .78 + info;
   const top = h < 240 ? 0 : 24;                       // kept free for the announcements
-  const rx = Math.max(40, Math.min((w - width) / 2, 230));
+  const rx = Math.max(40, Math.min((w - width * 1.3) / 2, wide ? 480 : 230));
   const ry = Math.max(30, Math.min((h - top - tall) / 2, rx * 1.4));
-  const cx = w / 2, cy = top + (h - top) / 2;
+  const cx = w / 2, cy = top + (h - top) / 2 - 6;
   // hand out places by distance walked, giving more room where players stack above each other
   const walk = [0];
   for(let k = 1; k <= 360; k++){
@@ -432,7 +442,7 @@ function place(){
   });
   $("middle").style.left = `${cx}px`;
   $("middle").style.top = `${cy}px`;
-  $("middle").style.setProperty("--chip", `${Math.max(30, Math.min(110, rx * .6, ry * .55))}px`);
+  $("middle").style.setProperty("--chip", `${Math.max(30, Math.min(wide ? 160 : 110, rx * .6, ry * .6))}px`);
   $("field").classList.toggle("tight", h < 240);
   placeBubble();
 }
@@ -528,7 +538,8 @@ function happen(e){
   if(e.kind === "correct"){
     showResult(e);
     celebrate(seats.get(e.id), e.tier);
-    speak(e.id, `${e.answer} +${e.points}`, false);
+    const seat = seats.get(e.id);
+    if(seat) FX.word(`+${e.points}`, FX.centre(seat)[0], seat.getBoundingClientRect().top, tierChar(e.tier).colour);
     if(e.hearts) banner(`${e.name} filled the bar: +${e.hearts} HEART`, "#ff7fbd");
     else if(e.filled) banner(`${e.name} filled the bar (hearts full)`, "#ffd166");
   }
@@ -630,6 +641,10 @@ $("change").onclick = openFaces;
 $("faces").addEventListener("close", () => Sound.play("close"));
 $("faces").addEventListener("click", e => { if(e.target === $("faces")) $("faces").close(); });
 $("create").onclick = () => { const who = identity(); if(who) send({t:"create", ...who}); };
+$("name").addEventListener("keydown", e => {
+  if(e.key !== "Enter" || e.isComposing || $("create").disabled) return;
+  $("code").value.trim() ? join($("code").value.trim()) : $("create").click();
+});
 $("joinform").onsubmit = e => { e.preventDefault(); join($("code").value.trim()); };
 $("settings").onsubmit = e => e.preventDefault();
 // a box being typed in is left alone; once sent, it shows what the server accepted

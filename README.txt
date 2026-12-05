@@ -9,9 +9,26 @@ Files
   match.js        answer checking and autocorrect
   questions.db    your questions (SQLite)
   qdb.py          tool to list, view, add and edit questions
+  qtui.py         the same as a full screen editor in the terminal
   vendor/         sql.js, which lets the browser read the database
   krills/         character images, named first-last-band.png
                   nijika-ijichi-kessoku-band.png is also the Dorito scattered through the cave
+
+Question editor (qtui.py)
+  pip install -r requirements-tools.txt
+  python3 qtui.py
+Click or use Tab and the arrow keys. Left (♪ marks song questions): find
+(searches questions and answers), New, Edit, Delete. Right, three tabs:
+  Answers        pick the tier from the dropdown, type the answer and any
+                 aliases (separated by =), press Add or Enter. Enter on a row
+                 loads it so you can change it (Save) or Delete it.
+  YouTube Music  search songs, or list every track by an artist; tick titles,
+                 pick a tier, Add ticked. Japanese titles can get a romaji name.
+  Romaji         type Japanese, get romaji, add it to the answer form (press
+                 Add or Save there). Kanji names are often misread: check them.
+Changes are saved straight into questions.db. For party mode, copy it to the
+server afterwards: npm run sync -- ../Doritillion-  (in the server folder), then
+commit and redeploy.
 
 Editing questions (qdb.py, needs only Python 3)
   python3 qdb.py list [word]                     all questions, or those containing a word
@@ -23,6 +40,7 @@ Editing questions (qdb.py, needs only Python 3)
   python3 qdb.py remove 3 "Main name"            one answer
   python3 qdb.py remove 3 --yes                  the whole question
   python3 qdb.py check                           duplicates and nijika count
+  python3 qdb.py romaji "結束バンド"              Japanese to romaji (pip install pykakasi)
 
 YouTube Music (pip install ytmusicapi)
   python3 qdb.py search "Togenashi Togeari" [--filter songs|artists|albums|videos]

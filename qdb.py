@@ -166,6 +166,32 @@ def cmd_check(db, a):
     print("all good" if not problems else f"{problems} problem(s)")
     return 1 if problems else 0
 
+# ----- Japanese to romaji (needs: pip install pykakasi) -----
+def japanese(s):
+    """True if the text holds any kana or kanji."""
+    return any("\u3040" <= c <= "\u30ff" or "\u3400" <= c <= "\u9fff" or "\uff66" <= c <= "\uff9f" for c in s)
+
+def romaji(text):
+    """Hepburn romaji, a capital on each word. A machine reading: check kanji names by eye."""
+    try:
+        import pykakasi
+    except ImportError:
+        sys.exit("pykakasi is not installed: pip install pykakasi")
+    words = []
+    for part in pykakasi.kakasi().convert(unicodedata.normalize("NFKC", text)):
+        word = part["hepburn"].strip()
+        if japanese(part["orig"]):
+            word = word[:1].upper() + word[1:]
+        if word:
+            words.append(word)
+    out = " ".join(words)
+    for mark in "!?.,:;)]":
+        out = out.replace(" " + mark, mark)
+    return out.replace("( ", "(").replace("[ ", "[")
+
+def cmd_romaji(db, a):
+    print(romaji(" ".join(a.text)))
+
 # ----- YouTube Music (needs: pip install ytmusicapi, and internet access) -----
 def ytmusic():
     try:
@@ -240,6 +266,7 @@ def main():
     s = cmd("remove", cmd_remove, "remove an answer, or a whole question with --yes")
     s.add_argument("id", type=int); s.add_argument("answer", nargs="?"); s.add_argument("--yes", action="store_true")
     cmd("check", cmd_check, "find duplicate spellings and wrong nijika counts")
+    cmd("romaji", cmd_romaji, "turn Japanese text into romaji").add_argument("text", nargs="+")
     s = cmd("search", cmd_search, "search YouTube Music")
     s.add_argument("query"); s.add_argument("--filter", choices=["songs", "artists", "albums", "videos"], default="songs")
     s.add_argument("--limit", type=int, default=20)

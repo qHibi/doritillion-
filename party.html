@@ -41,9 +41,12 @@
   </section>
 
   <section id="lobby" class="hide">
+    <div class="col">
     <div class="panel codebox"><small>LOBBY CODE</small><b id="lcode"></b><button id="copy" class="dark" type="button">COPY INVITE</button></div>
     <div class="panel"><h2 id="people-title"></h2><div id="people" class="grid"></div></div>
     <button id="change" class="dark" type="button">CHANGE CHARACTER</button>
+    </div>
+    <div class="col">
     <form id="settings" class="panel">
       <label>Turn timer (seconds)<input type="number" name="turnSeconds" inputmode="numeric"></label>
       <label>Starting lives<input type="number" name="startLives" inputmode="numeric"></label>
@@ -53,10 +56,11 @@
     <div class="status" id="waiting"></div>
     <button id="startbtn" class="main" type="button">START</button>
     <button id="leave" class="dark" type="button">LEAVE</button>
+    </div>
   </section>
 
   <section id="game" class="hide">
-    <div class="top"><b id="gcode"></b><div class="timer"><div id="bar"></div></div><span id="secs"></span><button id="quit" type="button" aria-label="Leave game">X</button></div>
+    <div class="top"><b id="gcode"></b><div class="timer"><div id="bar"></div></div><span id="secs"></span><button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button><button id="quit" type="button" aria-label="Leave game">X</button></div>
     <div class="head" id="head">
       <div class="card"><small id="prog"></small><div class="q" id="q"></div></div>
       <div class="res hide" id="res" aria-live="polite">
@@ -71,9 +75,7 @@
       <div id="middle"><img id="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="Dorito"></div>
       <div id="seats"></div>
       <div id="banner" role="status"></div>
-      <button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button>
     </div>
-    <div id="said" aria-label="Answers already said"></div>
     <div id="foot">
       <div class="count hide" id="count"></div>
       <div class="nope hide" id="nope" role="status"></div>

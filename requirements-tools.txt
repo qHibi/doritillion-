@@ -1,0 +1,4 @@
+# for the question tools (qtui.py and the YouTube Music commands in qdb.py)
+textual>=1.0
+ytmusicapi>=1.8
+pykakasi>=2.2
