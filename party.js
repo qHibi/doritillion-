@@ -4,8 +4,11 @@ const $ = id => document.getElementById(id);
 const TIER_COLOURS = {bocchi:"#ff5cab", ryo:"#7d97ff", kita:"#ff6272", kikuri:"#bd80ff", clever:"#7fe0c3", nijika:"#ffc14d"};
 const DORITO = "krills/nijika-ijichi-kessoku-band.png";
 const FACE_KEY = "doritillion.party.face", NAME_KEY = "doritillion.party.name", SEAT_KEY = "doritillion.party.seat";
-const LOCAL_WAIT = 2500;     // how long the server on this computer gets to answer
-const REMOTE_WAIT = 75000;   // a sleeping Render service takes about a minute to wake
+const LOCAL_WAIT = 2500;     // how long the server on this computer gets to answer at first
+const LOCAL_RETRY_WAIT = 8000;   // longer on retries: browsers hold back new attempts after failures
+const REMOTE_WAIT = 75000;   // longest a single online attempt is left hanging
+const SLOW_AFTER = 4000;     // an online server this slow to answer is probably waking up
+const WAKE_LIMIT = 90000;    // a sleeping Render service takes about a minute; past this, call it unavailable
 
 const charOf = id => PICKABLE.find(c => c.id === id) || PICKABLE[0];
 const el = (tag, props={}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -20,7 +23,7 @@ function savedSeat(){
 let socket = null, server = "", me = null, room = null, limits = {};
 const SEAT_GRACE = 45000;    // how long the server keeps the seat of a player who dropped mid-game
 let droppedAt = 0;
-let endsAt = 0, warned = 0, burstTimer = 0, bubble = null, fails = 0;
+let endsAt = 0, warned = 0, burstTimer = 0, bubble = null;
 const seats = new Map();   // player id -> element
 let face = charOf(store.get("localStorage", FACE_KEY)).id;
 
@@ -35,55 +38,116 @@ function toast(text){
 }
 
 // ----- finding the server -----
+// accepts the address however it was pasted (https://name.onrender.com/, wss://name.onrender.com, with
+// or without /ws) and gives the WebSocket address the server listens on
+function socketAddress(text){
+  try{
+    let given = String(text).trim();
+    if(!given.includes("://")) given = "wss://" + given;
+    const url = new URL(given);
+    if(!/^(https?|wss?):$/.test(url.protocol)) return null;
+    return `${/^(https|wss):$/.test(url.protocol) ? "wss" : "ws"}://${url.host}/ws`;
+  }catch{ return null; }
+}
+const SERVERS = typeof PARTY_SERVERS === "undefined" ? [] : [...new Set(PARTY_SERVERS.map(socketAddress).filter(Boolean))];
+const isLocal = url => ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
+const placeName = url => isLocal(url) ? "this computer" : new URL(url).host;
+
+function light(state, detail){
+  const names = {pinging:"PINGING", starting:"STARTING UP", online:"ONLINE", unavailable:"UNAVAILABLE"};
+  $("net").dataset.state = state;
+  if($("netstate").textContent !== names[state]) $("netstate").textContent = names[state];
+  $("status").textContent = detail;
+  $("retry").classList.toggle("hide", state !== "unavailable" || !SERVERS.length);
+}
+let wakingSince = 0;     // when the online server was first tried without success
+let retryTimer = 0, connecting = false, rounds = 0;
+
 // opens one address; resolves with a socket that has said hello, or null
-function attempt(url){
+function attempt(url, patience){
   return new Promise(done => {
     let ws;
     try{ ws = new WebSocket(url); }catch{ return done(null); }
-    const wait = /\/\/(localhost|127\.0\.0\.1)/.test(url) ? LOCAL_WAIT : REMOTE_WAIT;
     const give = result => {
       clearTimeout(timer);
       ws.onmessage = ws.onerror = ws.onclose = null;
       if(!result) ws.close();
       done(result);
     };
-    const timer = setTimeout(() => give(null), wait);
+    const timer = setTimeout(() => give(null), patience || REMOTE_WAIT);
     ws.onerror = ws.onclose = () => give(null);
     ws.onmessage = e => give({ws, first:e.data});
   });
 }
 
+// an online attempt, with the light counting the seconds while a sleeping server wakes
+async function reach(url){
+  wakingSince ||= performance.now();
+  const show = () => {
+    const waited = performance.now() - wakingSince;
+    if(waited >= WAKE_LIMIT) light("unavailable", `no answer from ${placeName(url)}, still trying`);
+    else if(waited >= SLOW_AFTER) light("starting", `waking ${placeName(url)}, ${Math.round(waited/1000)}s (about a minute)`);
+    else light("pinging", placeName(url));
+  };
+  show();
+  const counter = setInterval(show, 1000);
+  // an ordinary web request is what wakes a sleeping service; its reply is not needed
+  fetch(url.replace(/^ws/, "http").replace(/ws$/, "health"), {mode:"no-cors", cache:"no-store"}).catch(() => {});
+  const found = await attempt(url);
+  clearInterval(counter);
+  if(!found) show();
+  return found;
+}
+
 async function connect(){
+  if(connecting) return;
+  connecting = true;
+  clearTimeout(retryTimer);
   ready(false);
+  if(!SERVERS.length){
+    light("unavailable", "no usable server address, check party-config.js");
+    return;                      // connecting stays true: there is nothing to retry
+  }
   const seat = savedSeat();
-  // a seat only exists on the server that gave it, so that one is tried first
   // mid-game, wait for that server alone while it may still be holding the seat
   const holding = seat && room && performance.now() - droppedAt < SEAT_GRACE;
   const order = holding ? [seat.server]
-    : seat ? [seat.server, ...PARTY_SERVERS.filter(u => u !== seat.server)] : PARTY_SERVERS;
+    : seat && SERVERS.includes(seat.server) ? [seat.server, ...SERVERS.filter(u => u !== seat.server)] : SERVERS;
+  let triedOnline = false;
   for(const url of order){
-    const local = url.includes("//localhost");
-    $("status").textContent = local ? "looking for a server on this computer..." : "connecting online... a sleeping server takes about a minute";
-    const found = await attempt(url);
-    if(found){ adopt(url, found); return; }
+    let found;
+    if(isLocal(url)){
+      if(!wakingSince) light("pinging", "looking on this computer...");   // quiet while retrying online
+      found = await attempt(url, rounds ? LOCAL_RETRY_WAIT : LOCAL_WAIT);
+    }
+    else{
+      triedOnline = true;
+      found = await reach(url);
+    }
+    if(found){ connecting = false; rounds = 0; adopt(url, found); return; }
   }
-  $("status").textContent = "can't reach a server, trying again...";
+  rounds++;
   if(room) toast("Can't reach the server, still trying...");
-  setTimeout(connect, Math.min(holding ? 3000 : 10000, 1500 * ++fails));
+  connecting = false;
+  const asleep = triedOnline && performance.now() - wakingSince < WAKE_LIMIT;
+  if(!triedOnline) light("unavailable", "no server on this computer, still trying");
+  else if(!asleep) light("unavailable", `no answer from ${placeName(order.find(u => !isLocal(u)))}, still trying`);
+  retryTimer = setTimeout(connect, holding || asleep ? 3000 : 10000);
 }
 
 function adopt(url, {ws, first}){
   socket = ws;
   server = url;
-  fails = 0;
+  wakingSince = 0;
   ws.onmessage = e => receive(e.data);
   ws.onclose = () => {
     if(server && room) toast("Connection lost, reconnecting...");
     droppedAt = performance.now();
+    light("pinging", "connection lost, reconnecting...");
     $("in").disabled = $("go").disabled = true;
     connect();
   };
-  $("status").textContent = url.includes("//localhost") ? "server: this computer" : "server: online";
+  light("online", isLocal(url) ? "server on this computer" : placeName(url));
   ready(true);
   receive(first);
   const seat = savedSeat();
@@ -133,7 +197,7 @@ const handlers = {
   error: m => toast(m.message),
   gone: () => {                   // the seat expired: start again from the first address
     goHome();
-    if(server !== PARTY_SERVERS[0]) socket.close();
+    if(server !== SERVERS[0]) socket.close();
   },
   left: () => goHome(),
   taken: () => { goHome(); toast("This seat is now open in another tab"); }
@@ -463,6 +527,7 @@ function tick(){
 }
 
 // ----- buttons -----
+$("retry").onclick = () => location.reload();   // also drops attempts the browser is holding back
 $("back").onclick = () => { location.href = "index.html"; };
 $("face").onclick = openFaces;
 $("faces").addEventListener("close", () => Sound.play("close"));

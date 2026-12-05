@@ -21,6 +21,10 @@
   <section id="home">
     <div class="topline"><button id="back" type="button">MENU</button><button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button></div>
     <h1 aria-label="Party"><span aria-hidden="true" style="--n:0">P</span><span aria-hidden="true" style="--n:1">A</span><span aria-hidden="true" style="--n:2">R</span><span aria-hidden="true" style="--n:3">T</span><span aria-hidden="true" style="--n:4">Y</span></h1>
+    <div id="net" class="panel" data-state="pinging" role="status">
+      <i aria-hidden="true"></i><div><b id="netstate">PINGING</b><small id="status">looking for the server...</small></div>
+      <button id="retry" class="dark hide" type="button">RETRY</button>
+    </div>
     <div class="line">
       <button id="face" class="dark" type="button" aria-label="Choose your character"><img id="faceimg" alt=""></button>
       <input id="name" aria-label="Your name" placeholder="your name" maxlength="14" autocomplete="nickname">
@@ -34,7 +38,6 @@
       <h2>LOBBY LIST</h2>
       <div id="lobbies"></div>
     </div>
-    <div class="status" id="status" role="status">looking for the server...</div>
   </section>
 
   <section id="lobby" class="hide">

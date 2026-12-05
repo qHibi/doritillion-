@@ -72,7 +72,11 @@ Party (multiplayer)
 The PARTY button on the menu opens party.html. It needs the server from
 github.com/qHibi/Doritillion-Server. The page tries ws://localhost:3000/ws first;
 if nothing answers within 2.5 seconds it uses the Render address in
-party-config.js (change it if Render gave your service a different one).
+party-config.js (change it if Render gave your service a different one; the
+https:// address works as it is).
+The light on the party page shows PINGING, STARTING UP (a sleeping Render
+service, about a minute), ONLINE or UNAVAILABLE (nothing after 90 seconds; it
+keeps trying, or press RETRY).
 To test: run "npm start" in the server folder, run "python3 -m http.server" here,
 open http://localhost:8000 and press PARTY. Chrome may ask a visitor to allow
 access to apps on their device when an online copy of the site looks for the

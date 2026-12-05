@@ -24,6 +24,18 @@ button.dark,#back,#home .mute{background:var(--panel);color:var(--fg)}
 button.main{background:var(--fg)}
 button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 @keyframes beckon{50%{box-shadow:0 0 18px 2px #fff}}
+/* the server light: pinging, starting up, online or unavailable */
+#net{display:flex;align-items:center;gap:10px;text-align:left}
+#net>div{flex:1;min-width:0}
+#net b{display:block;font-weight:400;font-size:10px;color:var(--light)}
+#net small{display:block;font-size:7px;line-height:1.7;color:var(--dim)}
+#net i{flex:none;width:14px;height:14px;background:var(--light);box-shadow:0 0 10px var(--light)}
+#net[data-state=pinging]{--light:#7fc8ff}
+#net[data-state=starting]{--light:#ffd166}
+#net[data-state=online]{--light:#7be070}
+#net[data-state=unavailable]{--light:#ff6b6b}
+#net:is([data-state=pinging],[data-state=starting]) i{animation:blink .8s steps(2) infinite}
+#retry{height:36px;padding:0 8px;font-size:8px;border-color:rgba(255,255,255,.5)}
 .line{display:flex;gap:8px;margin:0}
 #face{width:60px;padding:2px;display:grid;place-items:center}
 #face img{width:100%;height:100%;object-fit:contain}
