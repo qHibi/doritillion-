@@ -5,6 +5,7 @@ Files
   style.css       look
   game.js         gameplay, dive animation, tier points and timer (top of file)
   characters.js   every pickable character: name, band and hair colour
+  party.*         the multiplayer page: party.html, party.css, party.js, party-config.js
   match.js        answer checking and autocorrect
   questions.db    your questions (SQLite)
   qdb.py          tool to list, view, add and edit questions
@@ -66,6 +67,16 @@ Sound and effects
 sound.js synthesises every sound in the browser (no audio files). fx.js draws the
 confetti, rings, flashes and wipes. The speaker button turns sound off and is
 remembered. Reduced-motion settings turn the effects off.
+
+Party (multiplayer)
+The PARTY button on the menu opens party.html. It needs the server from
+github.com/qHibi/Doritillion-Server. The page tries ws://localhost:3000/ws first;
+if nothing answers within 2.5 seconds it uses the Render address in
+party-config.js (change it if Render gave your service a different one).
+To test: run "npm start" in the server folder, run "python3 -m http.server" here,
+open http://localhost:8000 and press PARTY. Chrome may ask a visitor to allow
+access to apps on their device when an online copy of the site looks for the
+local server; if they say no, the page carries on to Render.
 
 Characters
 The CHARACTERS button on the menu lets you pick who stands for each of the six

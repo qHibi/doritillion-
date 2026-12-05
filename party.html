@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Doritillion Party</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="party.css">
+</head>
+<body class="at-home">
+<div id="alarm" aria-hidden="true"></div>
+<main id="app">
+  <div class="meadow" aria-hidden="true">
+      <i class="sun"></i><i class="cloud"></i><i class="cloud"></i><i class="cloud"></i>
+      <div class="grass"></div>
+      <i class="bird" style="top:9%;animation-duration:19s,.5s;animation-delay:-4s,0s"></i><i class="bird" style="top:14%;animation-duration:19s,.5s;animation-delay:-3s,0s"></i><i class="bird" style="top:27%;animation-duration:26s,.5s;animation-delay:-17s,0s"></i><i class="bird" style="top:4%;animation-duration:31s,.5s;animation-delay:-25s,0s"></i>
+      <img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:35%;top:5%;width:34px;animation-delay:-1s"><img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:86%;top:43%;width:40px;animation-delay:-3s"><img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:2%;top:38%;width:30px;animation-delay:-2s"><img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:44%;top:83%;width:46px;animation-delay:-0s"><img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:63%;top:8%;width:24px;animation-delay:-4s"><img class="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="" style="left:22%;top:89%;width:28px;animation-delay:-2.5s">
+      <img class="friend" data-tier="bocchi" src="krills/hitori-gotoh-kessoku-band.png" alt="" style="left:7%;top:11%;animation-delay:-0s"><img class="friend" data-tier="ryo" src="krills/ryo-yamada-kessoku-band.png" alt="" style="left:76%;top:17%;animation-delay:-1.4s"><img class="friend" data-tier="kita" src="krills/kita-ikuyo-kessoku-band.png" alt="" style="left:5%;top:68%;animation-delay:-2.3s"><img class="friend" data-tier="kikuri" src="krills/kikuri-hiroi-sick-hack.png" alt="" style="left:77%;top:73%;animation-delay:-0.7s">
+    </div>
+  <section id="home">
+    <div class="topline"><button id="back" type="button">MENU</button><button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button></div>
+    <h1 aria-label="Party"><span aria-hidden="true" style="--n:0">P</span><span aria-hidden="true" style="--n:1">A</span><span aria-hidden="true" style="--n:2">R</span><span aria-hidden="true" style="--n:3">T</span><span aria-hidden="true" style="--n:4">Y</span></h1>
+    <div class="line">
+      <button id="face" class="dark" type="button" aria-label="Choose your character"><img id="faceimg" alt=""></button>
+      <input id="name" aria-label="Your name" placeholder="your name" maxlength="14" autocomplete="nickname">
+    </div>
+    <button id="create" class="main" type="button" disabled>HOST A LOBBY</button>
+    <form class="line" id="joinform">
+      <input id="code" aria-label="Lobby code" placeholder="CODE" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button id="joinbtn" disabled>JOIN</button>
+    </form>
+    <div class="panel">
+      <h2>LOBBY LIST</h2>
+      <div id="lobbies"></div>
+    </div>
+    <div class="status" id="status" role="status">looking for the server...</div>
+  </section>
+
+  <section id="lobby" class="hide">
+    <div class="panel codebox"><small>LOBBY CODE</small><b id="lcode"></b><button id="copy" class="dark" type="button">COPY INVITE</button></div>
+    <div class="panel"><h2 id="people-title"></h2><div id="people" class="grid"></div></div>
+    <form id="settings" class="panel">
+      <label>Turn timer (seconds)<input type="number" name="turnSeconds" inputmode="numeric"></label>
+      <label>Starting lives<input type="number" name="startLives" inputmode="numeric"></label>
+      <label>Max hearts<input type="number" name="maxLives" inputmode="numeric"></label>
+      <label>Bar capacity<input type="number" name="barMax" step="50" inputmode="numeric"></label>
+    </form>
+    <div class="status" id="waiting"></div>
+    <button id="startbtn" class="main" type="button">START</button>
+    <button id="leave" class="dark" type="button">LEAVE</button>
+  </section>
+
+  <section id="game" class="hide">
+    <div class="top"><b id="gcode"></b><div class="timer"><div id="bar"></div></div><span id="secs"></span><button id="quit" type="button" aria-label="Leave game">X</button></div>
+    <div class="card"><small id="prog"></small><div class="q" id="q"></div></div>
+    <div id="field">
+      <div id="middle"><img id="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="Dorito"></div>
+      <div id="seats"></div>
+      <div id="banner" role="status"></div>
+      <button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button>
+    </div>
+    <div id="said" aria-label="Answers already said"></div>
+    <div id="foot">
+      <div class="nope hide" id="nope" role="status"></div>
+      <div class="hint hide" id="hint" aria-live="polite">'<span id="old"></span>' is autocorrected to <span class="new" id="new"></span></div>
+      <div id="inwrap"><input id="in" type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"><button id="go" type="button">STRUM</button></div>
+      <button id="again" class="main hide" type="button">BACK TO LOBBY</button>
+    </div>
+  </section>
+</main>
+<dialog id="faces" aria-labelledby="facetitle">
+  <h2 id="facetitle">YOUR CHARACTER</h2>
+  <div id="pickgrid"></div>
+  <form method="dialog"><button id="faceclose">CLOSE</button></form>
+</dialog>
+<div id="fx" aria-hidden="true"></div>
+<script src="characters.js"></script>
+<script src="sound.js"></script>
+<script src="fx.js"></script>
+<script src="party-config.js"></script>
+<script src="party.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+/* the party page. Everything shared with the single player game comes from style.css */
+section{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#home,#lobby{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+#home>*,#lobby>*{flex:none}
+body:not(.at-home) .meadow :is(.friend,.chip){display:none}
+/* the home screen is busy enough: friends and chips keep to the sides, behind the boxes */
+.at-home .meadow :is(.friend,.chip){opacity:.9}
+/* in a lobby or a match the grass comes up so everyone has somewhere to stand */
+.in-game .meadow .grass{height:56%}
+.in-game .meadow .cloud{top:6%}
+.in-game .meadow .cloud:nth-of-type(3){top:24%}
+
+/* empty space lets taps through to the friends and Doritos behind */
+.at-home #app,.at-home #home{pointer-events:none}
+.at-home #home>*{pointer-events:auto}
+.at-home #home .topline{pointer-events:none}
+.at-home #home .topline>*{pointer-events:auto}
+.topline{display:flex;justify-content:space-between}
+.topline .mute{position:static}
+.topline button{height:40px}
+#home h1{align-self:center;margin:6px 0;background:var(--panel);padding:12px 14px}
+h1 span{display:inline-block;animation:wave 2.2s ease-in-out calc(var(--n)*110ms) infinite}
+button.dark,#back,#home .mute{background:var(--panel);color:var(--fg)}
+button.main{background:var(--fg)}
+button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
+@keyframes beckon{50%{box-shadow:0 0 18px 2px #fff}}
+.line{display:flex;gap:8px;margin:0}
+#face{width:60px;padding:2px;display:grid;place-items:center}
+#face img{width:100%;height:100%;object-fit:contain}
+#code{text-transform:uppercase;text-align:center;letter-spacing:.4em}
+.panel{background:var(--panel);padding:8px 10px}
+.panel h2{margin:0 0 6px;font-size:10px;font-weight:400;color:var(--accent)}
+.status{align-self:center;background:var(--panel);padding:4px 8px;font-size:8px;text-align:center;color:var(--dim)}
+.status:empty{display:none}
+#lobbies{display:flex;flex-direction:column;gap:6px;font-size:8px}
+#lobbies p{margin:4px 0;color:var(--dim);text-align:center}
+#lobbies button{display:flex;align-items:center;gap:10px;background:var(--panel);color:var(--fg);font-size:10px;text-align:left}
+#lobbies b{color:var(--accent);font-weight:400;letter-spacing:.15em}
+#lobbies span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#lobbies em{font-style:normal;font-size:8px}
+
+.codebox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.codebox small{font-size:8px;color:var(--dim)}
+.codebox b{font-size:32px;font-weight:400;letter-spacing:.25em;padding-left:.25em;color:var(--accent)}
+.codebox button{height:36px;font-size:8px}
+#people{grid-template-columns:repeat(4,minmax(0,1fr))}
+#people .char{cursor:default;justify-content:flex-start;min-width:0}
+#people .char span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#people .char small{color:var(--dim);font-size:7px}
+#people .char.away{opacity:.4}
+#settings{margin:0;display:flex;flex-direction:column;gap:6px}
+#settings label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:8px}
+#settings input{flex:none;width:92px;height:40px;text-align:center}
+#settings input:disabled{border-color:transparent;opacity:1}
+
+#game{gap:0}
+#game .top{flex:none}
+#gcode{font-weight:400;color:var(--accent)}
+#quit{height:28px;padding:0 8px;background:transparent;color:var(--fg);border-color:rgba(255,255,255,.5)}
+#game .card{flex:none}
+#game .q{min-height:5.1em;font-size:11px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;column-gap:.7em;text-align:center}
+#game .card small{display:block;text-align:center}
+#field{position:relative;flex:1;min-height:0}
+#field .mute{left:0;bottom:0;width:36px;height:36px;background:var(--panel);color:var(--fg);border-color:rgba(255,255,255,.5);z-index:2}
+/* the Dorito in the middle: swells and reddens as the clock runs down */
+#middle{position:absolute;translate:-50% -50%;transition:scale .35s cubic-bezier(.3,1.8,.5,1)}
+#middle.burst{scale:0;transition:none}
+#chip{width:var(--chip,80px);scale:calc(1 + var(--u,0)*.4);filter:drop-shadow(0 8px 0 rgba(0,0,0,.2)) drop-shadow(0 0 calc(var(--u,0)*18px) #ff2846);animation:bob 2.4s ease-in-out infinite}
+.hot #chip{animation:jitter .18s linear infinite}
+@keyframes jitter{25%{transform:translate(-3px,1px) rotate(-7deg)}75%{transform:translate(3px,-1px) rotate(7deg)}}
+.seat{position:absolute;width:var(--w);translate:-50% -50%;display:flex;flex-direction:column;align-items:center;font-size:7px;line-height:1.5;transition:left .4s,top .4s}
+.seat img{width:var(--size);height:calc(var(--size)*.72);object-fit:contain;object-position:bottom;animation:bob 2.4s ease-in-out var(--wait) infinite}
+.seat .info{width:100%;background:var(--panel);padding:1px 2px 3px;text-align:center;border-bottom:3px solid var(--hair)}
+.seat .n{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--hair)}
+.seat .h{display:block;color:#ff7fbd;white-space:nowrap}
+.seat .m{display:block;height:4px;margin:0 2px;background:rgba(255,255,255,.18)}
+.seat .m i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.seat.me .n{text-decoration:underline}
+.seat.turn{z-index:1}
+.seat.turn img{scale:1.3;transform-origin:bottom}
+.seat.turn .info{outline:2px solid var(--accent);box-shadow:0 0 14px var(--accent)}
+.seat.turn::before{content:"";position:absolute;top:-14px;border:6px solid transparent;border-top-color:var(--accent);animation:bob .8s ease-in-out infinite}
+.seat.dead{opacity:.5}
+.seat.dead img{filter:grayscale(1);rotate:90deg;animation:none}
+.seat.away{opacity:.35}
+.seat.hop img{animation:hop .6s ease-out}
+@keyframes hop{45%{transform:translateY(-22px) rotate(10deg)}}
+/* keyboard open: only you and whoever is playing keep their labels */
+.tight .seat:not(.turn,.me) .info{visibility:hidden}
+.bubble{position:absolute;translate:-50% -100%;z-index:4;width:max-content;max-width:min(220px,70%);background:var(--fg);color:#1f1014;padding:4px 8px;font-size:8px;text-align:center;overflow-wrap:anywhere}
+.bubble.under{translate:-50% 0}
+.bubble.bad{background:var(--warn)}
+#banner{position:absolute;left:0;right:0;top:4px;z-index:3;text-align:center;font-size:8px;pointer-events:none}
+#banner span{display:inline-block;max-width:100%;background:var(--panel);border:2px solid var(--tier,#fff);color:var(--tier,#fff);padding:4px 8px;animation:riseup .3s ease-out}
+#said{flex:none;display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px;height:22px;overflow:hidden;margin-bottom:6px}
+#said span{flex:none;background:var(--panel);border-bottom:3px solid var(--tier);padding:2px 6px;font-size:8px}
+#foot{flex:none;height:80px;display:flex;flex-direction:column;justify-content:flex-end}
+#foot .nope,#foot .hint{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#in:disabled,#go:disabled{opacity:.7}
+#again{flex:none}
+.toast{position:fixed;left:16px;right:16px;bottom:100px;z-index:6;text-align:center;pointer-events:none}
+.toast span{display:inline-block;background:var(--panel);color:#ffb35c;padding:8px 10px;font-size:8px}
+#faces{width:min(520px,calc(100vw - 24px));text-align:left}
+#faces h2{text-align:center}
+#pickgrid h3{margin:12px 0 6px;font-size:10px;font-weight:400;color:var(--accent)}
+#faces form button{width:100%;margin-top:12px}
+.short #said{display:none}
+.short #game .q{min-height:0;font-size:9px}
+.short #foot{height:62px}
+@media (max-height:500px){.at-home .meadow .friend{display:none}}

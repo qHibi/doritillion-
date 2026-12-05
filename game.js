@@ -628,6 +628,7 @@ $("go").onclick = submit;
 $("go").addEventListener("pointerdown", e => e.preventDefault());
 $("in").addEventListener("input", clearHint);
 $("start").onclick = start;
+$("party").onclick = () => { location.href = "party.html"; };
 $("info").onclick = () => $("about").showModal();
 $("about").addEventListener("close", () => Sound.play("close"));
 // tapping outside the box closes it too
@@ -670,7 +671,7 @@ document.addEventListener("click", e => {
   const button = e.target.closest("button");
   if(button){
     // PERFORM, STRUM, NEXT and NEXT TRACK have their own sounds
-    if(["tomenu","info"].includes(button.id)) Sound.play(button.id === "info" ? "open" : "tap");
+    if(["tomenu","info","party"].includes(button.id)) Sound.play(button.id === "info" ? "open" : "tap");
     if(e.clientX || e.clientY) FX.burst(e.clientX, e.clientY, {count:10, colours:["#ffd166","#fff","#ff5cab"], spread:55});
     return;
   }

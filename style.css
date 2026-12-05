@@ -242,7 +242,7 @@ button:active:not(:disabled){translate:0 3px;filter:brightness(.85)}
 /* menu buttons and the CHARACTERS box */
 .mbtns{display:flex;flex-direction:column;align-items:center;gap:12px}
 .mbtns button{pointer-events:auto}
-#cast{min-width:180px;background:var(--panel);color:var(--fg)}
+#cast,#party{min-width:180px;background:var(--panel);color:var(--fg)}
 #castbox{width:min(520px,calc(100vw - 24px));text-align:left}
 #castbox h2{text-align:center}
 #castbox h3{margin:14px 0 4px;font-size:10px;font-weight:400;color:var(--accent)}

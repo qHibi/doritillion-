@@ -1,0 +1,536 @@
+// Multiplayer screens: home, lobby and the match. The server (Doritillion-Server) decides everything;
+// this page only draws what it is told and sends what you type.
+const $ = id => document.getElementById(id);
+const TIER_COLOURS = {bocchi:"#ff5cab", ryo:"#7d97ff", kita:"#ff6272", kikuri:"#bd80ff", clever:"#7fe0c3", nijika:"#ffc14d"};
+const DORITO = "krills/nijika-ijichi-kessoku-band.png";
+const FACE_KEY = "doritillion.party.face", NAME_KEY = "doritillion.party.name", SEAT_KEY = "doritillion.party.seat";
+const LOCAL_WAIT = 2500;     // how long the server on this computer gets to answer
+const REMOTE_WAIT = 75000;   // a sleeping Render service takes about a minute to wake
+
+const charOf = id => PICKABLE.find(c => c.id === id) || PICKABLE[0];
+const el = (tag, props={}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const store = {
+  get(area, key){ try{ return window[area].getItem(key); }catch{ return null; } },
+  set(area, key, value){ try{ value === null ? window[area].removeItem(key) : window[area].setItem(key, value); }catch{} }
+};
+function savedSeat(){
+  try{ return JSON.parse(store.get("sessionStorage", SEAT_KEY)); }catch{ return null; }
+}
+
+let socket = null, server = "", me = null, room = null, limits = {};
+const SEAT_GRACE = 45000;    // how long the server keeps the seat of a player who dropped mid-game
+let droppedAt = 0;
+let endsAt = 0, warned = 0, burstTimer = 0, bubble = null, fails = 0;
+const seats = new Map();   // player id -> element
+let face = charOf(store.get("localStorage", FACE_KEY)).id;
+
+const send = message => { if(socket?.readyState === 1) socket.send(JSON.stringify(message)); };
+
+function toast(text){
+  document.querySelector(".toast")?.remove();
+  const box = el("div", {className:"toast"}, el("span", {textContent:text}));
+  box.setAttribute("role", "alert");
+  document.body.append(box);
+  setTimeout(() => box.remove(), 3500);
+}
+
+// ----- finding the server -----
+// opens one address; resolves with a socket that has said hello, or null
+function attempt(url){
+  return new Promise(done => {
+    let ws;
+    try{ ws = new WebSocket(url); }catch{ return done(null); }
+    const wait = /\/\/(localhost|127\.0\.0\.1)/.test(url) ? LOCAL_WAIT : REMOTE_WAIT;
+    const give = result => {
+      clearTimeout(timer);
+      ws.onmessage = ws.onerror = ws.onclose = null;
+      if(!result) ws.close();
+      done(result);
+    };
+    const timer = setTimeout(() => give(null), wait);
+    ws.onerror = ws.onclose = () => give(null);
+    ws.onmessage = e => give({ws, first:e.data});
+  });
+}
+
+async function connect(){
+  ready(false);
+  const seat = savedSeat();
+  // a seat only exists on the server that gave it, so that one is tried first
+  // mid-game, wait for that server alone while it may still be holding the seat
+  const holding = seat && room && performance.now() - droppedAt < SEAT_GRACE;
+  const order = holding ? [seat.server]
+    : seat ? [seat.server, ...PARTY_SERVERS.filter(u => u !== seat.server)] : PARTY_SERVERS;
+  for(const url of order){
+    const local = url.includes("//localhost");
+    $("status").textContent = local ? "looking for a server on this computer..." : "connecting online... a sleeping server takes about a minute";
+    const found = await attempt(url);
+    if(found){ adopt(url, found); return; }
+  }
+  $("status").textContent = "can't reach a server, trying again...";
+  if(room) toast("Can't reach the server, still trying...");
+  setTimeout(connect, Math.min(holding ? 3000 : 10000, 1500 * ++fails));
+}
+
+function adopt(url, {ws, first}){
+  socket = ws;
+  server = url;
+  fails = 0;
+  ws.onmessage = e => receive(e.data);
+  ws.onclose = () => {
+    if(server && room) toast("Connection lost, reconnecting...");
+    droppedAt = performance.now();
+    $("in").disabled = $("go").disabled = true;
+    connect();
+  };
+  $("status").textContent = url.includes("//localhost") ? "server: this computer" : "server: online";
+  ready(true);
+  receive(first);
+  const seat = savedSeat();
+  if(seat?.server === url) send({t:"resume", id:seat.id, token:seat.token});
+  else if(room) goHome();
+}
+
+function ready(yes){
+  $("create").disabled = $("joinbtn").disabled = !yes;
+  if(!yes) $("lobbies").replaceChildren();
+}
+
+function receive(data){
+  let m;
+  try{ m = JSON.parse(data); }catch{ return; }
+  handlers[m.t]?.(m);
+}
+
+const handlers = {
+  hello: m => { limits = m.limits; },
+  lobbies: m => {
+    if(!m.lobbies.length) return $("lobbies").replaceChildren(el("p", {textContent:"no lobbies yet, host one!"}));
+    $("lobbies").replaceChildren(...m.lobbies.map(l => el("button", {type:"button", disabled:!l.open, onclick:() => join(l.code)},
+      el("b", {textContent:l.code}), el("span", {textContent:l.host}),
+      el("em", {textContent:l.playing ? "PLAYING" : `${l.players}/${l.max}`}))));
+  },
+  joined: m => {
+    me = m.id;
+    store.set("sessionStorage", SEAT_KEY, JSON.stringify({server, id:m.id, token:m.token}));
+  },
+  state: m => { if(me) render(m.room); },
+  event: m => { if(room) happen(m.event); },
+  typing: m => { if(room?.turnId === m.id) speak(m.id, m.text, false, 4000); },
+  reply: m => {
+    if(m.status === "fix"){
+      $("in").value = m.suggestion;
+      $("old").textContent = m.text;
+      $("new").textContent = m.suggestion;
+      clearHint();
+      $("hint").classList.remove("hide");
+      Sound.play("fix");
+    }
+    else if(m.status === "used") refuse(`${m.answer} was already said`);
+    else if(m.status === "many") refuse(`"${m.text}" fits more than one answer, type more`);
+    else if(m.status === "correct" || m.status === "wrong"){ $("in").value = ""; clearHint(); }
+  },
+  error: m => toast(m.message),
+  gone: () => {                   // the seat expired: start again from the first address
+    goHome();
+    if(server !== PARTY_SERVERS[0]) socket.close();
+  },
+  left: () => goHome(),
+  taken: () => { goHome(); toast("This seat is now open in another tab"); }
+};
+
+// ----- screens -----
+function screen(name){
+  if(!$(name).classList.contains("hide")) return;
+  for(const id of ["home","lobby","game"]) $(id).classList.toggle("hide", id !== name);
+  document.body.classList.toggle("at-home", name === "home");
+  document.body.classList.toggle("in-game", name === "game");
+  FX.wipe();
+}
+
+function goHome(){
+  me = room = null;
+  store.set("sessionStorage", SEAT_KEY, null);
+  clearBubble();
+  $("alarm").className = "";
+  screen("home");
+}
+
+function identity(){
+  const name = $("name").value.trim();
+  if(!name){ toast("Type your name first"); $("name").focus(); return null; }
+  store.set("localStorage", NAME_KEY, name);
+  return {name, character:face};
+}
+function join(code){
+  if(!/^[A-Za-z]{4}$/.test(code)) return toast("A code is 4 letters");
+  const who = identity();
+  if(who) send({t:"join", code:code.toUpperCase(), ...who});
+}
+
+function setFace(id){
+  face = charOf(id).id;
+  store.set("localStorage", FACE_KEY, face);
+  $("faceimg").src = `krills/${face}.png`;
+}
+function openFaces(){
+  const bands = [...new Set(PICKABLE.map(c => c.band))];
+  $("pickgrid").replaceChildren(...bands.flatMap(band => {
+    const grid = el("div", {className:"grid"}, ...PICKABLE.filter(c => c.band === band).map(c => {
+      const b = el("button", {type:"button", className:"char" + (c.id === face ? " now" : ""),
+        onclick:() => { setFace(c.id); $("faces").close(); }},
+        el("img", {src:`krills/${c.id}.png`, alt:""}), el("span", {textContent:c.name}));
+      b.style.setProperty("--hair", c.colour);
+      return b;
+    }));
+    return [el("h3", {textContent:band}), grid];
+  }));
+  Sound.play("open");
+  $("faces").showModal();
+}
+
+function renderLobby(){
+  const host = room.hostId === me;
+  $("lcode").textContent = room.code;
+  $("people-title").textContent = `PLAYERS ${room.players.length}/16`;
+  $("people").replaceChildren(...room.players.map(p => {
+    const c = charOf(p.character);
+    const card = el("div", {className:"char" + (p.connected ? "" : " away")},
+      el("img", {src:`krills/${c.id}.png`, alt:c.name}), el("span", {textContent:p.name}),
+      el("small", {textContent:p.id === room.hostId ? "HOST" : p.id === me ? "YOU" : " "}));
+    card.style.setProperty("--hair", c.colour);
+    return card;
+  }));
+  for(const input of $("settings").elements){
+    const [low, high] = limits[input.name] || [];
+    Object.assign(input, {min:low, max:high, disabled:!host});
+    if(!input.dataset.editing) input.value = room.settings[input.name];
+  }
+  const enough = room.players.filter(p => p.connected).length > 1;
+  $("startbtn").classList.toggle("hide", !host);
+  $("startbtn").disabled = !enough;
+  $("waiting").textContent = !host ? "waiting for the host to start..." : enough ? "" : "waiting for one more player...";
+}
+
+// ----- the match -----
+function render(next){
+  const before = room;
+  room = next;
+  endsAt = performance.now() + room.timeLeft;
+  if(room.phase === "lobby"){
+    clearBubble();
+    $("banner").replaceChildren();
+    $("alarm").className = "";
+    screen("lobby");
+    renderLobby();
+    return;
+  }
+  screen("game");
+  const over = room.phase === "over";
+  const mine = room.phase === "turn" && room.turnId === me;
+  const wasMine = before?.phase === "turn" && before.turnId === me && before.category?.number === room.category.number;
+  $("gcode").textContent = room.code;
+  $("prog").textContent = `CATEGORY ${room.category.number} - ${room.category.left} ANSWERS LEFT`;
+  if($("q").dataset.text !== room.category.question){
+    $("q").dataset.text = room.category.question;
+    $("q").replaceChildren(...room.category.question.split(" ").map((w, n) => {
+      const span = el("span", {textContent:w});
+      span.style.setProperty("--n", n);
+      return span;
+    }));
+  }
+  $("said").replaceChildren(...room.category.said.slice().reverse().map(s => {
+    const chip = el("span", {textContent:s.answer, title:s.name});
+    chip.style.setProperty("--tier", TIER_COLOURS[s.tier]);
+    return chip;
+  }));
+  $("inwrap").classList.toggle("hide", over);
+  $("again").classList.toggle("hide", !over);
+  $("again").textContent = room.hostId === me ? "BACK TO LOBBY" : "LEAVE";
+  $("in").disabled = $("go").disabled = !mine;
+  const self = room.players.find(p => p.id === me);
+  const current = room.players.find(p => p.id === room.turnId);
+  $("in").placeholder = mine ? "type one answer" : self?.lives <= 0 ? "you're out, watching"
+    : room.phase === "turn" ? `${current?.name}'s turn` : "get ready...";
+  if(mine && !wasMine){
+    $("in").value = "";
+    clearHint();
+    $("in").focus({preventScroll:true});
+    Sound.play("go");
+    const box = $("field").getBoundingClientRect();
+    FX.word("YOUR TURN!", box.left + box.width/2, box.top + box.height*.32, "#ffd166");
+  }
+  if(!mine && wasMine){ clearHint(); $("in").value = ""; }
+  if(room.phase === "turn" && before?.turnId !== room.turnId) clearBubble();
+  renderSeats();
+  if(over) announceWinner(room.players.find(p => p.id === room.winnerId)?.name);
+}
+// stays up until the lobby reopens, also for someone who reloads after the end
+const announceWinner = name => banner(name ? `${name} WINS!` : "NOBODY SURVIVED", "#ffd166", 0);
+
+function renderSeats(){
+  for(const [id, node] of seats) if(!room.players.some(p => p.id === id)){ node.remove(); seats.delete(id); }
+  room.players.forEach((p, n) => {
+    const c = charOf(p.character);
+    let node = seats.get(p.id);
+    if(!node){
+      node = el("div", {}, el("img", {alt:""}), el("div", {className:"info"},
+        el("span", {className:"n"}), el("span", {className:"h"}), el("span", {className:"m"}, el("i"))));
+      node.style.setProperty("--hair", c.colour);
+      node.style.setProperty("--wait", `${-n * .37}s`);
+      node.firstChild.src = `krills/${c.id}.png`;
+      node.firstChild.alt = c.name;
+      seats.set(p.id, node);
+      $("seats").append(node);
+    }
+    const hopping = node.classList.contains("hop");
+    node.className = "seat" + (p.id === me ? " me" : "") + (p.id === room.turnId && room.phase !== "over" ? " turn" : "")
+      + (p.lives <= 0 ? " dead" : "") + (p.connected ? "" : " away") + (hopping ? " hop" : "");
+    node.querySelector(".n").textContent = p.name;
+    node.querySelector(".h").textContent = p.lives <= 0 ? "OUT" : p.lives > 5 ? `♥x${p.lives}` : "♥".repeat(p.lives);
+    node.querySelector(".m").title = `${p.bar}/${room.settings.barMax}`;
+    node.querySelector("i").style.width = `${Math.min(100, p.bar / room.settings.barMax * 100)}%`;
+  });
+  place();
+}
+
+// stands everyone in a ring on the grass around the Dorito, you at the front
+function place(){
+  if(!room || $("game").classList.contains("hide")) return;
+  const w = $("field").clientWidth, h = $("field").clientHeight, n = room.players.length;
+  const size = Math.max(28, Math.min(76, w / (n > 10 ? 8 : n > 6 ? 6 : 4.8), h / 5.6));
+  const width = Math.max(46, size * 1.12), tall = size * .72 + 26;
+  const top = h < 240 ? 0 : 24;                       // kept free for the announcements
+  const rx = Math.max(40, Math.min((w - width) / 2, 230));
+  const ry = Math.max(30, Math.min((h - top - tall) / 2, rx * 1.4));
+  const cx = w / 2, cy = top + (h - top) / 2;
+  // hand out places by distance walked, giving more room where players stack above each other
+  const walk = [0];
+  for(let k = 1; k <= 360; k++){
+    const a = k * Math.PI / 180, b = (k - 1) * Math.PI / 180;
+    walk.push(walk[k-1] + Math.hypot(rx * (Math.sin(a) - Math.sin(b)), ry * (Math.cos(a) - Math.cos(b)) * .75));
+  }
+  const mine = Math.max(0, room.players.findIndex(p => p.id === me));
+  room.players.forEach((p, i) => {
+    const share = ((i - mine + n) % n) / n * walk[360];
+    const angle = walk.findIndex(d => d >= share - 1e-6) * Math.PI / 180;
+    const node = seats.get(p.id);
+    node.style.left = `${cx + Math.sin(angle) * rx}px`;
+    node.style.top = `${cy + Math.cos(angle) * ry}px`;
+    node.style.zIndex = p.id === room.turnId ? 2 : "";
+    node.style.setProperty("--size", `${size}px`);
+    node.style.setProperty("--w", `${width}px`);
+  });
+  $("middle").style.left = `${cx}px`;
+  $("middle").style.top = `${cy}px`;
+  $("middle").style.setProperty("--chip", `${Math.max(30, Math.min(110, rx * .6, ry * .55))}px`);
+  $("field").classList.toggle("tight", h < 240);
+  placeBubble();
+}
+
+function placeBubble(){
+  if(!bubble) return;
+  const seat = seats.get(bubble.id);
+  if(!seat) return clearBubble();
+  const field = $("field"), x = parseFloat(seat.style.left), y = parseFloat(seat.style.top);
+  const half = bubble.node.offsetWidth / 2, under = y - seat.offsetHeight/2 - bubble.node.offsetHeight < 30;
+  bubble.node.classList.toggle("under", under);
+  bubble.node.style.left = `${Math.max(half, Math.min(field.clientWidth - half, x))}px`;
+  bubble.node.style.top = `${under ? y + seat.offsetHeight/2 + 2 : y - seat.offsetHeight/2 - 2}px`;
+}
+function clearBubble(){ bubble?.node.remove(); bubble = null; }
+function speak(id, text, bad, ms=1700){
+  clearBubble();
+  if(!text) return;
+  const node = el("div", {className:"bubble" + (bad ? " bad" : ""), textContent:text});
+  $("field").append(node);
+  const mine = bubble = {id, node};
+  placeBubble();
+  setTimeout(() => { if(bubble === mine) clearBubble(); }, ms);
+}
+
+let bannerTimer = 0;
+function banner(text, colour="#fff", ms=2400){
+  const span = el("span", {textContent:text});
+  span.style.setProperty("--tier", colour);
+  $("banner").replaceChildren(span);
+  clearTimeout(bannerTimer);
+  if(ms) bannerTimer = setTimeout(() => $("banner").replaceChildren(), ms);
+}
+
+// the clock ran out: the Dorito bursts into a shower of little ones
+function explode(){
+  const [x, y] = FX.centre($("middle"));
+  $("middle").classList.add("burst");
+  FX.flash("#ffb833");
+  FX.burst(x, y, {count:50, img:DORITO, spread:Math.max(200, innerWidth*.55)});
+  FX.burst(x, y, {count:30, img:DORITO, spread:110});
+  FX.burst(x, y, {count:40, colours:["#ffb833","#e8681c","#ffd166"], spread:240});
+  FX.rain(35, {img:DORITO});
+  FX.ring($("middle"), "#ffd166");
+  FX.quake($("game"), 12);
+  Sound.play("land");
+  Sound.play("crunch", null, .05);
+  Sound.play("crunch", null, .22);
+  clearTimeout(burstTimer);
+  burstTimer = setTimeout(() => $("middle").classList.remove("burst"), 1600);
+}
+
+function happen(e){
+  if(e.kind === "category"){ clearBubble(); Sound.play("appear"); banner("NEW CATEGORY", "#ff7fbd"); }
+  if(e.kind === "correct"){
+    const seat = seats.get(e.id);
+    if(seat){
+      seat.classList.add("hop");
+      setTimeout(() => seat.classList.remove("hop"), 600);
+      FX.burst(...FX.centre(seat), {count:18, colours:[TIER_COLOURS[e.tier], "#fff"], spread:80});
+    }
+    speak(e.id, `${e.answer} +${e.points}`, false);
+    Sound.play(e.tier);
+    if(e.hearts) banner(`${e.name} filled the bar: +${e.hearts} HEART`, "#ff7fbd");
+    else if(e.filled) banner(`${e.name} filled the bar (hearts full)`, "#ffd166");
+  }
+  if(e.kind === "wrong"){
+    speak(e.id, `${e.text.slice(0, 40)} ?`, true);
+    Sound.play("wrong");
+    banner(e.out ? `${e.name} IS OUT` : `${e.name} loses a life`, "#ff6b6b");
+  }
+  if(e.kind === "boom"){
+    explode();
+    banner(e.out ? `BOOM! ${e.name} IS OUT` : `BOOM! ${e.name} loses a life`, "#ff6b6b", 2700);
+  }
+  if(e.kind === "skip") setTimeout(() => { if(room) banner("SKIPPING: " + e.reason, "#ffd166", 3000); }, 800);
+  if(e.kind === "left") banner(`${e.name} left`, "#d9c4b4");
+  if(e.kind === "over"){
+    Sound.play("finale");
+    announceWinner(e.name);
+    FX.rain(60, {img:DORITO});
+  }
+}
+
+// ----- answering -----
+function clearHint(){
+  $("hint").classList.add("hide");
+  $("nope").classList.add("hide");
+  $("inwrap").classList.remove("bad");
+}
+function refuse(message){
+  clearHint();
+  void $("inwrap").offsetWidth;   // restarts the shake
+  $("inwrap").classList.add("bad");
+  $("nope").textContent = message;
+  $("nope").classList.remove("hide");
+  Sound.play("wrong");
+}
+function submit(){
+  if($("go").disabled || !$("in").value.trim()) return;
+  Sound.play("strum");
+  send({t:"guess", text:$("in").value});
+}
+let typing = 0;
+$("in").addEventListener("input", e => {
+  clearHint();
+  Sound.play(e.inputType?.startsWith("delete") ? "erase" : "type");
+  clearTimeout(typing);
+  typing = setTimeout(() => send({t:"typing", text:$("in").value}), 150);
+});
+$("in").addEventListener("keydown", e => {
+  if(e.key === "Enter" && !e.isComposing){
+    e.preventDefault();
+    if(!e.repeat) submit();       // holding Enter must not confirm a correction by itself
+  }
+});
+$("in").addEventListener("focus", () => { if(room?.turnId === me) Sound.play("focus"); });
+$("go").onclick = submit;
+$("go").addEventListener("pointerdown", e => e.preventDefault());   // keeps the keyboard open
+
+// ----- the clock everyone sees -----
+function tick(){
+  requestAnimationFrame(tick);
+  if(!room || room.phase === "lobby") return;
+  const running = room.phase === "turn", left = Math.max(0, endsAt - performance.now()) / 1000;
+  const second = Math.ceil(left);
+  $("bar").style.transform = `scaleX(${running ? Math.min(1, left / room.settings.turnSeconds) : 0})`;
+  $("secs").textContent = running || room.phase === "intro" ? second + "s" : "";
+  $("game").classList.toggle("low", running && left <= 7);
+  $("alarm").className = running && left <= 5 ? "on" : "";
+  const urgency = running ? Math.max(0, 1 - left / Math.min(10, room.settings.turnSeconds)) : 0;
+  $("middle").style.setProperty("--u", urgency.toFixed(2));
+  $("middle").classList.toggle("hot", urgency > .6);
+  if(!running) warned = 6;
+  else if(second > 0 && second < warned){ warned = second; Sound.play("warn", second); }
+  else if(second > 6) warned = 6;
+}
+
+// ----- buttons -----
+$("back").onclick = () => { location.href = "index.html"; };
+$("face").onclick = openFaces;
+$("faces").addEventListener("close", () => Sound.play("close"));
+$("faces").addEventListener("click", e => { if(e.target === $("faces")) $("faces").close(); });
+$("create").onclick = () => { const who = identity(); if(who) send({t:"create", ...who}); };
+$("joinform").onsubmit = e => { e.preventDefault(); join($("code").value.trim()); };
+$("settings").onsubmit = e => e.preventDefault();
+// a box being typed in is left alone; once sent, it shows what the server accepted
+$("settings").oninput = e => { e.target.dataset.editing = "1"; };
+$("settings").addEventListener("focusout", e => { delete e.target.dataset.editing; });
+$("settings").onchange = e => delete e.target.dataset.editing && send({t:"settings", settings:Object.fromEntries(new FormData($("settings")))});
+$("startbtn").onclick = () => { Sound.play("perform"); send({t:"start"}); };
+// with no connection there is nobody to tell, so just walk away
+function leaveSeat(){ socket?.readyState === 1 ? send({t:"leave"}) : goHome(); }
+$("leave").onclick = leaveSeat;
+$("quit").onclick = () => { if(room?.phase === "over" || confirm("Leave this game?")) leaveSeat(); };
+$("again").onclick = () => room?.hostId === me && socket?.readyState === 1 ? send({t:"again"}) : leaveSeat();
+$("copy").onclick = () => {
+  const link = new URL("?join=" + room.code, location.href.split("?")[0].split("#")[0]).href;
+  const copied = navigator.clipboard?.writeText(link);
+  if(copied) copied.then(() => toast("Invite link copied"), () => toast(link));
+  else toast(link);
+};
+
+function showMute(){
+  for(const b of document.querySelectorAll(".mute")) b.setAttribute("aria-pressed", String(!Sound.muted));
+}
+for(const b of document.querySelectorAll(".mute")){
+  b.addEventListener("pointerdown", e => e.preventDefault());
+  b.onclick = () => { Sound.toggle(); showMute(); Sound.play("tap"); };
+}
+showMute();
+// sound and sparkle for everything you can touch, as on the main page
+document.addEventListener("click", e => {
+  const button = e.target.closest("button");
+  if(button){
+    if(!["go","startbtn","face","faceclose"].includes(button.id) && !button.matches(".mute")) Sound.play("tap");
+    if(e.clientX || e.clientY) FX.burst(e.clientX, e.clientY, {count:10, colours:["#ffd166","#fff","#ff5cab"], spread:55});
+    return;
+  }
+  const toy = e.target.closest(".friend,.chip,h1,#chip,.seat");
+  if(toy){
+    const chip = toy.matches(".chip,#chip");
+    Sound.play(chip ? "crunch" : "squeak");
+    FX.bump(toy, 1.35);
+    FX.burst(...FX.centre(toy), {count:12, colours:["#fff","#ffd166"], spread:70, img:chip ? DORITO : null});
+  }
+}, true);
+
+// a quiet lobby still says hello now and then, so a free Render service doesn't fall asleep under it
+setInterval(() => { if(me) send({t:"ping"}); }, 4 * 60 * 1000);
+
+// follow the visible area so the keyboard never hides the input
+function fit(){
+  const view = window.visualViewport, root = document.documentElement.style;
+  const height = view ? view.height : innerHeight;
+  root.setProperty("--height", height + "px");
+  root.setProperty("--top", (view ? view.offsetTop : 0) + "px");
+  $("app").classList.toggle("short", height < 520);
+}
+addEventListener("resize", fit);
+window.visualViewport?.addEventListener("resize", fit);
+window.visualViewport?.addEventListener("scroll", fit);
+new ResizeObserver(place).observe($("field"));
+
+setFace(face);
+$("name").value = store.get("localStorage", NAME_KEY) || "";
+$("code").value = (new URLSearchParams(location.search).get("join") || "").slice(0, 4).toUpperCase();
+fit();
+connect();
+tick();
