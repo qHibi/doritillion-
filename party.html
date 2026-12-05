@@ -26,7 +26,7 @@
       <button id="retry" class="dark hide" type="button">RETRY</button>
     </div>
     <div class="line">
-      <button id="face" class="dark" type="button" aria-label="Choose your character"><img id="faceimg" alt=""></button>
+      <button id="face" class="dark" type="button" aria-label="Change character"><img id="faceimg" alt=""><span>CHANGE</span></button>
       <input id="name" aria-label="Your name" placeholder="your name" maxlength="14" autocomplete="nickname">
     </div>
     <button id="create" class="main" type="button" disabled>HOST A LOBBY</button>
@@ -43,6 +43,7 @@
   <section id="lobby" class="hide">
     <div class="panel codebox"><small>LOBBY CODE</small><b id="lcode"></b><button id="copy" class="dark" type="button">COPY INVITE</button></div>
     <div class="panel"><h2 id="people-title"></h2><div id="people" class="grid"></div></div>
+    <button id="change" class="dark" type="button">CHANGE CHARACTER</button>
     <form id="settings" class="panel">
       <label>Turn timer (seconds)<input type="number" name="turnSeconds" inputmode="numeric"></label>
       <label>Starting lives<input type="number" name="startLives" inputmode="numeric"></label>
@@ -56,7 +57,16 @@
 
   <section id="game" class="hide">
     <div class="top"><b id="gcode"></b><div class="timer"><div id="bar"></div></div><span id="secs"></span><button id="quit" type="button" aria-label="Leave game">X</button></div>
-    <div class="card"><small id="prog"></small><div class="q" id="q"></div></div>
+    <div class="head" id="head">
+      <div class="card"><small id="prog"></small><div class="q" id="q"></div></div>
+      <div class="res hide" id="res" aria-live="polite">
+        <div class="pts" id="rpts"></div>
+        <div class="band" id="rband"></div>
+        <div class="quote" id="rquote"></div>
+        <div class="gain" id="rgain"></div>
+        <div class="sub" id="rsub"></div>
+      </div>
+    </div>
     <div id="field">
       <div id="middle"><img id="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="Dorito"></div>
       <div id="seats"></div>
@@ -65,6 +75,7 @@
     </div>
     <div id="said" aria-label="Answers already said"></div>
     <div id="foot">
+      <div class="count hide" id="count"></div>
       <div class="nope hide" id="nope" role="status"></div>
       <div class="hint hide" id="hint" aria-live="polite">'<span id="old"></span>' is autocorrected to <span class="new" id="new"></span></div>
       <div id="inwrap"><input id="in" type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"><button id="go" type="button">STRUM</button></div>

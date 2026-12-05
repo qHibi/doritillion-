@@ -69,6 +69,10 @@ confetti, rings, flashes and wipes. The speaker button turns sound off and is
 remembered. Reduced-motion settings turn the effects off.
 
 Party (multiplayer)
+Answering works as in single player: a wrong guess shakes, a near miss is
+autocorrected (STRUM again), and only the clock running out costs a life, unless
+the box holds a valid answer, which is then played. Change character with the
+CHANGE button on the party screen, or CHANGE CHARACTER in a lobby.
 The PARTY button on the menu opens party.html. It needs the server from
 github.com/qHibi/Doritillion-Server. The page tries ws://localhost:3000/ws first;
 if nothing answers within 2.5 seconds it uses the Render address in

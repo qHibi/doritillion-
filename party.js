@@ -3,6 +3,22 @@
 const $ = id => document.getElementById(id);
 const TIER_COLOURS = {bocchi:"#ff5cab", ryo:"#7d97ff", kita:"#ff6272", kikuri:"#bd80ff", clever:"#7fe0c3", nijika:"#ffc14d"};
 const DORITO = "krills/nijika-ijichi-kessoku-band.png";
+// the tiers as in single player; their characters follow what you chose under CHARACTERS on the menu
+const TIERS = {
+  bocchi:{note:"common",      def:"hitori-gotoh-kessoku-band"},
+  ryo:   {note:"uncommon",    def:"ryo-yamada-kessoku-band"},
+  kita:  {note:"rare",        def:"kita-ikuyo-kessoku-band"},
+  kikuri:{note:"deep cut",    def:"kikuri-hiroi-sick-hack"},
+  clever:{note:"clever",      def:"rupa-togenashi-togeari"},
+  nijika:{note:"doritillion", def:"nijika-ijichi-kessoku-band"}
+};
+function soloCast(){
+  try{ return JSON.parse(localStorage.getItem("doritillion.cast")) || {}; }catch{ return {}; }
+}
+function tierChar(tier){
+  const id = soloCast().tiers?.[tier];
+  return PICKABLE.find(c => c.id === id) || charOf(TIERS[tier].def);
+}
 const FACE_KEY = "doritillion.party.face", NAME_KEY = "doritillion.party.name", SEAT_KEY = "doritillion.party.seat";
 const LOCAL_WAIT = 2500;     // how long the server on this computer gets to answer at first
 const LOCAL_RETRY_WAIT = 8000;   // longer on retries: browsers hold back new attempts after failures
@@ -25,7 +41,9 @@ const SEAT_GRACE = 45000;    // how long the server keeps the seat of a player w
 let droppedAt = 0;
 let endsAt = 0, warned = 0, burstTimer = 0, bubble = null;
 const seats = new Map();   // player id -> element
-let face = charOf(store.get("localStorage", FACE_KEY)).id;
+// until you pick one here, you look like your single player character
+const solo = soloCast();
+let face = charOf(store.get("localStorage", FACE_KEY) || (solo.mode === "constant" ? solo.constant : solo.tiers?.bocchi)).id;
 
 const send = message => { if(socket?.readyState === 1) socket.send(JSON.stringify(message)); };
 
@@ -51,7 +69,8 @@ function socketAddress(text){
 }
 const SERVERS = typeof PARTY_SERVERS === "undefined" ? [] : [...new Set(PARTY_SERVERS.map(socketAddress).filter(Boolean))];
 const isLocal = url => ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
-const placeName = url => isLocal(url) ? "this computer" : new URL(url).host;
+// the online server's address is never put on screen
+const placeName = url => isLocal(url) ? "this computer" : "the online server";
 
 function light(state, detail){
   const names = {pinging:"PINGING", starting:"STARTING UP", online:"ONLINE", unavailable:"UNAVAILABLE"};
@@ -87,7 +106,7 @@ async function reach(url){
     const waited = performance.now() - wakingSince;
     if(waited >= WAKE_LIMIT) light("unavailable", `no answer from ${placeName(url)}, still trying`);
     else if(waited >= SLOW_AFTER) light("starting", `waking ${placeName(url)}, ${Math.round(waited/1000)}s (about a minute)`);
-    else light("pinging", placeName(url));
+    else light("pinging", "looking for " + placeName(url));
   };
   show();
   const counter = setInterval(show, 1000);
@@ -147,7 +166,7 @@ function adopt(url, {ws, first}){
     $("in").disabled = $("go").disabled = true;
     connect();
   };
-  light("online", isLocal(url) ? "server on this computer" : placeName(url));
+  light("online", isLocal(url) ? "server on this computer" : "online server");
   ready(true);
   receive(first);
   const seat = savedSeat();
@@ -189,10 +208,16 @@ const handlers = {
       clearHint();
       $("hint").classList.remove("hide");
       Sound.play("fix");
+      FX.bump($("in"), 1.05);
+      sendTyped();                 // so the clock running out plays the corrected answer
     }
     else if(m.status === "used") refuse(`${m.answer} was already said`);
     else if(m.status === "many") refuse(`"${m.text}" fits more than one answer, type more`);
-    else if(m.status === "correct" || m.status === "wrong"){ $("in").value = ""; clearHint(); }
+    else if(m.status === "wrong"){
+      refuse(`"${m.text.length > 14 ? m.text.slice(0, 13) + "..." : m.text}" is not on the list`);
+      FX.quake($("game"), 5);
+    }
+    else if(m.status === "correct"){ $("in").value = ""; clearHint(); }
   },
   error: m => toast(m.message),
   gone: () => {                   // the seat expired: start again from the first address
@@ -234,15 +259,20 @@ function join(code){
 
 function setFace(id){
   face = charOf(id).id;
-  store.set("localStorage", FACE_KEY, face);
   $("faceimg").src = `krills/${face}.png`;
 }
 function openFaces(){
+  if(me) face = charOf(room?.players.find(p => p.id === me)?.character).id;
   const bands = [...new Set(PICKABLE.map(c => c.band))];
   $("pickgrid").replaceChildren(...bands.flatMap(band => {
     const grid = el("div", {className:"grid"}, ...PICKABLE.filter(c => c.band === band).map(c => {
       const b = el("button", {type:"button", className:"char" + (c.id === face ? " now" : ""),
-        onclick:() => { setFace(c.id); $("faces").close(); }},
+        onclick:() => {
+          setFace(c.id);
+          store.set("localStorage", FACE_KEY, face);
+          if(me) send({t:"character", character:face});
+          $("faces").close();
+        }},
         el("img", {src:`krills/${c.id}.png`, alt:""}), el("span", {textContent:c.name}));
       b.style.setProperty("--hair", c.colour);
       return b;
@@ -263,6 +293,13 @@ function renderLobby(){
       el("img", {src:`krills/${c.id}.png`, alt:c.name}), el("span", {textContent:p.name}),
       el("small", {textContent:p.id === room.hostId ? "HOST" : p.id === me ? "YOU" : " "}));
     card.style.setProperty("--hair", c.colour);
+    if(p.id === me){                      // your own card opens the character picker
+      card.classList.add("mine");
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.onclick = openFaces;
+      card.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openFaces(); } };
+    }
     return card;
   }));
   for(const input of $("settings").elements){
@@ -291,6 +328,10 @@ function render(next){
   }
   screen("game");
   const over = room.phase === "over";
+  if(room.phase !== "reveal") hideResult();
+  $("count").classList.toggle("hide", room.phase !== "intro");
+  $("foot").classList.toggle("counting", room.phase === "intro");
+  const began = room.phase === "turn" && before?.phase === "intro";
   const mine = room.phase === "turn" && room.turnId === me;
   const wasMine = before?.phase === "turn" && before.turnId === me && before.category?.number === room.category.number;
   $("gcode").textContent = room.code;
@@ -320,9 +361,11 @@ function render(next){
     $("in").value = "";
     clearHint();
     $("in").focus({preventScroll:true});
+  }
+  if(began || (mine && !wasMine)){
     Sound.play("go");
     const box = $("field").getBoundingClientRect();
-    FX.word("YOUR TURN!", box.left + box.width/2, box.top + box.height*.32, "#ffd166");
+    FX.word(mine ? "YOUR TURN!" : "GO!", box.left + box.width/2, box.top + box.height*.32, "#ffd166");
   }
   if(!mine && wasMine){ clearHint(); $("in").value = ""; }
   if(room.phase === "turn" && before?.turnId !== room.turnId) clearBubble();
@@ -337,9 +380,11 @@ function renderSeats(){
   room.players.forEach((p, n) => {
     const c = charOf(p.character);
     let node = seats.get(p.id);
+    if(node && node.dataset.character !== c.id){ node.remove(); node = null; }
     if(!node){
       node = el("div", {}, el("img", {alt:""}), el("div", {className:"info"},
         el("span", {className:"n"}), el("span", {className:"h"}), el("span", {className:"m"}, el("i"))));
+      node.dataset.character = c.id;
       node.style.setProperty("--hair", c.colour);
       node.style.setProperty("--wait", `${-n * .37}s`);
       node.firstChild.src = `krills/${c.id}.png`;
@@ -440,27 +485,59 @@ function explode(){
   burstTimer = setTimeout(() => $("middle").classList.remove("burst"), 1600);
 }
 
+// the result of a turn takes the question's place, as in single player
+function showResult({tier, answer, points, name, auto, out}){
+  const c = tier ? tierChar(tier) : null;
+  $("res").className = "res" + (tier ? "" : " miss") + (tier === "nijika" ? " best" : "");
+  $("res").style.setProperty("--tier", tier ? c.colour : "var(--warn)");
+  $("rpts").textContent = tier ? c.name.toUpperCase() : "TIME'S UP";
+  $("rpts").style.setProperty("--len", tier ? c.name.length : 9);
+  $("rband").textContent = tier ? c.band.toUpperCase() : "";
+  $("rband").classList.toggle("hide", !tier);
+  $("rquote").textContent = tier ? `"${answer}"` : "nothing landed";
+  $("rgain").textContent = tier ? `+${points} PTS` : out ? `${name} is out` : `${name} loses a life`;
+  $("rsub").textContent = tier ? `${name} - ${TIERS[tier].note}${auto ? " - auto-played" : ""}` : "";
+  $("head").classList.add("showing");
+}
+function hideResult(){
+  $("res").classList.add("hide");
+  $("head").classList.remove("showing");
+}
+
+// more noise and more confetti for rarer answers
+function celebrate(seat, tier){
+  const rank = Object.keys(TIERS).indexOf(tier), c = tierChar(tier), img = `krills/${c.id}.png`;
+  Sound.play("land");
+  Sound.play(tier, null, .08);
+  FX.flash(c.colour);
+  if(!seat) return;
+  const at = FX.centre(seat);
+  seat.classList.add("hop");
+  setTimeout(() => seat.classList.remove("hop"), 600);
+  FX.ring(seat, c.colour);
+  FX.ring(seat, "#fff", 130);
+  FX.burst(...at, {count:18 + rank*8, colours:[c.colour,"#fff","#ffd166"], spread:80 + rank*25});
+  FX.burst(...at, {count:3 + rank*2, img, spread:100 + rank*25});
+  if(rank >= 2) FX.quake($("game"), rank*3);
+  const top = tier === "nijika";
+  if(rank >= 3) FX.rain(top ? 50 : 30, top ? {img} : {colours:[c.colour,"#fff"]});
+}
+
 function happen(e){
   if(e.kind === "category"){ clearBubble(); Sound.play("appear"); banner("NEW CATEGORY", "#ff7fbd"); }
   if(e.kind === "correct"){
-    const seat = seats.get(e.id);
-    if(seat){
-      seat.classList.add("hop");
-      setTimeout(() => seat.classList.remove("hop"), 600);
-      FX.burst(...FX.centre(seat), {count:18, colours:[TIER_COLOURS[e.tier], "#fff"], spread:80});
-    }
+    showResult(e);
+    celebrate(seats.get(e.id), e.tier);
     speak(e.id, `${e.answer} +${e.points}`, false);
-    Sound.play(e.tier);
     if(e.hearts) banner(`${e.name} filled the bar: +${e.hearts} HEART`, "#ff7fbd");
     else if(e.filled) banner(`${e.name} filled the bar (hearts full)`, "#ffd166");
   }
-  if(e.kind === "wrong"){
-    speak(e.id, `${e.text.slice(0, 40)} ?`, true);
-    Sound.play("wrong");
-    banner(e.out ? `${e.name} IS OUT` : `${e.name} loses a life`, "#ff6b6b");
-  }
+  // someone else's guess that was not accepted (your own shakes the answer box instead)
+  if(e.kind === "nope" && e.id !== me) speak(e.id, `${e.text.slice(0, 40)} ?`, true);
   if(e.kind === "boom"){
+    showResult(e);
     explode();
+    Sound.play("miss", null, .3);
     banner(e.out ? `BOOM! ${e.name} IS OUT` : `BOOM! ${e.name} loses a life`, "#ff6b6b", 2700);
   }
   if(e.kind === "skip") setTimeout(() => { if(room) banner("SKIPPING: " + e.reason, "#ffd166", 3000); }, 800);
@@ -487,16 +564,27 @@ function refuse(message){
   Sound.play("wrong");
 }
 function submit(){
-  if($("go").disabled || !$("in").value.trim()) return;
+  if($("go").disabled) return;
+  if(!$("in").value.trim()) return refuse("type an answer first");
   Sound.play("strum");
   send({t:"guess", text:$("in").value});
 }
-let typing = 0;
+// the server keeps what is in the box, so the clock running out can still play it. Sent at most
+// every 120ms, and always once more after the last key
+let typedAt = 0, typedLater = 0;
+function sendTyped(){
+  clearTimeout(typedLater);
+  const wait = typedAt + 120 - performance.now();
+  if(wait > 0){ typedLater = setTimeout(sendTyped, wait); return; }
+  typedAt = performance.now();
+  if(room?.turnId === me) send({t:"typing", text:$("in").value});
+}
 $("in").addEventListener("input", e => {
   clearHint();
   Sound.play(e.inputType?.startsWith("delete") ? "erase" : "type");
-  clearTimeout(typing);
-  typing = setTimeout(() => send({t:"typing", text:$("in").value}), 150);
+  sendTyped();
+  const seat = seats.get(me);       // crumbs fly off you as you type
+  if(seat) FX.burst(...FX.centre(seat), {count:2, colours:["#ffb833","#ffd166"], spread:40});
 });
 $("in").addEventListener("keydown", e => {
   if(e.key === "Enter" && !e.isComposing){
@@ -521,6 +609,14 @@ function tick(){
   const urgency = running ? Math.max(0, 1 - left / Math.min(10, room.settings.turnSeconds)) : 0;
   $("middle").style.setProperty("--u", urgency.toFixed(2));
   $("middle").classList.toggle("hot", urgency > .6);
+  if(room.phase === "intro" && second > 0){
+    const text = `tuning up - clock starts in ${second}`;
+    if($("count").textContent !== text){
+      $("count").textContent = text;
+      FX.bump($("count"), 1.12);
+      Sound.play("count", second);
+    }
+  }
   if(!running) warned = 6;
   else if(second > 0 && second < warned){ warned = second; Sound.play("warn", second); }
   else if(second > 6) warned = 6;
@@ -530,6 +626,7 @@ function tick(){
 $("retry").onclick = () => location.reload();   // also drops attempts the browser is holding back
 $("back").onclick = () => { location.href = "index.html"; };
 $("face").onclick = openFaces;
+$("change").onclick = openFaces;
 $("faces").addEventListener("close", () => Sound.play("close"));
 $("faces").addEventListener("click", e => { if(e.target === $("faces")) $("faces").close(); });
 $("create").onclick = () => { const who = identity(); if(who) send({t:"create", ...who}); };
@@ -564,7 +661,7 @@ showMute();
 document.addEventListener("click", e => {
   const button = e.target.closest("button");
   if(button){
-    if(!["go","startbtn","face","faceclose"].includes(button.id) && !button.matches(".mute")) Sound.play("tap");
+    if(!["go","startbtn","face","change","faceclose"].includes(button.id) && !button.matches(".mute")) Sound.play("tap");
     if(e.clientX || e.clientY) FX.burst(e.clientX, e.clientY, {count:10, colours:["#ffd166","#fff","#ff5cab"], spread:55});
     return;
   }
