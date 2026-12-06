@@ -32,8 +32,8 @@ turn autocorrect off for very short answers. Then one heading per rarity and one
 answer per line; the first name is shown in the game and the aliases in [ ] are
 also accepted, separated by commas. For a comma inside an alias write \, and for
 a square bracket inside a name write \[ or \]. Blank lines do not matter.
-For party mode, copy the file to the server: npm run sync -- ../Doritillion-
-(in the server folder), then commit and redeploy.
+The party server reads this file from the live site every 5 minutes, so pushing
+it is all party mode needs.
 
 Each game picks 7 questions at random (ROUNDS in game.js).
 A question of type song counts as a song question; at most 2 appear per game (MAX_SONGS).
