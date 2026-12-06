@@ -796,36 +796,22 @@ applyCast();
 fit();
 menu();
 
-// reads the question database (edit it with qdb.py) into the shape the game uses
+// reads the questions (parse.js turns the text into the shape the game uses)
 async function loadQuestions(){
-  const [SQL, file] = await Promise.all([
-    initSqlJs({locateFile: name => "vendor/" + name}),
-    fetch("questions.db", {cache:"no-cache"}).then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-  ]);
-  const db = new SQL.Database(new Uint8Array(file));
-  const rows = sql => db.exec(sql)[0]?.values || [];
-  const questions = new Map(rows("SELECT id, text, type, exact FROM questions ORDER BY id")
-    .map(([id,q,type,exact]) => [id, {q, type, exact:!!exact, answers:[]}]));
-  const answers = new Map();
-  for(const [id,qid,tier,name] of rows("SELECT a.id, a.question_id, a.tier, n.name FROM answers a JOIN names n ON n.answer_id = a.id ORDER BY a.id, n.position")){
-    if(!answers.has(id)){
-      answers.set(id, {a:[], tier});
-      questions.get(qid).answers.push(answers.get(id));
-    }
-    answers.get(id).a.push(name);
-  }
-  db.close();
-  return [...questions.values()].filter(q => q.answers.length);
+  const file = await fetch("questions.txt", {cache:"no-cache"});
+  if(!file.ok) throw new Error(`could not fetch questions.txt (${file.status})`);
+  return parseQuestions(await file.text());
 }
 
 loadQuestions()
   .then(list => {
     QUESTIONS = list;
     if(QUESTIONS.length === 0){
-      fail("No questions yet. Add them with qdb.py.");
+      fail("No questions yet. Add them to questions.txt.");
     }else{
       $("start").disabled = false;
       $("start").focus({preventScroll:true});
     }
   })
-  .catch(() => fail("Could not load questions.db. Run a local server (see README)."));
+  // a mistake in the file is shown with its line number
+  .catch(e => fail(e.message.startsWith("questions.txt") ? e.message : "Could not load questions.txt. Run a local server (see README)."));

@@ -7,47 +7,33 @@ Files
   characters.js   every pickable character: name, band and hair colour
   party.*         the multiplayer page: party.html, party.css, party.js, party-config.js
   match.js        answer checking and autocorrect
-  questions.db    your questions (SQLite)
-  qdb.py          tool to list, view, add and edit questions
-  qtui.py         the same as a full screen editor in the terminal
-  vendor/         sql.js, which lets the browser read the database
+  questions.txt   your questions
+  parse.js        reads questions.txt
   krills/         character images, named first-last-band.png
                   nijika-ijichi-kessoku-band.png is also the Dorito scattered through the cave
 
-Question editor (qtui.py)
-  pip install -r requirements-tools.txt
-  python3 qtui.py
-Click or use Tab and the arrow keys. Left (♪ marks song questions): find
-(searches questions and answers), New, Edit, Delete. Right, three tabs:
-  Answers        pick the tier from the dropdown, type the answer and any
-                 aliases (separated by =), press Add or Enter. Enter on a row
-                 loads it so you can change it (Save) or Delete it.
-  YouTube Music  search songs, or list every track by an artist; tick titles,
-                 pick a tier, Add ticked. Japanese titles can get a romaji name.
-  Romaji         type Japanese, get romaji, add it to the answer form (press
-                 Add or Save there). Kanji names are often misread: check them.
-Changes are saved straight into questions.db. For party mode, copy it to the
-server afterwards: npm run sync -- ../Doritillion-  (in the server folder), then
-commit and redeploy.
+Editing questions (questions.txt, any text editor)
 
-Editing questions (qdb.py, needs only Python 3)
-  python3 qdb.py list [word]                     all questions, or those containing a word
-  python3 qdb.py view 3                          one question with its answers by tier
-  python3 qdb.py add "Name a ..." [--type song] [--exact]
-  python3 qdb.py append 3 kita "Main name=other spelling" "Another answer"
-  python3 qdb.py edit 3 --text "New wording"     also --type and --exact yes/no
-  python3 qdb.py edit-answer 3 "Main name" --tier ryo --names "Main name=alias"
-  python3 qdb.py remove 3 "Main name"            one answer
-  python3 qdb.py remove 3 --yes                  the whole question
-  python3 qdb.py check                           duplicates and nijika count
-  python3 qdb.py romaji "結束バンド"              Japanese to romaji (pip install pykakasi)
+  [Name a stringed instrument] (general)
 
-YouTube Music (pip install ytmusicapi)
-  python3 qdb.py search "Togenashi Togeari" [--filter songs|artists|albums|videos]
-  python3 qdb.py songs "Togenashi Togeari"       every track title on albums and singles
-  python3 qdb.py songs "Togenashi Togeari" --append 3          show what question 3 lacks
-  python3 qdb.py songs "Togenashi Togeari" --append 3 --yes    add them (kikuri tier)
-Look over what it adds: remixes, live versions and wrong artist matches can slip in.
+  [Bocchi]
+  Guitar [Electric Guitar, Acoustic Guitar]
+  Violin
+
+  [Nijika]
+  Erhu
+
+  [Name a song by Kessoku Band] (song)
+  ...
+
+A heading with a question in it starts a new question. The type in ( ) is
+general or song, and general if left out. Add exact, as in (general, exact), to
+turn autocorrect off for very short answers. Then one heading per rarity and one
+answer per line; the first name is shown in the game and the aliases in [ ] are
+also accepted, separated by commas. For a comma inside an alias write \, and for
+a square bracket inside a name write \[ or \]. Blank lines do not matter.
+For party mode, copy the file to the server: npm run sync -- ../Doritillion-
+(in the server folder), then commit and redeploy.
 
 Each game picks 7 questions at random (ROUNDS in game.js).
 A question of type song counts as a song question; at most 2 appear per game (MAX_SONGS).
@@ -64,7 +50,6 @@ kikuri = deep cut, nijika = rarest (exactly one per question), clever = outside 
 (hidden, only 15 points: see below).
 How well known a show is: Bocchi the Rock!, K-On!, Girls Band Cry; then MyGO!!!!! and
 Ave Mujica; then BanG Dream! seasons 1-3; then Jellyfish Can't Swim in the Night.
-Mark a question exact to turn autocorrect off (very short answers).
 
 Going down
 Bocchi 10, Ryo 35, Kita 60, Kikuri 85, Nijika 100 points. Clever is a hidden
@@ -79,7 +64,7 @@ Each question has a 3 second countdown (COUNTDOWN in game.js). Tap or press
 Enter to skip a countdown or fall.
 
 Running
-questions.db is loaded with fetch(), which browsers block when you
+questions.txt is loaded with fetch(), which browsers block when you
 double-click index.html. Serve the folder instead:
   python3 -m http.server
 then open http://localhost:8000
