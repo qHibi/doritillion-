@@ -119,6 +119,8 @@ const Sound = (() => {
       noise(t+.6, .9, {from:9000, type:"highpass", vol:.16});
       SOUNDS.crunch(t+.1);
     },
+    bite:   t => { tone(t, 84, .06, {vol:.3}); tone(t+.09, 96, .12, {vol:.3}); noise(t, .12, {from:2000, to:500, vol:.3}); },
+    reel:   (t, secs) => { for(let k=0; k<secs/.07; k++) tone(t + k*.07, 52 + k*1.4, .035, {vol:.2, long:true}); },
     miss:   t => { run(t, [64,63,62], .18, {type:"sawtooth", vol:.21}); tone(t+.54, 61, .6, {type:"sawtooth", vol:.21, to:49}); },
     coin:   t => tone(t, 91, .05, {vol:.13}),
     next:   t => { noise(t, .22, {from:4000, to:500, vol:.35}); tone(t, 67, .12, {vol:.25, to:79}); },

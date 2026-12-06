@@ -100,7 +100,15 @@ const FX = (() => {
     if(!still.matches) el.animate([{scale:size}, {scale:.92}, {scale:1}], {duration:380, easing:"ease-out"});
   }
 
+  // a fishing line from the top of the screen with its hook at (x, y); move it with .to(x, y)
+  function hook(){
+    const el = document.createElement("i");
+    el.className = "hook";
+    if(!still.matches) layer.append(el);
+    return {to(x, y){ el.style.left = x + "px"; el.style.height = Math.max(0, y) + "px"; }, remove(){ el.remove(); }};
+  }
+
   const clear = () => layer.replaceChildren();
 
-  return {burst, ring, flash, word, streak, rain, fly, wipe, quake, bump, clear, centre};
+  return {hook, burst, ring, flash, word, streak, rain, fly, wipe, quake, bump, clear, centre};
 })();

@@ -9,13 +9,14 @@ const TIERS = {
   ryo:   {note:"uncommon",    def:"ryo-yamada-kessoku-band"},
   kita:  {note:"rare",        def:"kita-ikuyo-kessoku-band"},
   kikuri:{note:"deep cut",    def:"kikuri-hiroi-sick-hack"},
-  clever:{note:"clever",      def:"rupa-togenashi-togeari"},
+  clever:{note:"clever",      def:"nijika-ijichi-kessoku-band"},
   nijika:{note:"doritillion", def:"nijika-ijichi-kessoku-band"}
 };
 function soloCast(){
   try{ return JSON.parse(localStorage.getItem("doritillion.cast")) || {}; }catch{ return {}; }
 }
 function tierChar(tier){
+  if(tier === "clever") tier = "nijika";     // the hidden tier dresses up as your nijika
   const id = soloCast().tiers?.[tier];
   return PICKABLE.find(c => c.id === id) || charOf(TIERS[tier].def);
 }
@@ -335,7 +336,8 @@ function render(next){
   const mine = room.phase === "turn" && room.turnId === me;
   const wasMine = before?.phase === "turn" && before.turnId === me && before.category?.number === room.category.number;
   $("gcode").textContent = room.code;
-  $("prog").textContent = `CATEGORY ${room.category.number} - ${room.category.left} ANSWERS LEFT`;
+  $("prog").textContent = `CATEGORY ${room.category.number} - ${room.category.left} ANSWERS LEFT${room.category.safe ? " - SAFE TURN" : ""}`;
+  $("game").classList.toggle("safe", !!room.category.safe);
   if($("q").dataset.text !== room.category.question){
     $("q").dataset.text = room.category.question;
     $("q").replaceChildren(...room.category.question.split(" ").map((w, n) => {
@@ -403,7 +405,8 @@ function renderSeats(){
       void last.offsetWidth;
       if(text) last.classList.add("fresh");
     }
-    if(said) last.style.setProperty("--tier", TIER_COLOURS[said.tier]);
+    // while a clever answer is still pretending, its colour must not give it away
+    if(said) last.style.setProperty("--tier", TIER_COLOURS[fooled === p.id && said.tier === "clever" ? "nijika" : said.tier]);
     node.querySelector("i").style.width = `${Math.min(100, p.bar / room.settings.barMax * 100)}%`;
   });
   place();
@@ -496,27 +499,88 @@ function explode(){
 }
 
 // the result of a turn takes the question's place, as in single player
-function showResult({tier, answer, points, name, auto, out}){
+function showResult({tier, answer, points, name, auto, out, safe}){
   const c = tier ? tierChar(tier) : null;
   $("res").className = "res" + (tier ? "" : " miss") + (tier === "nijika" ? " best" : "");
   $("res").style.setProperty("--tier", tier ? c.colour : "var(--warn)");
-  $("rpts").textContent = tier ? c.name.toUpperCase() : "TIME'S UP";
-  $("rpts").style.setProperty("--len", tier ? c.name.length : 9);
-  $("rband").textContent = tier ? c.band.toUpperCase() : "";
+  const clever = tier === "clever", title = clever ? "FISHED OUT!" : tier ? c.name.toUpperCase() : safe ? "SAFE!" : "TIME'S UP";
+  if(safe) $("res").style.setProperty("--tier", TIER_COLOURS.clever);
+  if(clever) $("res").style.setProperty("--tier", TIER_COLOURS.clever);
+  $("rpts").textContent = title;
+  $("rpts").style.setProperty("--len", title.length);
+  $("rband").textContent = clever ? "CLEVER ANSWER" : tier ? c.band.toUpperCase() : "";
   $("rband").classList.toggle("hide", !tier);
   $("rquote").textContent = tier ? `"${answer}"` : "nothing landed";
-  $("rgain").textContent = tier ? `+${points} PTS` : out ? `${name} is out` : `${name} loses a life`;
+  $("rgain").textContent = tier ? `+${points} PTS` : safe ? `${name} keeps every life` : out ? `${name} is out` : `${name} loses a life`;
   $("rsub").textContent = tier ? `${name} - ${TIERS[tier].note}${auto ? " - auto-played" : ""}` : "";
   $("head").classList.add("showing");
 }
+// a clever answer: shown as a doritillion, then hooked and reeled back down to what it is worth
+let fooled = null, fooledTimers = [], fishing = null;
+function endFishing(){
+  fooledTimers.forEach(clearTimeout);
+  fooledTimers = [];
+  fishing?.remove();
+  fishing = fooled = null;
+}
+function fishOut(e){
+  fooled = e.id;
+  const after = (ms, then) => fooledTimers.push(setTimeout(then, ms));
+  showResult({...e, tier:"nijika", points:100});
+  celebrate(seats.get(e.id), "nijika");
+  // runs draw(0..1) over ms, giving up if the fishing is called off
+  const run = (ms, draw) => {
+    const began = performance.now(), mine = fooledTimers;
+    const step = now => {
+      if(mine !== fooledTimers || !fishing) return;
+      const k = Math.min(1, (now - began) / ms);
+      draw(k);
+      if(k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const grip = () => { const r = seats.get(e.id)?.firstChild.getBoundingClientRect(); return r ? [r.left + r.width/2, r.top + 8] : [innerWidth/2, 0]; };
+  after(1500, () => {
+    fishing = FX.hook();
+    run(600, k => { const [x, y] = grip(); fishing.to(x, y*k); });
+  });
+  after(2150, () => {
+    Sound.play("bite");
+    Sound.play("reel", 1.4, .2);
+    const seat = seats.get(e.id);
+    if(seat) FX.word("HOOKED!", ...grip(), TIER_COLOURS.clever);
+    seat?.firstChild.animate([{translate:"0 0"}, {translate:"0 -70px", rotate:"-14deg", offset:.35}, {translate:"0 -50px", rotate:"12deg", offset:.5},
+      {translate:"0 -110px", rotate:"-8deg", offset:.8}, {translate:"0 0"}], {duration:1700, easing:"ease-in-out"});
+    FX.quake($("game"), 9);
+    run(1500, k => {
+      fishing.to(...grip());
+      $("rgain").textContent = `+${Math.round(100 + (e.points - 100)*k)} PTS`;
+    });
+  });
+  after(3900, () => {
+    endFishing();
+    showResult(e);
+    celebrate(seats.get(e.id), "clever");
+    if(room) renderSeats();
+    scored(e);
+  });
+}
+function scored(e){
+  const seat = seats.get(e.id);
+  if(seat) FX.word(`+${e.points}`, FX.centre(seat)[0], seat.getBoundingClientRect().top, e.tier === "clever" ? TIER_COLOURS.clever : tierChar(e.tier).colour);
+  if(e.hearts) banner(`${e.name} filled the bar: +${e.hearts} HEART`, "#ff7fbd");
+  else if(e.filled) banner(`${e.name} filled the bar (hearts full)`, "#ffd166");
+}
+
 function hideResult(){
+  endFishing();
   $("res").classList.add("hide");
   $("head").classList.remove("showing");
 }
 
 // more noise and more confetti for rarer answers
 function celebrate(seat, tier){
-  const rank = Object.keys(TIERS).indexOf(tier), c = tierChar(tier), img = `krills/${c.id}.png`;
+  const rank = tier === "clever" ? 1 : Object.keys(TIERS).indexOf(tier), c = tierChar(tier), img = `krills/${c.id}.png`;
   Sound.play("land");
   Sound.play(tier, null, .08);
   FX.flash(c.colour);
@@ -536,20 +600,30 @@ function celebrate(seat, tier){
 function happen(e){
   if(e.kind === "category"){ clearBubble(); Sound.play("appear"); banner("NEW CATEGORY", "#ff7fbd"); }
   if(e.kind === "correct"){
-    showResult(e);
-    celebrate(seats.get(e.id), e.tier);
-    const seat = seats.get(e.id);
-    if(seat) FX.word(`+${e.points}`, FX.centre(seat)[0], seat.getBoundingClientRect().top, tierChar(e.tier).colour);
-    if(e.hearts) banner(`${e.name} filled the bar: +${e.hearts} HEART`, "#ff7fbd");
-    else if(e.filled) banner(`${e.name} filled the bar (hearts full)`, "#ffd166");
+    endFishing();
+    if(e.tier === "clever") fishOut(e);
+    else{
+      showResult(e);
+      celebrate(seats.get(e.id), e.tier);
+      scored(e);
+    }
   }
   // someone else's guess that was not accepted (your own shakes the answer box instead)
   if(e.kind === "nope" && e.id !== me) speak(e.id, `${e.text.slice(0, 40)} ?`, true);
+  if(e.kind === "safe"){
+    endFishing();
+    showResult({...e, safe:true});
+    Sound.play("soft");
+    FX.ring($("middle"), "#7fe0c3");
+    banner(`PHEW! ${e.name} was on a safe turn`, "#7fe0c3", 1900);
+  }
   if(e.kind === "boom"){
+    endFishing();
     showResult(e);
     explode();
     Sound.play("miss", null, .3);
-    banner(e.out ? `BOOM! ${e.name} IS OUT` : `BOOM! ${e.name} loses a life`, "#ff6b6b", 2700);
+    const loss = e.out ? `BOOM! ${e.name} IS OUT` : `BOOM! ${e.name} loses a life`;
+    banner(e.burnt ? `${loss}. The rest of this category is SAFE` : loss, "#ff6b6b", 2700);
   }
   if(e.kind === "skip") setTimeout(() => { if(room) banner("SKIPPING: " + e.reason, "#ffd166", 3000); }, 800);
   if(e.kind === "left") banner(`${e.name} left`, "#d9c4b4");
@@ -613,11 +687,13 @@ function tick(){
   if(!room || room.phase === "lobby") return;
   const running = room.phase === "turn", left = Math.max(0, endsAt - performance.now()) / 1000;
   const second = Math.ceil(left);
-  $("bar").style.transform = `scaleX(${running ? Math.min(1, left / room.settings.turnSeconds) : 0})`;
+  // safe turns are shorter, and nothing is at stake on them
+  const length = room.category?.seconds || room.settings.turnSeconds, risky = running && !room.category?.safe;
+  $("bar").style.transform = `scaleX(${running ? Math.min(1, left / length) : 0})`;
   $("secs").textContent = running || room.phase === "intro" ? second + "s" : "";
-  $("game").classList.toggle("low", running && left <= 7);
-  $("alarm").className = running && left <= 5 ? "on" : "";
-  const urgency = running ? Math.max(0, 1 - left / Math.min(10, room.settings.turnSeconds)) : 0;
+  $("game").classList.toggle("low", risky && left <= 7);
+  $("alarm").className = risky && left <= 5 ? "on" : "";
+  const urgency = risky ? Math.max(0, 1 - left / Math.min(10, length)) : 0;
   $("middle").style.setProperty("--u", urgency.toFixed(2));
   $("middle").classList.toggle("hot", urgency > .6);
   if(room.phase === "intro" && second > 0){

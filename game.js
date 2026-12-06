@@ -49,12 +49,16 @@ let cast = loadCast();
 function saveCast(){
   try{ localStorage.setItem(CAST_KEY, JSON.stringify(cast)); }catch{}
 }
+const CLEVER_COLOUR = "#7fe0c3";
 // copies the chosen characters into the tiers (label, name, band, picture, hair colour)
 function applyTiers(){
   for(const k of TIER_KEYS){
     const c = charOf(cast.tiers[k]);
     Object.assign(TIERS[k], {char:c, label:c.short, name:c.name, band:c.band, img:"krills/" + c.id + ".png", colour:c.colour});
   }
+  // clever is the hidden tier: it dresses up as whoever you picked for nijika, and only gives itself
+  // away (in its own colour) once it has been fished back up
+  Object.assign(TIERS.clever, TIERS.nijika, {note:"clever", pts:TIERS.clever.pts, escort:TIERS.clever.escort, label:"Clever", colour:CLEVER_COLOUR});
 }
 applyTiers();
 
@@ -108,8 +112,12 @@ function setDepth(m){
   $("marks").innerHTML = html;
 }
 
+let line = null;           // the fishing line, while a clever answer is being reeled in
+
 // stops every running timer and animation
 function halt(){
+  line?.remove();
+  line = null;
   clearInterval(ticker);
   clearInterval(counter);
   Sound.hush();
@@ -151,8 +159,8 @@ function diverChar(){
   return TIERS[best || "bocchi"].char;
 }
 // picture and nameplate (name and band, in the hair colour)
-function showDiver(){
-  const c = diverChar();
+function showDiver(as){
+  const c = as || diverChar();
   $("rimg").src = "krills/" + c.id + ".png";
   $("rimg").alt = c.name;
   $("plate").style.setProperty("--hair", c.colour);
@@ -396,6 +404,10 @@ function answer(hit, auto = false){
   clearHint();
   phase = "dive";
   const t = hit ? TIERS[hit.tier] : null;
+  // a clever answer plays out exactly like a nijika one until the hook shows up
+  const fake = hit?.tier === "clever";
+  const tier = fake ? "nijika" : hit?.tier;
+  const look = t ? TIERS[tier] : null;
   const pts = t ? t.pts : 0;
   const sink = pts*METRES_PER_POINT;
   const before = total;
@@ -412,15 +424,19 @@ function answer(hit, auto = false){
     $("tag").classList.add("hide");
     $("play").className = "result";
     $("stage").classList.remove("diving");
-    $("res").className = "res" + (t ? "" : " miss") + (hit?.tier === "nijika" ? " best" : "");
-    $("res").style.setProperty("--tier", t ? t.colour : "var(--warn)");
-    $("rpts").textContent = t ? t.name.toUpperCase() : "TIME'S UP";
-    $("rpts").style.setProperty("--len", t ? t.name.length : 9);
-    $("rband").textContent = t ? t.band.toUpperCase() : "";
-    $("rband").classList.toggle("hide", !t);
-    $("rquote").textContent = t ? `"${guess}"` : "nothing landed";
-    $("rsub").textContent = t ? t.note + (auto ? " - auto-played" : "") : "you stay put";
-    countUp($("rgain"), 0, pts, 500, v => `+${v} PTS - down ${metres(v*METRES_PER_POINT)}`);
+    if(fake){
+      line?.remove();
+      line = null;
+      cancelAnimationFrame(scoreFrame);
+      $("stage").classList.remove("best", "hooked");
+      showDiver();
+      card({title:"FISHED OUT!", band:"CLEVER ANSWER", quote:`"${guess}"`, sub:"clever, but no doritillion" + (auto ? " - auto-played" : ""), colour:t.colour});
+      $("rgain").textContent = gain(pts);
+    }else{
+      card(t ? {title:t.name, band:t.band, quote:`"${guess}"`, sub:t.note + (auto ? " - auto-played" : ""), colour:t.colour, best:tier === "nijika"}
+             : {title:"TIME'S UP", quote:"nothing landed", sub:"you stay put", colour:"var(--warn)", miss:true});
+      countUp($("rgain"), 0, pts, 500, gain);
+    }
     $("score").textContent = total + "pt";
     drawDots();
     celebrate(hit, t);
@@ -430,26 +446,27 @@ function answer(hit, auto = false){
   };
 
   if(!t){ reveal(); return; }  // you stay where you are
-  if(!best || t.pts > TIERS[best].pts) best = hit.tier;
-  showDiver();
+  if(!fake && (!best || t.pts > TIERS[best].pts)) best = hit.tier;
+  showDiver(fake && cast.mode === "best" ? look.char : undefined);
   const from = before*METRES_PER_POINT;
-  tierLines = Object.values(TIERS).filter(x => x.pts <= pts)
+  const deep = look.pts*METRES_PER_POINT;
+  tierLines = TIER_KEYS.map(k => TIERS[k]).filter(x => x.pts <= look.pts)
     .map(x => ({depth: from + x.pts*METRES_PER_POINT, colour: x.colour, text: `${x.label.toUpperCase()} ${x.pts}`}));
   // the answer falls with the character, joined by more friends for rarer tiers
   const tag = $("tag");
-  tag.innerHTML = `<span></span>` + Array.from({length:t.escort}, (_,n) =>
-    `<img src="${t.img}" alt="" style="--x:${(n%2 ? 1 : -1)*(70 + (n>>1)*28)}px;--y:${-30 - (n%3)*8}px;animation-delay:-${n*.23}s">`).join("");
+  tag.innerHTML = `<span></span>` + Array.from({length:look.escort}, (_,n) =>
+    `<img src="${look.img}" alt="" style="--x:${(n%2 ? 1 : -1)*(70 + (n>>1)*28)}px;--y:${-30 - (n%3)*8}px;animation-delay:-${n*.23}s">`).join("");
   tag.firstChild.textContent = guess;
-  tag.style.setProperty("--tier", t.colour);
+  tag.style.setProperty("--tier", look.colour);
   tag.classList.remove("hide");
   $("stage").className = "stage diving";
   let puffs = 0, passed = 0;
-  const secs = calm.matches ? 0 : (1300 + pts*20)/1000;
+  const secs = calm.matches ? 0 : (1300 + look.pts*20)/1000;
   Sound.play("strum");
   if(secs) Sound.play("dive", secs);
-  FX.burst(...FX.centre($("diver")), {count:10, colours:[t.colour,"#fff"], spread:80});
-  animate(1300 + pts*20, k => {
-    setDepth(from + sink*ease(k));
+  FX.burst(...FX.centre($("diver")), {count:10, colours:[look.colour,"#fff"], spread:80});
+  animate(1300 + look.pts*20, k => {
+    setDepth(from + deep*ease(k));
     $("diver").style.transform = `translateX(${Math.sin(k*Math.PI*4)*28*(1-k)}px)`;
     // the tag trails just under the character, or sits above it when there is no room
     const diver = $("diver"), under = diver.offsetTop + diver.offsetHeight + 6;
@@ -468,11 +485,66 @@ function answer(hit, auto = false){
     }
   }, () => {
     $("diver").style.transform = "";
-    $("stage").classList.toggle("best", hit.tier === "nijika");
+    $("stage").classList.toggle("best", tier === "nijika");
     puff(14);
-    reveal();
+    fake ? fishOut() : reveal();
   });
+
+  // it looks like the doritillion... then something bites, and reels you back up to what it is worth
+  function fishOut(){
+    $("stage").classList.remove("diving");
+    $("play").className = "result";
+    card({title:look.name, band:look.band, quote:`"${guess}"`, sub:look.note, colour:look.colour, best:true});
+    countUp($("rgain"), 0, look.pts, 500, gain);
+    celebrate({tier:"nijika"}, look);
+    const diver = $("diver");
+    // where the hook catches: the top of the character's head
+    const grip = () => { const r = diver.getBoundingClientRect(); return [r.left + r.width/2, r.top + 8]; };
+    animate(1600, () => {}, () => {
+      line = FX.hook();
+      animate(650, k => { const [x, y] = grip(); line.to(x + (1-k)*40*Math.sin(k*9), y*ease(k)); }, () => {
+        Sound.hush();
+        Sound.play("bite");
+        $("stage").classList.remove("best");
+        $("stage").classList.add("hooked");
+        FX.word("HOOKED!", ...grip(), CLEVER_COLOUR);
+        FX.quake($("app"), 9);
+        cancelAnimationFrame(scoreFrame);
+        animate(500, () => line.to(...grip()), () => {
+          if(!calm.matches) Sound.play("reel", 1.4);
+          const bottom = from + deep;
+          animate(1500, k => {
+            // a heave, a slip, then all the way up to the 15 point mark
+            const pull = k < .4 ? .55*ease(k/.4) : k < .55 ? .55 - .08*ease((k-.4)/.15) : .47 + .53*ease((k-.55)/.45);
+            setDepth(bottom + (from + sink - bottom)*pull);
+            diver.style.transform = `translateX(${Math.sin(k*40)*7*(1-k)}px)`;
+            line.to(...grip());
+            const under = diver.offsetTop + diver.offsetHeight + 6;
+            $("tag").style.top = (under + $("tag").offsetHeight <= $("stage").clientHeight ? under : diver.offsetTop - $("tag").offsetHeight - 10) + "px";
+            $("rgain").textContent = gain(Math.round(look.pts + (pts - look.pts)*pull));
+            if(Math.random() < .5) FX.streak();
+          }, () => { diver.style.transform = ""; reveal(); });
+        });
+      });
+    });
+  }
 }
+
+// writes the result card that takes the question's place
+function card({title, band, quote, sub, colour, best, miss}){
+  const res = $("res");
+  res.className = "res hide";
+  void res.offsetWidth;        // lets the card animate in again when it is rewritten
+  res.className = "res" + (miss ? " miss" : "") + (best ? " best" : "");
+  res.style.setProperty("--tier", colour);
+  $("rpts").textContent = title.toUpperCase();
+  $("rpts").style.setProperty("--len", title.length);
+  $("rband").textContent = (band || "").toUpperCase();
+  $("rband").classList.toggle("hide", !band);
+  $("rquote").textContent = quote;
+  $("rsub").textContent = sub;
+}
+const gain = v => `+${v} PTS - down ${metres(v*METRES_PER_POINT)}`;
 
 // the landing: more noise and more confetti for rarer answers
 function celebrate(hit, t){
@@ -482,7 +554,7 @@ function celebrate(hit, t){
     FX.quake($("app"), 10);
     return;
   }
-  const rank = Object.keys(TIERS).indexOf(hit.tier);
+  const rank = hit.tier === "clever" ? 1 : TIER_KEYS.indexOf(hit.tier);
   Sound.hush();
   Sound.play("land");
   Sound.play(hit.tier, null, .08);

@@ -60,13 +60,16 @@ with open-ended answer lists. No episode titles from lesser-known shows.
 Themes: all-girl anime bands and their shows, songs and cast; J-Rock; music and music theory;
 instruments and instrument brands (only if the list can be completed).
 Rarity: bocchi = first thing people think of, ryo = second thought, kita = rare,
-kikuri = deep cut, nijika = rarest (exactly one per question), clever = outside the box.
+kikuri = deep cut, nijika = rarest (exactly one per question), clever = outside the box
+(hidden, only 15 points: see below).
 How well known a show is: Bocchi the Rock!, K-On!, Girls Band Cry; then MyGO!!!!! and
 Ave Mujica; then BanG Dream! seasons 1-3; then Jellyfish Can't Swim in the Night.
 Mark a question exact to turn autocorrect off (very short answers).
 
 Going down
-Bocchi 10, Ryo 35, Kita 60, Kikuri 85, Clever 90, Nijika 100 points. Each point takes
+Bocchi 10, Ryo 35, Kita 60, Kikuri 85, Nijika 100 points. Clever is a hidden
+tier: it sinks exactly like a Nijika answer, then gets hooked and reeled back up
+to 15 points. Each point takes
 you down 10 m. 25 seconds per question; running out with nothing valid typed is the only way to miss.
 A wrong guess just shakes. A typo is autocorrected: press STRUM again to
 accept it.

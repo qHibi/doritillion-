@@ -79,6 +79,7 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 #game .head{flex:none}
 .head.showing .card{visibility:hidden}
 #game .res{line-height:1.5}
+#game .res>*{flex:none}             /* a squeezed answer line would clip to nothing */
 #game .res .pts{font-size:min(16px,calc((100vw - 56px)/var(--len,9)))}
 #game .res .quote,#game .res .gain{font-size:9px}
 #game .res .sub,#game .res .band{font-size:8px}
@@ -155,7 +156,7 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 @media (min-width:900px) and (min-height:600px){
   #game .top{font-size:12px}
   #game .card small{font-size:10px}
-  #game .q{font-size:15px;min-height:4.4em}
+  #game .q{font-size:15px;min-height:5.4em}
   #game .res .pts{font-size:22px}
   #game .res .quote,#game .res .gain{font-size:12px}
   #game .res .sub,#game .res .band{font-size:9px}
@@ -166,3 +167,7 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
   .bubble,#banner{font-size:11px}
   #foot .nope,#foot .hint,#foot .count{font-size:10px}
 }
+
+/* the category has burnt out: the Dorito has gone cold and nobody can lose a life on it */
+#game.safe #chip{filter:grayscale(.8) brightness(1.2);opacity:.65}
+#game.safe #prog{color:#7fe0c3}

@@ -266,3 +266,9 @@ button:active:not(:disabled){translate:0 3px;filter:brightness(.85)}
 .char img{width:48px}
 .char span{overflow-wrap:anywhere}
 .char.now{background:var(--hair);color:#1f1014}
+
+/* the hook that fishes a clever answer back up */
+.hook{position:fixed;top:0;width:3px;margin-left:-1px;background:#e8f6ff;box-shadow:0 0 6px #7fe0c3}
+.hook::after{content:"";position:absolute;right:0;bottom:-12px;width:10px;height:12px;border:3px solid #e8f6ff;border-top:0}
+.stage.hooked .diver img{animation:fall .12s linear infinite alternate}
+.stage.hooked .tag span{animation:shake .3s infinite}
