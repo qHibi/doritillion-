@@ -37,7 +37,8 @@ function savedSeat(){
   try{ return JSON.parse(store.get("sessionStorage", SEAT_KEY)); }catch{ return null; }
 }
 
-let socket = null, server = "", me = null, room = null, limits = {};
+let socket = null, server = "", me = null, room = null, limits = {}, watching = false;
+const SEEN_KEY = "doritillion.facetip";
 const SEAT_GRACE = 45000;    // how long the server keeps the seat of a player who dropped mid-game
 let droppedAt = 0;
 let endsAt = 0, warned = 0, burstTimer = 0, bubble = null;
@@ -190,12 +191,13 @@ const handlers = {
   hello: m => { limits = m.limits; },
   lobbies: m => {
     if(!m.lobbies.length) return $("lobbies").replaceChildren(el("p", {textContent:"no lobbies yet, host one!"}));
-    $("lobbies").replaceChildren(...m.lobbies.map(l => el("button", {type:"button", disabled:!l.open, onclick:() => join(l.code)},
+    $("lobbies").replaceChildren(...m.lobbies.map(l => el("button", {type:"button", disabled:!l.open && !l.watchable, onclick:() => join(l.code, !l.open)},
       el("b", {textContent:l.code}), el("span", {textContent:l.host}),
-      el("em", {textContent:l.playing ? "PLAYING" : `${l.players}/${l.max}`}))));
+      el("em", {textContent:l.open ? `${l.players}/${l.max}` : l.watchable ? "WATCH" : "PLAYING"}))));
   },
   joined: m => {
     me = m.id;
+    watching = !!m.spectator;
     store.set("sessionStorage", SEAT_KEY, JSON.stringify({server, id:m.id, token:m.token}));
   },
   state: m => { if(me) render(m.room); },
@@ -240,6 +242,8 @@ function screen(name){
 
 function goHome(){
   me = room = null;
+  watching = false;
+  closeResults();
   store.set("sessionStorage", SEAT_KEY, null);
   clearBubble();
   $("alarm").className = "";
@@ -252,10 +256,10 @@ function identity(){
   store.set("localStorage", NAME_KEY, name);
   return {name, character:face};
 }
-function join(code){
+function join(code, spectate = false){
   if(!/^[A-Za-z]{4}$/.test(code)) return toast("A code is 4 letters");
   const who = identity();
-  if(who) send({t:"join", code:code.toUpperCase(), ...who});
+  if(who) send({t:"join", code:code.toUpperCase(), spectate, ...who});
 }
 
 function setFace(id){
@@ -263,6 +267,8 @@ function setFace(id){
   $("faceimg").src = `krills/${face}.png`;
 }
 function openFaces(){
+  store.set("localStorage", SEEN_KEY, "1");
+  document.body.classList.remove("newface");
   if(me) face = charOf(room?.players.find(p => p.id === me)?.character).id;
   const bands = [...new Set(PICKABLE.map(c => c.band))];
   $("pickgrid").replaceChildren(...bands.flatMap(band => {
@@ -292,7 +298,7 @@ function renderLobby(){
     const c = charOf(p.character);
     const card = el("div", {className:"char" + (p.connected ? "" : " away")},
       el("img", {src:`krills/${c.id}.png`, alt:c.name}), el("span", {textContent:p.name}),
-      el("small", {textContent:p.id === room.hostId ? "HOST" : p.id === me ? "YOU" : " "}));
+      el("small", {textContent:p.id === me ? "TAP TO CHANGE" : p.id === room.hostId ? "HOST" : "\u00a0"}));
     card.style.setProperty("--hair", c.colour);
     if(p.id === me){                      // your own card opens the character picker
       card.classList.add("mine");
@@ -319,7 +325,11 @@ function render(next){
   const before = room;
   room = next;
   endsAt = performance.now() + room.timeLeft;
+  resultsSince = performance.now();
   if(room.phase === "lobby"){
+    if(resultsAuto) closeResults();
+    resultsShown = false;
+    $("last").classList.toggle("hide", !room.history?.length);
     clearBubble();
     $("banner").replaceChildren();
     $("alarm").className = "";
@@ -329,6 +339,11 @@ function render(next){
   }
   screen("game");
   const over = room.phase === "over";
+  $("game").classList.toggle("sudden", !!room.sudden);
+  $("game").classList.toggle("watching", watching);
+  $("watch").classList.toggle("hide", !watching);
+  $("watch").textContent = `WATCHING - ${room.watching || 1} watching`;
+  $("emotes").classList.toggle("hide", watching || over);
   if(room.phase !== "reveal") hideResult();
   $("count").classList.toggle("hide", room.phase !== "intro");
   $("foot").classList.toggle("counting", room.phase === "intro");
@@ -336,7 +351,7 @@ function render(next){
   const mine = room.phase === "turn" && room.turnId === me;
   const wasMine = before?.phase === "turn" && before.turnId === me && before.category?.number === room.category.number;
   $("gcode").textContent = room.code;
-  $("prog").textContent = `CATEGORY ${room.category.number} - ${room.category.left} ANSWERS LEFT${room.category.safe ? " - SAFE TURN" : ""}`;
+  $("prog").textContent = `CATEGORY ${room.category.number} - ${room.category.left} ANSWERS LEFT${room.category.safe ? " - SAFE TURN" : ""}${room.sudden ? " - SUDDEN DEATH" : ""}`;
   $("game").classList.toggle("safe", !!room.category.safe);
   if($("q").dataset.text !== room.category.question){
     // a different question: say so loudly, so nobody answers the old one
@@ -348,9 +363,9 @@ function render(next){
       return span;
     }));
   }
-  $("inwrap").classList.toggle("hide", over);
+  $("inwrap").classList.toggle("hide", over || watching);
   $("again").classList.toggle("hide", !over);
-  $("again").textContent = room.hostId === me ? "BACK TO LOBBY" : "LEAVE";
+  $("again").textContent = watching || room.hostId !== me ? "LEAVE" : "BACK TO LOBBY";
   $("in").disabled = $("go").disabled = !mine;
   const self = room.players.find(p => p.id === me);
   const current = room.players.find(p => p.id === room.turnId);
@@ -363,14 +378,66 @@ function render(next){
   }
   if(began || (mine && !wasMine)){
     Sound.play("go");
+    if(mine) buzz([30, 40, 30]);
     const box = $("field").getBoundingClientRect();
     FX.word(mine ? "YOUR TURN!" : "GO!", box.left + box.width/2, box.top + box.height*.32, "#ffd166");
   }
   if(!mine && wasMine){ clearHint(); $("in").value = ""; }
   if(room.phase === "turn" && before?.turnId !== room.turnId) clearBubble();
   renderSeats();
-  if(over) announceWinner(room.players.find(p => p.id === room.winnerId)?.name);
+  if(over){
+    announceWinner(room.players.find(p => p.id === room.winnerId)?.name);
+    if(!resultsShown){
+      resultsShown = true;
+      setTimeout(() => { if(room?.phase === "over") openResults(true); }, 1800);
+    }
+  }
 }
+let resultsShown = false, resultsAuto = false, resultsTimer = 0, resultsSince = 0;
+
+// ----- the results of the last game -----
+function openResults(auto){
+  if(!room?.history) return;
+  resultsAuto = auto;
+  const winner = room.players.find(p => p.id === room.winnerId);
+  $("restitle").textContent = winner ? `${winner.name} WINS!` : "NOBODY SURVIVED";
+  const rows = [...room.players].sort((a, b) => (b.lives > 0) - (a.lives > 0) || b.score - a.score);
+  const chip = (text, tier, dim) => {
+    const span = el("span", {className:"said" + (dim ? " dim" : ""), textContent:text});
+    span.style.setProperty("--tier", TIER_COLOURS[tier] || "#fff");
+    return span;
+  };
+  $("resbody").replaceChildren(
+    el("div", {className:"standings"}, ...rows.map((p, n) => {
+      const c = charOf(p.character), row = el("div", {className:"row" + (p.id === room.winnerId ? " win" : "")},
+        el("b", {textContent:String(n + 1)}), el("img", {src:`krills/${c.id}.png`, alt:""}),
+        el("span", {className:"nm", textContent:p.name}),
+        el("span", {textContent:`${p.score} PTS`}), el("small", {textContent:`${p.answers} answers, best streak ${p.best}`}));
+      row.style.setProperty("--hair", c.colour);
+      return row;
+    })),
+    ...room.history.map(h => el("div", {className:"cat"},
+      el("h3", {textContent:`${h.number}. ${h.question}`}),
+      el("div", {className:"chips"}, ...(h.said.length ? h.said.map(s => chip(`${s.name}: ${s.answer} +${s.points}`, s.tier)) : [el("em", {textContent:"nothing said"})])),
+      ...(h.missed.length ? [el("h4", {textContent:`NOBODY FOUND (${h.missed.length})`}),
+        el("div", {className:"chips"}, ...h.missed.map(m => chip(m.answer, m.tier, true)))] : []))));
+  $("resbody").scrollTop = 0;
+  if(!$("results").open) $("results").showModal();
+  tickResults();
+}
+function tickResults(){
+  clearTimeout(resultsTimer);
+  if(!$("results").open) return;
+  const left = resultsAuto && room?.phase === "over" ? Math.max(0, Math.ceil(((room.resultsLeft || 0) - (performance.now() - resultsSince)) / 1000)) : 0;
+  $("resleft").textContent = left ? `back to the lobby in ${left}s - you can read this again there` : "";
+  if(left) resultsTimer = setTimeout(tickResults, 500);
+}
+function closeResults(){
+  resultsAuto = false;
+  clearTimeout(resultsTimer);
+  if($("results").open) $("results").close();
+}
+$("last").onclick = () => { Sound.play("open"); openResults(false); };
 // stays up until the lobby reopens, also for someone who reloads after the end
 const announceWinner = name => banner(name ? `${name} WINS!` : "NOBODY SURVIVED", "#ffd166", 0);
 
@@ -382,7 +449,7 @@ function renderSeats(){
     if(node && node.dataset.character !== c.id){ node.remove(); node = null; }
     if(!node){
       node = el("div", {}, el("img", {alt:""}), el("div", {className:"info"},
-        el("span", {className:"n"}), el("span", {className:"h"}), el("span", {className:"m"}, el("i"))), el("div", {className:"last"}));
+        el("span", {className:"n"}), el("span", {className:"h"}), el("span", {className:"m"}, el("i"))), el("div", {className:"last"}), el("b", {className:"streak"}));
       node.dataset.character = c.id;
       node.style.setProperty("--hair", c.colour);
       node.style.setProperty("--wait", `${-n * .37}s`);
@@ -394,8 +461,9 @@ function renderSeats(){
     }
     const hopping = node.classList.contains("hop");
     node.className = "seat" + (p.id === me ? " me" : "") + (p.id === room.turnId && room.phase !== "over" ? " turn" : "")
-      + (p.lives <= 0 ? " dead" : "") + (p.connected ? "" : " away") + (hopping ? " hop" : "");
+      + (p.streak >= 2 ? " onfire" : "") + (p.lives <= 0 ? " dead" : "") + (p.connected ? "" : " away") + (hopping ? " hop" : "");
     node.querySelector(".n").textContent = p.name;
+    node.querySelector(".streak").textContent = p.streak >= 2 ? `x${p.streak}` : "";
     node.querySelector(".h").textContent = p.lives <= 0 ? "OUT" : p.lives > 5 ? `♥x${p.lives}` : "♥".repeat(p.lives);
     node.querySelector(".m").title = `${p.bar}/${room.settings.barMax}`;
     // their latest accepted answer in this category (older servers only send the name)
@@ -501,7 +569,7 @@ function explode(){
 }
 
 // the result of a turn takes the question's place, as in single player
-function showResult({tier, answer, points, name, auto, out, safe}){
+function showResult({tier, answer, points, name, auto, out, safe, streak, bonus}){
   const c = tier ? tierChar(tier) : null;
   $("res").className = "res" + (tier ? "" : " miss") + (tier === "nijika" ? " best" : "");
   $("res").style.setProperty("--tier", tier ? c.colour : "var(--warn)");
@@ -514,7 +582,7 @@ function showResult({tier, answer, points, name, auto, out, safe}){
   $("rband").classList.toggle("hide", !tier);
   $("rquote").textContent = tier ? `"${answer}"` : "nothing landed";
   $("rgain").textContent = tier ? `+${points} PTS` : safe ? `${name} keeps every life` : out ? `${name} is out` : `${name} loses a life`;
-  $("rsub").textContent = tier ? `${name} - ${TIERS[tier].note}${auto ? " - auto-played" : ""}` : "";
+  $("rsub").textContent = tier ? `${name} - ${TIERS[tier].note}${auto ? " - auto-played" : ""}${bonus ? ` - STREAK x${streak} +${bonus}` : ""}` : "";
   $("head").classList.add("showing");
 }
 // a clever answer: shown as a doritillion, then hooked and reeled back down to what it is worth
@@ -611,7 +679,22 @@ function newQuestion(){
 
 function happen(e){
   if(e.kind === "category"){ clearBubble(); Sound.play("appear"); banner("NEW CATEGORY", "#ff7fbd", 3200); }
+  if(e.kind === "sudden"){
+    Sound.play("appear");
+    FX.flash("#ff2846");
+    banner("SUDDEN DEATH! The clock shrinks every turn", "#ff6b6b", 3200);
+  }
+  if(e.kind === "emote"){
+    const node = seats.get(e.id);
+    if(node){
+      const bub = el("div", {className:"emote", textContent:e.text});
+      node.append(bub);
+      setTimeout(() => bub.remove(), 1700);
+      if(e.id !== me) Sound.play("soft");
+    }
+  }
   if(e.kind === "correct"){
+    if(e.id === me) buzz(40);
     endFishing();
     if(e.tier === "clever") fishOut(e);
     else{
@@ -630,6 +713,7 @@ function happen(e){
     banner(`PHEW! ${e.name} was on a safe turn`, "#7fe0c3", 1900);
   }
   if(e.kind === "boom"){
+    if(e.id === me) buzz([120, 60, 220]);
     endFishing();
     showResult(e);
     explode();
@@ -717,14 +801,37 @@ function tick(){
     }
   }
   if(!running) warned = 6;
-  else if(second > 0 && second < warned){ warned = second; Sound.play("warn", second); }
+  else if(second > 0 && second < warned){
+    warned = second;
+    Sound.play("warn", second);
+    if(room.turnId === me && risky && second <= 5) buzz(second === 1 ? 160 : 25);
+  }
   else if(second > 6) warned = 6;
 }
+
+// a short buzz on phones that support it, unless the person asked for less motion
+function buzz(pattern){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  try{ navigator.vibrate?.(pattern); }catch{}
+}
+
+// quick messages
+let emoteReady = true;
+$("emotes").onclick = e => {
+  const n = e.target.dataset?.n;
+  if(n === undefined || !emoteReady || watching) return;
+  emoteReady = false;
+  $("emotes").classList.add("wait");
+  setTimeout(() => { emoteReady = true; $("emotes").classList.remove("wait"); }, 1200);
+  Sound.play("tap");
+  send({t:"emote", n:Number(n)});
+};
 
 // ----- buttons -----
 $("retry").onclick = () => location.reload();   // also drops attempts the browser is holding back
 $("back").onclick = () => { location.href = "index.html"; };
 $("face").onclick = openFaces;
+if(!store.get("localStorage", SEEN_KEY)) document.body.classList.add("newface");
 $("change").onclick = openFaces;
 $("faces").addEventListener("close", () => Sound.play("close"));
 $("faces").addEventListener("click", e => { if(e.target === $("faces")) $("faces").close(); });

@@ -184,3 +184,52 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 }
 @keyframes ripple{from{opacity:0;transform:translateY(-14px) scale(1.6)}}
 @media (prefers-reduced-motion:reduce){.card.fresh,.card.fresh .q span{animation:none}}
+
+/* ---- results, watching, emotes, streaks, sudden death, change-character cue ---- */
+#results[open]{display:flex}
+#results{width:min(560px,94vw);max-height:86vh;flex-direction:column;gap:6px;padding:12px}
+#results::backdrop{background:rgba(0,0,0,.7)}
+#results h2{margin:0;font-size:14px;font-weight:400;color:var(--accent);text-align:center}
+#resleft{font-size:8px;color:var(--dim);text-align:center;min-height:10px}
+#resbody{overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:0;font-size:9px}
+#resbody .row{display:grid;grid-template-columns:18px 28px 1fr auto;align-items:center;gap:6px;padding:3px 6px;background:var(--panel);border-left:3px solid var(--hair)}
+#resbody .row img{width:28px;height:28px;object-fit:contain}
+#resbody .row small{grid-column:2/-1;font-size:7px;color:var(--dim)}
+#resbody .row.win{outline:2px solid #ffd166}
+#resbody .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#resbody h3{margin:0 0 4px;font-size:9px;font-weight:400;line-height:1.5}
+#resbody h4{margin:6px 0 3px;font-size:7px;font-weight:400;color:var(--dim)}
+#resbody .chips{display:flex;flex-wrap:wrap;gap:4px}
+#resbody .said{padding:2px 5px;background:var(--panel);color:var(--tier);font-size:8px}
+#resbody .said.dim{opacity:.55}
+#resbody em{font-style:normal;color:var(--dim);font-size:8px}
+#results form{display:flex;justify-content:center}
+#last{margin-top:6px;border-color:#ffd166;color:#ffd166;font-size:10px}
+#watch{font-size:9px;color:#7fe0c3;padding:8px}
+#emotes{position:absolute;left:6px;bottom:6px;display:flex;flex-direction:column;gap:4px;z-index:5}
+#emotes button{font-size:8px;padding:4px 6px;min-height:0;min-width:44px;background:var(--panel);opacity:.9}
+#emotes.wait button{opacity:.35}
+#emotes.hide{display:none}
+@media (max-height:560px){#emotes{flex-direction:row;flex-wrap:wrap;max-width:60%}}
+.seat .emote{position:absolute;bottom:100%;left:50%;translate:-50% 0;padding:2px 6px;background:#fff;color:#111;font-size:10px;white-space:nowrap;z-index:6;animation:riseup .3s ease-out}
+.seat .streak{position:absolute;top:-6px;right:-4px;font-size:9px;font-weight:400;color:#ffb833;text-shadow:0 0 6px #ff6a00;z-index:3}
+.seat .streak:empty{display:none}
+.seat.onfire>img{filter:drop-shadow(0 0 6px #ff9a1f) drop-shadow(0 0 12px #ff6a00)}
+#game.sudden .timer{outline:2px solid #ff2846;animation:sdpulse .8s ease-in-out infinite}
+#game.sudden #prog{color:#ff6b6b}
+@keyframes sdpulse{50%{outline-color:transparent}}
+/* the change-character cue */
+#face{position:relative;animation:facepulse 1.2s ease-in-out infinite}
+#face span{font-size:9px}
+@keyframes facepulse{50%{box-shadow:0 0 0 4px var(--accent),0 0 14px var(--accent)}}
+#face .tip{position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50% 0;padding:3px 6px;background:var(--accent);color:#111;font-style:normal;font-size:8px;white-space:nowrap;animation:tipbob .9s ease-in-out infinite;display:none}
+.newface #face .tip{display:block}
+#face .tip::after{content:"";position:absolute;top:100%;left:50%;translate:-50% 0;border:5px solid transparent;border-top-color:var(--accent)}
+@keyframes tipbob{50%{translate:-50% -3px}}
+body:not(.newface) #face{animation:none}
+#people .char.mine{animation:facepulse 1.4s ease-in-out infinite}
+#people .char.mine small{color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+#change{border-color:var(--accent);color:var(--accent)}
+@media (prefers-reduced-motion:reduce){#face,#people .char.mine,#face .tip,#people .char.mine small,#game.sudden .timer{animation:none}}
+#resbody .nm{text-align:left}#resbody .cat{text-align:left}#resbody h3,#resbody h4{text-align:left}

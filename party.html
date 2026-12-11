@@ -26,7 +26,7 @@
       <button id="retry" class="dark hide" type="button">RETRY</button>
     </div>
     <div class="line">
-      <button id="face" class="dark" type="button" aria-label="Change character"><img id="faceimg" alt=""><span>CHANGE</span></button>
+      <button id="face" class="dark" type="button" aria-label="Change character"><i class="tip" id="facetip">PICK ME!</i><img id="faceimg" alt=""><span>CHANGE</span></button>
       <input id="name" aria-label="Your name" placeholder="your name" maxlength="14" autocomplete="nickname">
     </div>
     <button id="create" class="main" type="button" disabled>HOST A LOBBY</button>
@@ -45,6 +45,7 @@
     <div class="panel codebox"><small>LOBBY CODE</small><b id="lcode"></b><button id="copy" class="dark" type="button">COPY INVITE</button></div>
     <div class="panel"><h2 id="people-title"></h2><div id="people" class="grid"></div></div>
     <button id="change" class="dark" type="button">CHANGE CHARACTER</button>
+    <button id="last" class="dark hide" type="button">LAST GAME RESULTS</button>
     </div>
     <div class="col">
     <form id="settings" class="panel">
@@ -72,6 +73,7 @@
       </div>
     </div>
     <div id="field">
+      <div id="emotes" class="hide" aria-label="Quick messages"><button type="button" data-n="0">GG</button><button type="button" data-n="1">NICE</button><button type="button" data-n="2">OOF</button><button type="button" data-n="3">?</button></div>
       <div id="middle"><img id="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="Dorito"></div>
       <div id="seats"></div>
       <div id="banner" role="status"></div>
@@ -80,6 +82,7 @@
       <div class="count hide" id="count"></div>
       <div class="nope hide" id="nope" role="status"></div>
       <div class="hint hide" id="hint" aria-live="polite">'<span id="old"></span>' is autocorrected to <span class="new" id="new"></span></div>
+      <div class="status hide" id="watch"></div>
       <div id="inwrap"><input id="in" type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"><button id="go" type="button">STRUM</button></div>
       <button id="again" class="main hide" type="button">BACK TO LOBBY</button>
     </div>
@@ -89,6 +92,12 @@
   <h2 id="facetitle">YOUR CHARACTER</h2>
   <div id="pickgrid"></div>
   <form method="dialog"><button id="faceclose">CLOSE</button></form>
+</dialog>
+<dialog id="results" aria-labelledby="restitle">
+  <h2 id="restitle"></h2>
+  <small id="resleft"></small>
+  <div id="resbody"></div>
+  <form method="dialog"><button id="resclose">CLOSE</button></form>
 </dialog>
 <div id="fx" aria-hidden="true"></div>
 <script src="characters.js"></script>
