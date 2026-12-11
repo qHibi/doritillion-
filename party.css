@@ -97,9 +97,9 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 .seat img{width:var(--size);height:calc(var(--size)*.78);object-fit:contain;object-position:bottom;animation:bob 2.4s ease-in-out var(--wait) infinite}
 .seat .info{width:100%;background:var(--panel);padding:1px 2px 3px;text-align:center;border-bottom:3px solid var(--hair)}
 .seat .n{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--hair)}
-.seat .h{display:block;color:#ff7fbd;white-space:nowrap}
-.seat .m{display:block;height:4px;margin:0 2px;background:rgba(255,255,255,.18)}
-.seat .m i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.seat .h{display:block;color:#ff7fbd;white-space:nowrap;font-size:1.8em;line-height:1.1;text-shadow:1px 1px 0 #000}
+.seat .m{display:flex;height:9px;margin:2px 2px 0;background:rgba(0,0,0,.55);outline:1px solid rgba(255,255,255,.45);overflow:hidden}
+.seat .m i{display:block;height:100%;flex:none;transition:width .4s}
 /* the Kessoku Band and Sick Hack pictures are square with empty rows above and below */
 .seat img.square{object-fit:cover;object-position:center}
 /* each player's latest accepted answer in this category, under their bar */
@@ -161,7 +161,7 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
   #game .res .quote,#game .res .gain{font-size:12px}
   #game .res .sub,#game .res .band{font-size:9px}
   .seat{font-size:10px}
-  .seat .m{height:6px}
+  .seat .m{height:14px}
   .seat .last{max-width:130%}
   #seats.roomy .last{max-width:240%}
   .bubble,#banner{font-size:11px}
@@ -206,30 +206,44 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 #results form{display:flex;justify-content:center}
 #last{margin-top:6px;border-color:#ffd166;color:#ffd166;font-size:10px}
 #watch{font-size:9px;color:#7fe0c3;padding:8px}
-#emotes{position:absolute;left:6px;bottom:6px;display:flex;flex-direction:column;gap:4px;z-index:5}
-#emotes button{font-size:8px;padding:4px 6px;min-height:0;min-width:44px;background:var(--panel);opacity:.9}
-#emotes.wait button{opacity:.35}
-#emotes.hide{display:none}
-@media (max-height:560px){#emotes{flex-direction:row;flex-wrap:wrap;max-width:60%}}
-.seat .emote{position:absolute;bottom:100%;left:50%;translate:-50% 0;padding:2px 6px;background:#fff;color:#111;font-size:10px;white-space:nowrap;z-index:6;animation:riseup .3s ease-out}
-.seat .streak{position:absolute;top:-6px;right:-4px;font-size:9px;font-weight:400;color:#ffb833;text-shadow:0 0 6px #ff6a00;z-index:3}
+.seat .chat{position:absolute;bottom:100%;left:50%;translate:-50% 0;padding:3px 6px;background:#fff;color:#111;font-size:10px;width:max-content;max-width:180px;white-space:normal;text-align:center;line-height:1.3;z-index:6;animation:riseup .3s ease-out;border-bottom:3px solid var(--hair)}
+.seat .streak{position:absolute;top:-6px;right:-4px;font-size:10px;font-weight:400;color:var(--f2);text-shadow:0 0 6px var(--f1);z-index:3}
 .seat .streak:empty{display:none}
-.seat.onfire>img{filter:drop-shadow(0 0 6px #ff9a1f) drop-shadow(0 0 12px #ff6a00)}
+
 #game.sudden .timer{outline:2px solid #ff2846;animation:sdpulse .8s ease-in-out infinite}
 #game.sudden #prog{color:#ff6b6b}
 @keyframes sdpulse{50%{outline-color:transparent}}
-/* the change-character cue */
-#face{position:relative;animation:facepulse 1.2s ease-in-out infinite}
-#face span{font-size:9px}
-@keyframes facepulse{50%{box-shadow:0 0 0 4px var(--accent),0 0 14px var(--accent)}}
-#face .tip{position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50% 0;padding:3px 6px;background:var(--accent);color:#111;font-style:normal;font-size:8px;white-space:nowrap;animation:tipbob .9s ease-in-out infinite;display:none}
-.newface #face .tip{display:block}
-#face .tip::after{content:"";position:absolute;top:100%;left:50%;translate:-50% 0;border:5px solid transparent;border-top-color:var(--accent)}
-@keyframes tipbob{50%{translate:-50% -3px}}
-body:not(.newface) #face{animation:none}
-#people .char.mine{animation:facepulse 1.4s ease-in-out infinite}
-#people .char.mine small{color:var(--accent);animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{opacity:.25}}
-#change{border-color:var(--accent);color:var(--accent)}
-@media (prefers-reduced-motion:reduce){#face,#people .char.mine,#face .tip,#people .char.mine small,#game.sudden .timer{animation:none}}
 #resbody .nm{text-align:left}#resbody .cat{text-align:left}#resbody h3,#resbody h4{text-align:left}
+
+/* bigger bars and hearts, and the pop when a bar fills */
+.seat .pulse{animation:barpulse .7s ease-out}
+@keyframes barpulse{30%{scale:1.25;filter:brightness(2)}}
+.seat .gain{position:absolute;bottom:100%;left:50%;translate:-50% 0;padding:2px 6px;background:#ff5cab;color:#fff;font-size:11px;white-space:nowrap;z-index:7;animation:gainup 2.2s ease-out forwards;box-shadow:0 0 12px #ff5cab}
+.seat .gain.full{background:#ffc14d;color:#111;box-shadow:0 0 12px #ffc14d}
+@keyframes gainup{0%{translate:-50% 14px;opacity:0;scale:.5}15%{translate:-50% 0;opacity:1;scale:1.25}30%{scale:1}80%{opacity:1}100%{translate:-50% -34px;opacity:0}}
+/* streak fire: pixel flames that change colour as the streak grows */
+.seat{--f1:#ff8a1f;--f2:#ffd166}
+.seat.fire2{--f1:#3d8bff;--f2:#9fd0ff}
+.seat.fire3{--f1:#9b5cff;--f2:#d3b3ff}
+.seat.fire4{--f1:#fff;--f2:#cfe0ff}
+.seat.fire5{--f1:#3be07a;--f2:#b9ffd0}
+.seat.fire6{--f1:#ff5cab;--f2:#ffc2e0}
+.seat .flames{display:none;position:absolute;left:-6%;right:-6%;top:-18%;height:calc(var(--size)*.95);pointer-events:none;z-index:-1}
+.seat.onfire .flames{display:block}
+.seat.onfire>img{filter:drop-shadow(0 0 5px var(--f1)) drop-shadow(0 0 10px var(--f1))}
+.flames i{position:absolute;bottom:0;left:calc(var(--k)*14%);width:20%;height:75%;background:linear-gradient(var(--f2) 0 35%,var(--f1) 35%);
+  clip-path:polygon(50% 0,50% 20%,75% 20%,75% 45%,100% 45%,100% 100%,0 100%,0 45%,25% 45%,25% 20%,50% 20%);
+  transform-origin:bottom;animation:flame .7s steps(5) infinite;animation-delay:calc(var(--k)*-.13s)}
+.flames i:nth-child(even){height:100%;bottom:6px}
+@keyframes flame{0%{translate:0 0;scale:1 .7;opacity:1}60%{scale:.9 1.15;opacity:.9}100%{translate:0 -70%;scale:.4 1.3;opacity:0}}
+/* chat */
+#chatbtn{height:28px;padding:0 6px;font-size:8px;background:transparent;color:var(--fg);border-color:rgba(255,255,255,.5);flex:none}
+#chatbar{position:absolute;left:8px;right:8px;top:44px;z-index:30;display:flex;gap:6px;max-width:760px;margin:0 auto;background:var(--panel);padding:6px;border:2px solid var(--accent)}
+#chatbar.hide{display:none}
+#chatbar input{flex:1;min-width:0;font-size:12px;height:36px}
+#chatbar button{height:36px;font-size:9px}
+/* the change-character cue: a rainbow border that shakes until the picker is opened */
+@keyframes rainbow{0%{border-color:#ff3b3b;box-shadow:0 0 10px #ff3b3b}17%{border-color:#ffb833;box-shadow:0 0 10px #ffb833}33%{border-color:#ffe94a;box-shadow:0 0 10px #ffe94a}50%{border-color:#3be07a;box-shadow:0 0 10px #3be07a}67%{border-color:#3d8bff;box-shadow:0 0 10px #3d8bff}83%{border-color:#b05cff;box-shadow:0 0 10px #b05cff}100%{border-color:#ff3b3b;box-shadow:0 0 10px #ff3b3b}}
+@keyframes shake{0%,55%,100%{translate:0;rotate:0deg}60%{translate:-3px 0;rotate:-4deg}70%{translate:3px 0;rotate:4deg}80%{translate:-3px 0;rotate:-3deg}90%{translate:2px 0;rotate:2deg}}
+.newface #face,.newface #people .char.mine,.newface #change{border-width:3px;border-style:solid;animation:rainbow 2.4s linear infinite,shake 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.newface #face,.newface #people .char.mine,.newface #change{animation:rainbow 2.4s linear infinite}.flames i,.seat .gain{animation:none}}

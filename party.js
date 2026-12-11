@@ -298,7 +298,7 @@ function renderLobby(){
     const c = charOf(p.character);
     const card = el("div", {className:"char" + (p.connected ? "" : " away")},
       el("img", {src:`krills/${c.id}.png`, alt:c.name}), el("span", {textContent:p.name}),
-      el("small", {textContent:p.id === me ? "TAP TO CHANGE" : p.id === room.hostId ? "HOST" : "\u00a0"}));
+      el("small", {textContent:p.id === room.hostId ? "HOST" : p.id === me ? "YOU" : "\u00a0"}));
     card.style.setProperty("--hair", c.colour);
     if(p.id === me){                      // your own card opens the character picker
       card.classList.add("mine");
@@ -343,7 +343,8 @@ function render(next){
   $("game").classList.toggle("watching", watching);
   $("watch").classList.toggle("hide", !watching);
   $("watch").textContent = `WATCHING - ${room.watching || 1} watching`;
-  $("emotes").classList.toggle("hide", watching || over);
+  $("chatbtn").classList.toggle("hide", watching);
+  if(watching || over) closeChat();
   if(room.phase !== "reveal") hideResult();
   $("count").classList.toggle("hide", room.phase !== "intro");
   $("foot").classList.toggle("counting", room.phase === "intro");
@@ -402,11 +403,6 @@ function openResults(auto){
   const winner = room.players.find(p => p.id === room.winnerId);
   $("restitle").textContent = winner ? `${winner.name} WINS!` : "NOBODY SURVIVED";
   const rows = [...room.players].sort((a, b) => (b.lives > 0) - (a.lives > 0) || b.score - a.score);
-  const chip = (text, tier, dim) => {
-    const span = el("span", {className:"said" + (dim ? " dim" : ""), textContent:text});
-    span.style.setProperty("--tier", TIER_COLOURS[tier] || "#fff");
-    return span;
-  };
   $("resbody").replaceChildren(
     el("div", {className:"standings"}, ...rows.map((p, n) => {
       const c = charOf(p.character), row = el("div", {className:"row" + (p.id === room.winnerId ? " win" : "")},
@@ -415,15 +411,7 @@ function openResults(auto){
         el("span", {textContent:`${p.score} PTS`}), el("small", {textContent:`${p.answers} answers, best streak ${p.best}`}));
       row.style.setProperty("--hair", c.colour);
       return row;
-    }))
-    /* ,
-    ...room.history.map(h => el("div", {className:"cat"},
-      el("h3", {textContent:`${h.number}. ${h.question}`}),
-      el("div", {className:"chips"}, ...(h.said.length ? h.said.map(s => chip(`${s.name}: ${s.answer} +${s.points}`, s.tier)) : [el("em", {textContent:"nothing said"})])),
-      ...(h.missed.length ? [el("h4", {textContent:`NOBODY FOUND (${h.missed.length})`}),
-        el("div", {className:"chips"}, ...h.missed.map(m => chip(m.answer, m.tier, true)))] : []
-      ))) */
-    );
+    })));
   $("resbody").scrollTop = 0;
   if(!$("results").open) $("results").showModal();
   tickResults();
@@ -452,7 +440,7 @@ function renderSeats(){
     if(node && node.dataset.character !== c.id){ node.remove(); node = null; }
     if(!node){
       node = el("div", {}, el("img", {alt:""}), el("div", {className:"info"},
-        el("span", {className:"n"}), el("span", {className:"h"}), el("span", {className:"m"}, el("i"))), el("div", {className:"last"}), el("b", {className:"streak"}));
+        el("span", {className:"n"}), el("span", {className:"h"}), el("span", {className:"m"})), el("div", {className:"last"}), el("b", {className:"streak"}), el("div", {className:"flames"}, ...Array.from({length:7}, (_, k) => { const f = el("i"); f.style.setProperty("--k", k); return f; })));
       node.dataset.character = c.id;
       node.style.setProperty("--hair", c.colour);
       node.style.setProperty("--wait", `${-n * .37}s`);
@@ -464,7 +452,7 @@ function renderSeats(){
     }
     const hopping = node.classList.contains("hop");
     node.className = "seat" + (p.id === me ? " me" : "") + (p.id === room.turnId && room.phase !== "over" ? " turn" : "")
-      + (p.streak >= 2 ? " onfire" : "") + (p.lives <= 0 ? " dead" : "") + (p.connected ? "" : " away") + (hopping ? " hop" : "");
+      + (p.streak >= 2 ? ` onfire fire${Math.min(p.streak - 1, 6)}` : "") + (p.lives <= 0 ? " dead" : "") + (p.connected ? "" : " away") + (hopping ? " hop" : "");
     node.querySelector(".n").textContent = p.name;
     node.querySelector(".streak").textContent = p.streak >= 2 ? `x${p.streak}` : "";
     node.querySelector(".h").textContent = p.lives <= 0 ? "OUT" : p.lives > 5 ? `♥x${p.lives}` : "♥".repeat(p.lives);
@@ -480,7 +468,14 @@ function renderSeats(){
     }
     // while a clever answer is still pretending, its colour must not give it away
     if(said) last.style.setProperty("--tier", TIER_COLOURS[fooled === p.id && said.tier === "clever" ? "nijika" : said.tier]);
-    node.querySelector("i").style.width = `${Math.min(100, p.bar / room.settings.barMax * 100)}%`;
+    // the bar is made of the answers that filled it, each in its own tier's colour
+    const segs = p.segs || [["", p.bar]];
+    node.querySelector(".m").replaceChildren(...segs.map(([tier, pts]) => {
+      const seg = el("i");
+      seg.style.width = `${Math.min(100, pts / room.settings.barMax * 100)}%`;
+      seg.style.background = TIER_COLOURS[tier] || "var(--accent)";
+      return seg;
+    }));
   });
   place();
 }
@@ -670,6 +665,22 @@ function celebrate(seat, tier){
   if(rank >= 3) FX.rain(top ? 50 : 30, top ? {img} : {colours:[c.colour,"#fff"]});
 }
 
+// a full bar: say whether it bought a life back
+function gained(node, e){
+  if(!node) return;
+  const text = e.hearts ? `+${e.hearts > 1 ? e.hearts : ""}\u2665 LIFE!` : "BAR FULL";
+  const pop = el("div", {className:"gain" + (e.hearts ? "" : " full"), textContent:text});
+  node.append(pop);
+  setTimeout(() => pop.remove(), 2200);
+  const m = node.querySelector(".m"), h = node.querySelector(".h");
+  for(const x of [m, h]){ x.classList.remove("pulse"); void x.offsetWidth; x.classList.add("pulse"); }
+  if(e.hearts){
+    Sound.play("open");
+    FX.ring(node, "#ff7fbd");
+    if(e.id === me) buzz([30, 40, 60]);
+  }
+}
+
 function newQuestion(){
   const card = $("head").querySelector(".card");
   card.classList.remove("fresh");
@@ -687,17 +698,19 @@ function happen(e){
     FX.flash("#ff2846");
     banner("SUDDEN DEATH! The clock shrinks every turn", "#ff6b6b", 3200);
   }
-  if(e.kind === "emote"){
+  if(e.kind === "chat"){
     const node = seats.get(e.id);
     if(node){
-      const bub = el("div", {className:"emote", textContent:e.text});
+      node.querySelector(".chat")?.remove();
+      const bub = el("div", {className:"chat", textContent:e.text});
       node.append(bub);
-      setTimeout(() => bub.remove(), 1700);
+      setTimeout(() => bub.remove(), 4200);
       if(e.id !== me) Sound.play("soft");
     }
   }
   if(e.kind === "correct"){
     if(e.id === me) buzz(40);
+    if(e.filled) gained(seats.get(e.id), e);
     endFishing();
     if(e.tier === "clever") fishOut(e);
     else{
@@ -818,17 +831,24 @@ function buzz(pattern){
   try{ navigator.vibrate?.(pattern); }catch{}
 }
 
-// quick messages
-let emoteReady = true;
-$("emotes").onclick = e => {
-  const n = e.target.dataset?.n;
-  if(n === undefined || !emoteReady || watching) return;
-  emoteReady = false;
-  $("emotes").classList.add("wait");
-  setTimeout(() => { emoteReady = true; $("emotes").classList.remove("wait"); }, 1200);
-  Sound.play("tap");
-  send({t:"emote", n:Number(n)});
+// chat: a line that pops up above your character
+let chatAt = 0;
+function closeChat(){ $("chatbar").classList.add("hide"); $("chatin").blur(); }
+$("chatbtn").onclick = () => {
+  const open = $("chatbar").classList.contains("hide");
+  $("chatbar").classList.toggle("hide", !open);
+  if(open) $("chatin").focus({preventScroll:true}); else closeChat();
 };
+$("chatbar").onsubmit = e => {
+  e.preventDefault();
+  const text = $("chatin").value.trim();
+  if(!text || watching || performance.now() - chatAt < 900) return;
+  chatAt = performance.now();
+  send({t:"chat", text});
+  $("chatin").value = "";
+  closeChat();
+};
+$("chatin").addEventListener("keydown", e => { if(e.key === "Escape") closeChat(); });
 
 // ----- buttons -----
 $("retry").onclick = () => location.reload();   // also drops attempts the browser is holding back

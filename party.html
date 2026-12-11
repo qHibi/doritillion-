@@ -26,7 +26,7 @@
       <button id="retry" class="dark hide" type="button">RETRY</button>
     </div>
     <div class="line">
-      <button id="face" class="dark" type="button" aria-label="Change character"><i class="tip" id="facetip">PICK ME!</i><img id="faceimg" alt=""><span>CHANGE</span></button>
+      <button id="face" class="dark" type="button" aria-label="Change character"><img id="faceimg" alt=""><span>CHANGE</span></button>
       <input id="name" aria-label="Your name" placeholder="your name" maxlength="14" autocomplete="nickname">
     </div>
     <button id="create" class="main" type="button" disabled>HOST A LOBBY</button>
@@ -61,7 +61,8 @@
   </section>
 
   <section id="game" class="hide">
-    <div class="top"><b id="gcode"></b><div class="timer"><div id="bar"></div></div><span id="secs"></span><button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button><button id="quit" type="button" aria-label="Leave game">X</button></div>
+    <div class="top"><b id="gcode"></b><div class="timer"><div id="bar"></div></div><span id="secs"></span><button id="chatbtn" type="button" aria-label="Chat">CHAT</button><button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button><button id="quit" type="button" aria-label="Leave game">X</button></div>
+    <form id="chatbar" class="hide" autocomplete="off"><input id="chatin" maxlength="40" placeholder="say something..." enterkeyhint="send" aria-label="Chat message"><button type="submit">SEND</button></form>
     <div class="head" id="head">
       <div class="card"><small id="prog"></small><div class="q" id="q"></div></div>
       <div class="res hide" id="res" aria-live="polite">
@@ -73,7 +74,6 @@
       </div>
     </div>
     <div id="field">
-      <!-- ><div id="emotes" class="hide" aria-label="Quick messages"><button type="button" data-n="0">GG</button><button type="button" data-n="1">NICE</button><button type="button" data-n="2">OOF</button><button type="button" data-n="3">?</button></div> -->
       <div id="middle"><img id="chip" src="krills/nijika-ijichi-kessoku-band.png" alt="Dorito"></div>
       <div id="seats"></div>
       <div id="banner" role="status"></div>
