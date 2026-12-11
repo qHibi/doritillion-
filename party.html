@@ -46,6 +46,7 @@
     <div class="panel"><h2 id="people-title"></h2><div id="people" class="grid"></div></div>
     <button id="change" class="dark" type="button">CHANGE CHARACTER</button>
     <button id="voicelobby" class="dark voicebtn" type="button" aria-label="Voice chat">MIC: JOIN VOICE CHAT</button>
+    <button class="dark voiceset hide" type="button">VOICE SETTINGS</button>
     <button id="last" class="dark hide" type="button">LAST GAME RESULTS</button>
     </div>
     <div class="col">
@@ -63,7 +64,7 @@
   </section>
 
   <section id="game" class="hide">
-    <div class="top"><b id="gcode"></b><div class="timer"><div id="bar"></div></div><span id="secs"></span><button id="chatbtn" type="button" aria-label="Chat">CHAT</button><button id="voicebtn" class="voicebtn" type="button" aria-label="Voice chat">MIC</button><button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button><button id="quit" type="button" aria-label="Leave game">X</button></div>
+    <div class="top"><b id="gcode"></b><div class="timer"><div id="bar"></div></div><span id="secs"></span><button id="chatbtn" type="button" aria-label="Chat">CHAT</button><button id="voicebtn" class="voicebtn" type="button" aria-label="Voice chat">MIC</button><button class="voiceset hide" type="button" aria-label="Voice settings">SET</button><button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button><button id="quit" type="button" aria-label="Leave game">X</button></div>
     <form id="chatbar" class="hide" autocomplete="off"><input id="chatin" maxlength="40" placeholder="say something..." enterkeyhint="send" aria-label="Chat message"><button type="submit">SEND</button></form>
     <div class="head" id="head">
       <div class="card"><small id="prog"></small><div class="q" id="q"></div></div>
@@ -94,6 +95,17 @@
   <h2 id="facetitle">YOUR CHARACTER</h2>
   <div id="pickgrid"></div>
   <form method="dialog"><button id="faceclose">CLOSE</button></form>
+</dialog>
+<dialog id="voiceopts" aria-label="Voice settings">
+  <h2>VOICE SETTINGS</h2>
+  <label>Headphones<select id="vhp"><option value="auto">Auto-detect</option><option value="yes">I wear headphones</option><option value="no">I use speakers</option></select></label>
+  <small id="vhead"></small>
+  <label>Mic sensitivity<input id="vsens" type="range" min="0" max="100"></label>
+  <div class="vtrack"><div id="vmeter"></div><i id="vmark"></i></div>
+  <small id="vstatus"></small>
+  <label>Others' volume<input id="vvol" type="range" min="0" max="100"></label>
+  <small>On speakers your mic pauses while others talk, which stops echo. Headphones are best.</small>
+  <form method="dialog"><button>DONE</button></form>
 </dialog>
 <dialog id="results" aria-labelledby="restitle">
   <h2 id="restitle"></h2>

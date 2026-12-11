@@ -882,9 +882,32 @@ $("chatbar").onsubmit = e => {
 $("chatin").addEventListener("keydown", e => { if(e.key === "Escape") closeChat(); });
 
 // ----- voice chat: the browsers talk to each other directly, the server only passes the handshakes -----
-const voice = {stream:null, state:"off", peers:new Map(), level:new Map()};
+// Against echo and feedback: the browser's own echo cancellation and noise suppression, a high-pass
+// filter, a noise gate that adapts to the room, and - when nobody wears headphones - half duplex:
+// your microphone stays shut while somebody else is heard (unless you clearly talk over them).
+const voice = {stream:null, raw:null, ctx:null, analyser:null, gain:null, state:"off", peers:new Map(), level:new Map(),
+  open:false, floor:-70, db:-100, holdUntil:0, remoteUntil:0, headphones:false, loop:0};
+const VOICE_KEY = "doritillion.voice";
+const voiceOpts = {headphones:"auto", sensitivity:50, volume:100, ...(() => { try{ return JSON.parse(store.get("localStorage", VOICE_KEY) || "{}"); }catch{ return {}; } })()};
+const saveVoiceOpts = () => store.set("localStorage", VOICE_KEY, JSON.stringify(voiceOpts));
 const RTC_CONFIG = {iceServers:[{urls:"stun:stun.l.google.com:19302"}, {urls:"stun:stun1.l.google.com:19302"}]};
 const voiceSay = (to, data) => send({t:"voice", to, data});
+// sensitivity 0..100 -> the quietest sound that opens the gate, -25 dB (needs a loud voice) .. -60 dB (opens easily)
+const gateDb = () => -25 - voiceOpts.sensitivity * .35;
+const HEADSET = /head(phone|set)|ear(phone|bud|pod|piece)|airpod|buds|bluetooth|hands-?free|jabra|bose|wh-1000|wf-1000|galaxy buds|usb audio/i;
+
+// does the current output look like headphones? Only browsers that list outputs can tell
+async function detectHeadphones(){
+  let found = false;
+  try{
+    const outs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audiooutput");
+    found = outs.some(d => HEADSET.test(d.label)) && !outs.some(d => /speaker/i.test(d.label) && /default/i.test(d.label));
+  }catch{}
+  voice.headphones = found;
+  voiceMeter();
+}
+navigator.mediaDevices?.addEventListener?.("devicechange", () => voice.state !== "off" && detectHeadphones());
+const wearing = () => voiceOpts.headphones === "auto" ? voice.headphones : voiceOpts.headphones === "yes";
 
 function voiceButtons(){
   const text = {off:"MIC", on:"MIC ON", muted:"MUTED"}[voice.state];
@@ -892,30 +915,46 @@ function voiceButtons(){
     b.textContent = b.id === "voicelobby" ? {off:"MIC: JOIN VOICE CHAT", on:"MIC ON - TAP TO MUTE", muted:"MUTED - TAP TO LEAVE VOICE"}[voice.state] : text;
     b.dataset.state = voice.state;
   }
+  for(const b of document.querySelectorAll(".voiceset")) b.classList.toggle("hide", voice.state === "off" && !$("voiceopts").open);
 }
 async function voiceClick(){
   if(voice.state === "off"){
     if(!navigator.mediaDevices?.getUserMedia) return toast("This browser cannot use the microphone");
+    voice.ctx = voice.ctx || new AudioContext();      // made inside the tap, so the browser lets it play
+    voice.ctx.resume?.();
     try{
-      voice.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+      voice.raw = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1}});
     }catch{ return toast("Microphone blocked - allow it in the browser to use voice chat"); }
+    // microphone -> high-pass (rumble, thumps) -> level meter -> gate -> what is sent
+    voice.ctx = voice.ctx || new AudioContext();
+    voice.ctx.resume?.();
+    const ctx = voice.ctx, source = ctx.createMediaStreamSource(voice.raw), high = ctx.createBiquadFilter();
+    high.type = "highpass"; high.frequency.value = 120;
+    voice.analyser = ctx.createAnalyser(); voice.analyser.fftSize = 1024;
+    voice.gain = ctx.createGain(); voice.gain.gain.value = 0;
+    const out = ctx.createMediaStreamDestination();
+    source.connect(high); high.connect(voice.analyser); high.connect(voice.gain); voice.gain.connect(out);
+    voice.stream = out.stream;
     voice.state = "on";
+    voice.floor = -70;
+    await detectHeadphones();
+    voice.loop = setInterval(gateStep, 30);
     voiceSay("*", {hello:true});
-    watchLevel(me, voice.stream);
-  }else if(voice.state === "on"){
-    voice.state = "muted";
-    voice.stream.getAudioTracks().forEach(t => t.enabled = false);
-  }else voiceStop();
+    toast(wearing() ? "Voice on" : "Voice on - no headphones found, so your mic pauses while others talk");
+  }else if(voice.state === "on") voice.state = "muted";
+  else voiceStop();
   voiceButtons();
 }
 function voiceStop(){
   if(voice.state !== "off") voiceSay("*", {bye:true});
+  clearInterval(voice.loop);
   for(const id of [...voice.peers.keys()]) voiceDrop(id);
+  voice.raw?.getTracks().forEach(t => t.stop());
   voice.stream?.getTracks().forEach(t => t.stop());
-  voice.stream = null;
+  voice.raw = voice.stream = voice.analyser = voice.gain = null;
   voice.state = "off";
-  voice.level.forEach(l => l.ctx.close().catch(() => {}));
-  voice.level.clear();
+  voice.open = false;
+  seats.get(me)?.classList.remove("talking");
   voiceButtons();
 }
 function voiceDrop(id){
@@ -924,26 +963,72 @@ function voiceDrop(id){
   voice.peers.delete(id);
   peer.pc.close();
   peer.audio?.remove();
-  voice.level.get(id)?.ctx.close().catch(() => {});
   voice.level.delete(id);
   seats.get(id)?.classList.remove("talking");
 }
-// lights up the player who is speaking
+// lights up the player who is speaking (one audio context for all of them)
 function watchLevel(id, stream){
   try{
-    const ctx = new AudioContext(), source = ctx.createMediaStreamSource(stream), analyser = ctx.createAnalyser();
+    voice.ctx = voice.ctx || new AudioContext();
+    const analyser = voice.ctx.createAnalyser();
     analyser.fftSize = 256;
-    source.connect(analyser);
-    voice.level.set(id, {ctx, analyser, data:new Uint8Array(analyser.frequencyBinCount)});
+    voice.ctx.createMediaStreamSource(stream).connect(analyser);
+    voice.level.set(id, {analyser, data:new Uint8Array(analyser.frequencyBinCount)});
   }catch{}
 }
 setInterval(() => {
+  let anyone = false;
   for(const [id, l] of voice.level){
     l.analyser.getByteFrequencyData(l.data);
-    const loud = l.data.reduce((a, b) => a + b, 0) / l.data.length > 18 && (id !== me || voice.state === "on");
+    const loud = l.data.reduce((a, b) => a + b, 0) / l.data.length > 18;
+    anyone ||= loud;
     seats.get(id)?.classList.toggle("talking", loud);
   }
-}, 150);
+  if(anyone) voice.remoteUntil = performance.now() + 450;      // a little tail, so the end of a word is not cut off
+}, 100);
+
+// the noise gate: opens for speech, stays shut for background noise, and for the speakers' own echo
+const rms = (() => { const data = new Float32Array(1024); return analyser => {
+  analyser.getFloatTimeDomainData(data);
+  let sum = 0;
+  for(const x of data) sum += x * x;
+  return 10 * Math.log10(sum / data.length + 1e-12);
+}; })();
+function gateStep(){
+  if(!voice.analyser) return;
+  const now = performance.now(), db = rms(voice.analyser);
+  voice.db = db;
+  // the room's noise floor: follows quiet moments, never speech
+  if(!voice.open) voice.floor += (Math.min(db, -30) - voice.floor) * .02;
+  const threshold = Math.max(gateDb(), voice.floor + 10);
+  const heard = now < voice.remoteUntil;
+  // with speakers, someone else being heard means the mic would only pick that up again: stay shut,
+  // unless the player is clearly talking over them
+  const echoRisk = heard && !wearing();
+  const wants = db > (echoRisk ? Math.max(threshold + 14, -22) : threshold);
+  if(wants) voice.holdUntil = now + 350;
+  const open = voice.state === "on" && (wants || now < voice.holdUntil);
+  if(open !== voice.open){
+    voice.open = open;
+    seats.get(me)?.classList.toggle("talking", open);
+  }
+  voice.gain.gain.setTargetAtTime(open ? 1 : 0, voice.ctx.currentTime, .015);
+  voiceMeter(threshold, echoRisk);
+}
+function voiceMeter(threshold = gateDb(), echoRisk = false){
+  if(!$("voiceopts").open) return;
+  $("vmeter").style.width = `${Math.max(0, Math.min(100, (voice.db + 80) / 80 * 100))}%`;
+  $("vmeter").classList.toggle("open", voice.open);
+  $("vmark").style.left = `${Math.max(0, Math.min(100, (threshold + 80) / 80 * 100))}%`;
+  $("vstatus").textContent = voice.state === "off" ? "Join voice to test your mic"
+    : voice.state === "muted" ? "Muted" : voice.open ? "Sending your voice"
+    : echoRisk ? "Paused: hearing others (no headphones)" : "Quiet: background noise is not sent";
+  $("vhead").textContent = voiceOpts.headphones === "auto" ? `Auto: ${voice.headphones ? "headphones found" : "speakers assumed"}` : "";
+}
+
+// Opus: silence costs nothing (DTX), packet loss is covered (FEC), speech needs little bandwidth
+const tuned = d => ({type:d.type, sdp:d.sdp.replace(/a=fmtp:(\d+) ([^\r\n]*useinbandfec=1[^\r\n]*)/g,
+  (m, pt, rest) => /usedtx/.test(rest) ? m : `a=fmtp:${pt} ${rest};usedtx=1;maxaveragebitrate=32000;stereo=0`)});
 
 function voicePeer(id){
   let peer = voice.peers.get(id);
@@ -957,6 +1042,7 @@ function voicePeer(id){
     if(peer.audio) return;
     peer.audio = el("audio", {autoplay:true});
     peer.audio.playsInline = true;
+    peer.audio.volume = voiceOpts.volume / 100;
     peer.audio.srcObject = e.streams[0];
     document.body.append(peer.audio);
     peer.audio.play?.().catch(() => {});
@@ -967,7 +1053,7 @@ function voicePeer(id){
 }
 async function voiceOffer(id){
   const {pc} = voicePeer(id);
-  await pc.setLocalDescription(await pc.createOffer());
+  await pc.setLocalDescription(tuned(await pc.createOffer()));
   voiceSay(id, {sdp:pc.localDescription});
 }
 // the player with the smaller id always makes the offer, so two people joining at once cannot clash
@@ -984,7 +1070,7 @@ async function voiceSignal(from, data){
       const {pc} = voicePeer(from);
       await pc.setRemoteDescription(data.sdp);
       if(data.sdp.type === "offer"){
-        await pc.setLocalDescription(await pc.createAnswer());
+        await pc.setLocalDescription(tuned(await pc.createAnswer()));
         voiceSay(from, {sdp:pc.localDescription});
       }
     }
@@ -992,6 +1078,20 @@ async function voiceSignal(from, data){
   }catch{}
 }
 for(const b of document.querySelectorAll(".voicebtn")) b.onclick = voiceClick;
+for(const b of document.querySelectorAll(".voiceset")) b.onclick = () => {
+  $("vhp").value = voiceOpts.headphones;
+  $("vsens").value = voiceOpts.sensitivity;
+  $("vvol").value = voiceOpts.volume;
+  $("voiceopts").showModal();
+  voiceMeter();
+};
+$("vhp").onchange = () => { voiceOpts.headphones = $("vhp").value; saveVoiceOpts(); voiceMeter(); };
+$("vsens").oninput = () => { voiceOpts.sensitivity = Number($("vsens").value); saveVoiceOpts(); };
+$("vvol").oninput = () => {
+  voiceOpts.volume = Number($("vvol").value);
+  saveVoiceOpts();
+  for(const p of voice.peers.values()) if(p.audio) p.audio.volume = voiceOpts.volume / 100;
+};
 
 // ----- buttons -----
 $("retry").onclick = () => location.reload();   // also drops attempts the browser is holding back
