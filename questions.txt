@@ -438,6 +438,36 @@ Cb
 E#
 B#
 
+[Clever]
+A##
+Abb
+A#b
+Ab#
+B##
+Bbb
+Bb#
+B#b
+C##
+C#b
+Cb#
+Cbb
+D##
+D#b
+Db#
+Dbb
+E##
+E#b
+Eb#
+Ebb
+F##
+Fb#
+F#b
+Fbb
+G##
+G#b
+Gb#
+Gbb
+
 [Nijika]
 Fb
 
@@ -529,3 +559,38 @@ Yuri
 
 [Nijika]
 Rehabilitation
+
+[Name a landmark from Bocchi the rock!] (general)
+
+[Bocchi]
+STARRY
+FOLT
+Shimokitazawa
+The Tree Mural [Parking Lot Wall]
+
+[Ryo]
+Shuka High School
+Neighborhood Park [Swing Set]
+Shimokitazawa High School
+Bocchi's House
+
+[Kita]
+Enoshima [Shrine, Sea Candle, Beach]
+Kanazawa-Hakkei Waterfront [Kanazawa-Hakkei Pier]
+Family Restaurant (Shimokitazawa)
+Ishibashi Instrument (Ochanomizu)
+Mikakunin Riot Venue
+Shimokitazawa Station & Plaza
+
+[Kikuri]
+Stray Beat Office
+Stray Beat Recording Studio
+Okinawa (School Trip)
+Nijika's University Campus
+Release Tour Live Houses
+
+[Clever]
+Bocchi's Closet
+
+[Nijika]
+Music Video Filming Location [MV Location, MV Filiming Location, Filming Location, Abandoned Building, Abandoned Studio]
