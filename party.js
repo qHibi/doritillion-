@@ -415,12 +415,15 @@ function openResults(auto){
         el("span", {textContent:`${p.score} PTS`}), el("small", {textContent:`${p.answers} answers, best streak ${p.best}`}));
       row.style.setProperty("--hair", c.colour);
       return row;
-    })),
+    }))
+    /* ,
     ...room.history.map(h => el("div", {className:"cat"},
       el("h3", {textContent:`${h.number}. ${h.question}`}),
       el("div", {className:"chips"}, ...(h.said.length ? h.said.map(s => chip(`${s.name}: ${s.answer} +${s.points}`, s.tier)) : [el("em", {textContent:"nothing said"})])),
       ...(h.missed.length ? [el("h4", {textContent:`NOBODY FOUND (${h.missed.length})`}),
-        el("div", {className:"chips"}, ...h.missed.map(m => chip(m.answer, m.tier, true)))] : []))));
+        el("div", {className:"chips"}, ...h.missed.map(m => chip(m.answer, m.tier, true)))] : []
+      ))) */
+    );
   $("resbody").scrollTop = 0;
   if(!$("results").open) $("results").showModal();
   tickResults();
