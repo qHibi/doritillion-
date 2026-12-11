@@ -171,3 +171,16 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 /* the category has burnt out: the Dorito has gone cold and nobody can lose a life on it */
 #game.safe #chip{filter:grayscale(.8) brightness(1.2);opacity:.65}
 #game.safe #prog{color:#7fe0c3}
+
+/* a new question: the card drops in flashing, and the words ripple */
+.card.fresh{animation:newq 1.6s ease-out;position:relative;z-index:3}
+.card.fresh .q span{animation:ripple .9s ease-out calc(var(--n)*70ms) backwards}
+@keyframes newq{
+  0%{transform:translateY(-70px) scale(.8) rotate(-3deg);opacity:0}
+  25%{transform:translateY(0) scale(1.08) rotate(1deg);opacity:1}
+  40%,80%{box-shadow:0 0 0 4px #ff7fbd,0 0 28px #ff7fbd;border-color:#ff7fbd}
+  60%{box-shadow:0 0 0 4px #fff,0 0 28px #fff}
+  100%{transform:none}
+}
+@keyframes ripple{from{opacity:0;transform:translateY(-14px) scale(1.6)}}
+@media (prefers-reduced-motion:reduce){.card.fresh,.card.fresh .q span{animation:none}}

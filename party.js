@@ -339,6 +339,8 @@ function render(next){
   $("prog").textContent = `CATEGORY ${room.category.number} - ${room.category.left} ANSWERS LEFT${room.category.safe ? " - SAFE TURN" : ""}`;
   $("game").classList.toggle("safe", !!room.category.safe);
   if($("q").dataset.text !== room.category.question){
+    // a different question: say so loudly, so nobody answers the old one
+    if($("q").dataset.text) newQuestion();
     $("q").dataset.text = room.category.question;
     $("q").replaceChildren(...room.category.question.split(" ").map((w, n) => {
       const span = el("span", {textContent:w});
@@ -597,8 +599,18 @@ function celebrate(seat, tier){
   if(rank >= 3) FX.rain(top ? 50 : 30, top ? {img} : {colours:[c.colour,"#fff"]});
 }
 
+function newQuestion(){
+  const card = $("head").querySelector(".card");
+  card.classList.remove("fresh");
+  void card.offsetWidth;
+  card.classList.add("fresh");
+  const box = $("field").getBoundingClientRect();
+  FX.flash("#ff7fbd");
+  FX.word("NEW QUESTION!", box.left + box.width/2, box.top + box.height*.18, "#ff7fbd");
+}
+
 function happen(e){
-  if(e.kind === "category"){ clearBubble(); Sound.play("appear"); banner("NEW CATEGORY", "#ff7fbd"); }
+  if(e.kind === "category"){ clearBubble(); Sound.play("appear"); banner("NEW CATEGORY", "#ff7fbd", 3200); }
   if(e.kind === "correct"){
     endFishing();
     if(e.tier === "clever") fishOut(e);
