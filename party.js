@@ -227,6 +227,7 @@ const handlers = {
     goHome();
     if(server !== SERVERS[0]) socket.close();
   },
+  voice: m => voiceSignal(m.from, m.data),
   left: () => goHome(),
   taken: () => { goHome(); toast("This seat is now open in another tab"); }
 };
@@ -241,6 +242,7 @@ function screen(name){
 }
 
 function goHome(){
+  voiceStop();
   me = room = null;
   watching = false;
   closeResults();
@@ -344,6 +346,7 @@ function render(next){
   $("watch").classList.toggle("hide", !watching);
   $("watch").textContent = `WATCHING - ${room.watching || 1} watching`;
   $("chatbtn").classList.toggle("hide", watching);
+  for(const b of document.querySelectorAll(".voicebtn")) b.classList.toggle("hide", watching);
   if(watching || over) closeChat();
   if(room.phase !== "reveal") hideResult();
   $("count").classList.toggle("hide", room.phase !== "intro");
@@ -452,7 +455,7 @@ function renderSeats(){
     }
     const hopping = node.classList.contains("hop");
     node.className = "seat" + (p.id === me ? " me" : "") + (p.id === room.turnId && room.phase !== "over" ? " turn" : "")
-      + (p.streak >= 2 ? ` onfire fire${Math.min(p.streak - 1, 6)}` : "") + (p.lives <= 0 ? " dead" : "") + (p.connected ? "" : " away") + (hopping ? " hop" : "");
+      + (p.streak >= 2 ? ` onfire fire${Math.min(p.streak - 1, 6)}` : "") + (p.lives <= 0 ? " dead" : "") + (p.connected ? "" : " away") + (hopping ? " hop" : "") + (node.classList.contains("talking") ? " talking" : "");
     node.querySelector(".n").textContent = p.name;
     node.querySelector(".streak").textContent = p.streak >= 2 ? `x${p.streak}` : "";
     node.querySelector(".h").textContent = p.lives <= 0 ? "OUT" : p.lives > 5 ? `♥x${p.lives}` : "♥".repeat(p.lives);
@@ -849,6 +852,118 @@ $("chatbar").onsubmit = e => {
   closeChat();
 };
 $("chatin").addEventListener("keydown", e => { if(e.key === "Escape") closeChat(); });
+
+// ----- voice chat: the browsers talk to each other directly, the server only passes the handshakes -----
+const voice = {stream:null, state:"off", peers:new Map(), level:new Map()};
+const RTC_CONFIG = {iceServers:[{urls:"stun:stun.l.google.com:19302"}, {urls:"stun:stun1.l.google.com:19302"}]};
+const voiceSay = (to, data) => send({t:"voice", to, data});
+
+function voiceButtons(){
+  const text = {off:"MIC", on:"MIC ON", muted:"MUTED"}[voice.state];
+  for(const b of document.querySelectorAll(".voicebtn")){
+    b.textContent = b.id === "voicelobby" ? {off:"MIC: JOIN VOICE CHAT", on:"MIC ON - TAP TO MUTE", muted:"MUTED - TAP TO LEAVE VOICE"}[voice.state] : text;
+    b.dataset.state = voice.state;
+  }
+}
+async function voiceClick(){
+  if(voice.state === "off"){
+    if(!navigator.mediaDevices?.getUserMedia) return toast("This browser cannot use the microphone");
+    try{
+      voice.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+    }catch{ return toast("Microphone blocked - allow it in the browser to use voice chat"); }
+    voice.state = "on";
+    voiceSay("*", {hello:true});
+    watchLevel(me, voice.stream);
+  }else if(voice.state === "on"){
+    voice.state = "muted";
+    voice.stream.getAudioTracks().forEach(t => t.enabled = false);
+  }else voiceStop();
+  voiceButtons();
+}
+function voiceStop(){
+  if(voice.state !== "off") voiceSay("*", {bye:true});
+  for(const id of [...voice.peers.keys()]) voiceDrop(id);
+  voice.stream?.getTracks().forEach(t => t.stop());
+  voice.stream = null;
+  voice.state = "off";
+  voice.level.forEach(l => l.ctx.close().catch(() => {}));
+  voice.level.clear();
+  voiceButtons();
+}
+function voiceDrop(id){
+  const peer = voice.peers.get(id);
+  if(!peer) return;
+  voice.peers.delete(id);
+  peer.pc.close();
+  peer.audio?.remove();
+  voice.level.get(id)?.ctx.close().catch(() => {});
+  voice.level.delete(id);
+  seats.get(id)?.classList.remove("talking");
+}
+// lights up the player who is speaking
+function watchLevel(id, stream){
+  try{
+    const ctx = new AudioContext(), source = ctx.createMediaStreamSource(stream), analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    source.connect(analyser);
+    voice.level.set(id, {ctx, analyser, data:new Uint8Array(analyser.frequencyBinCount)});
+  }catch{}
+}
+setInterval(() => {
+  for(const [id, l] of voice.level){
+    l.analyser.getByteFrequencyData(l.data);
+    const loud = l.data.reduce((a, b) => a + b, 0) / l.data.length > 18 && (id !== me || voice.state === "on");
+    seats.get(id)?.classList.toggle("talking", loud);
+  }
+}, 150);
+
+function voicePeer(id){
+  let peer = voice.peers.get(id);
+  if(peer) return peer;
+  const pc = new RTCPeerConnection(RTC_CONFIG);
+  peer = {pc, audio:null};
+  voice.peers.set(id, peer);
+  voice.stream.getTracks().forEach(t => pc.addTrack(t, voice.stream));
+  pc.onicecandidate = e => { if(e.candidate) voiceSay(id, {ice:e.candidate}); };
+  pc.ontrack = e => {
+    if(peer.audio) return;
+    peer.audio = el("audio", {autoplay:true});
+    peer.audio.playsInline = true;
+    peer.audio.srcObject = e.streams[0];
+    document.body.append(peer.audio);
+    peer.audio.play?.().catch(() => {});
+    watchLevel(id, e.streams[0]);
+  };
+  pc.onconnectionstatechange = () => { if(["failed", "closed"].includes(pc.connectionState)) voiceDrop(id); };
+  return peer;
+}
+async function voiceOffer(id){
+  const {pc} = voicePeer(id);
+  await pc.setLocalDescription(await pc.createOffer());
+  voiceSay(id, {sdp:pc.localDescription});
+}
+// the player with the smaller id always makes the offer, so two people joining at once cannot clash
+async function voiceSignal(from, data){
+  if(voice.state === "off" || !room || from === me) return;
+  try{
+    if(data.bye) return voiceDrop(from);
+    if(data.hello){
+      voiceDrop(from);
+      return me < from ? voiceOffer(from) : voiceSay(from, {ready:true});
+    }
+    if(data.ready){ voiceDrop(from); return voiceOffer(from); }
+    if(data.sdp){
+      const {pc} = voicePeer(from);
+      await pc.setRemoteDescription(data.sdp);
+      if(data.sdp.type === "offer"){
+        await pc.setLocalDescription(await pc.createAnswer());
+        voiceSay(from, {sdp:pc.localDescription});
+      }
+    }
+    if(data.ice) await voice.peers.get(from)?.pc.addIceCandidate(data.ice);
+  }catch{}
+}
+for(const b of document.querySelectorAll(".voicebtn")) b.onclick = voiceClick;
 
 // ----- buttons -----
 $("retry").onclick = () => location.reload();   // also drops attempts the browser is holding back

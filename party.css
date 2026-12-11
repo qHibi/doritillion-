@@ -247,3 +247,11 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 @keyframes shake{0%,55%,100%{translate:0;rotate:0deg}60%{translate:-3px 0;rotate:-4deg}70%{translate:3px 0;rotate:4deg}80%{translate:-3px 0;rotate:-3deg}90%{translate:2px 0;rotate:2deg}}
 .newface #face,.newface #people .char.mine,.newface #change{border-width:3px;border-style:solid;animation:rainbow 2.4s linear infinite,shake 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.newface #face,.newface #people .char.mine,.newface #change{animation:rainbow 2.4s linear infinite}.flames i,.seat .gain{animation:none}}
+
+/* voice chat */
+#voicebtn{height:28px;padding:0 6px;font-size:8px;background:transparent;color:var(--fg);border-color:rgba(255,255,255,.5);flex:none}
+.voicebtn[data-state="on"]{color:#7fe0c3;border-color:#7fe0c3}
+.voicebtn[data-state="muted"]{color:#ff6b6b;border-color:#ff6b6b}
+#voicelobby{font-size:9px}
+.seat.talking img{outline:3px solid #7fe0c3;outline-offset:2px;animation:none}
+.seat.talking .n::before{content:"\266A ";color:#7fe0c3}
