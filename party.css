@@ -255,3 +255,12 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 #voicelobby{font-size:9px}
 .seat.talking img{outline:3px solid #7fe0c3;outline-offset:2px;animation:none}
 .seat.talking .n::before{content:"\266A ";color:#7fe0c3}
+
+/* final standings: bars expand, points count up */
+#resbody .rule{margin:0;font-size:7px;color:var(--dim);text-align:center}
+#resbody .row{grid-template-columns:18px 28px 1fr auto;row-gap:3px}
+#resbody .row .total{font-size:10px;color:#ffd166}
+#resbody .track{grid-column:2/-1;height:14px;background:rgba(0,0,0,.55);outline:1px solid rgba(255,255,255,.4)}
+#resbody .fill{display:flex;height:100%;overflow:hidden}
+#resbody .fill i{display:block;height:100%;min-width:0}
+#resbody .fill .hearts{background:repeating-linear-gradient(90deg,#ff5cab 0 10px,#ff7fbd 10px 12px)}

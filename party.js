@@ -355,7 +355,7 @@ function render(next){
   const mine = room.phase === "turn" && room.turnId === me;
   const wasMine = before?.phase === "turn" && before.turnId === me && before.category?.number === room.category.number;
   $("gcode").textContent = room.code;
-  $("prog").textContent = `CATEGORY ${room.category.number} - ${room.category.left} ANSWERS LEFT${room.category.safe ? " - SAFE TURN" : ""}${room.sudden ? " - SUDDEN DEATH" : ""}`;
+  $("prog").textContent = `CATEGORY ${room.category.number}${room.settings.categories ? "/" + room.settings.categories : ""} - ${room.category.left} ANSWERS LEFT${room.category.safe ? " - SAFE TURN" : ""}${room.sudden ? " - SUDDEN DEATH" : ""}`;
   $("game").classList.toggle("safe", !!room.category.safe);
   if($("q").dataset.text !== room.category.question){
     // a different question: say so loudly, so nobody answers the old one
@@ -397,7 +397,7 @@ function render(next){
     }
   }
 }
-let resultsShown = false, resultsAuto = false, resultsTimer = 0, resultsSince = 0;
+let countTimer = 0, resultsShown = false, resultsAuto = false, resultsTimer = 0, resultsSince = 0;
 
 // ----- the results of the last game -----
 function openResults(auto){
@@ -405,16 +405,44 @@ function openResults(auto){
   resultsAuto = auto;
   const winner = room.players.find(p => p.id === room.winnerId);
   $("restitle").textContent = winner ? `${winner.name} WINS!` : "NOBODY SURVIVED";
-  const rows = [...room.players].sort((a, b) => (b.lives > 0) - (a.lives > 0) || b.score - a.score);
+  const final = p => p.final ?? p.bar + Math.max(0, p.lives) * room.settings.barMax;
+  const rows = [...room.players].sort((a, b) => final(b) - final(a) || b.lives - a.lives || b.score - a.score);
+  const top = Math.max(1, ...rows.map(final));
+  const counters = [];
   $("resbody").replaceChildren(
+    el("p", {className:"rule", textContent:`FINAL = BAR + ${room.settings.barMax} PER HEART`}),
     el("div", {className:"standings"}, ...rows.map((p, n) => {
-      const c = charOf(p.character), row = el("div", {className:"row" + (p.id === room.winnerId ? " win" : "")},
+      const c = charOf(p.character), total = final(p), counter = el("span", {className:"total", textContent:"0"});
+      const hearts = Math.max(0, p.lives) * room.settings.barMax;
+      const fill = el("div", {className:"fill"},
+        hearts ? el("i", {className:"hearts", style:`flex:${hearts}`}) : "",
+        ...(p.segs || []).map(([tier, pts]) => { const seg = el("i", {style:`flex:${pts};background:${TIER_COLOURS[tier] || "var(--accent)"}`}); return seg; }));
+      const track = el("div", {className:"track"}, fill);
+      const row = el("div", {className:"row" + (p.id === room.winnerId ? " win" : "")},
         el("b", {textContent:String(n + 1)}), el("img", {src:`krills/${c.id}.png`, alt:""}),
-        el("span", {className:"nm", textContent:p.name}),
-        el("span", {textContent:`${p.score} PTS`}), el("small", {textContent:`${p.answers} answers, best streak ${p.best}`}));
+        el("span", {className:"nm", textContent:p.name}), counter, track,
+        el("small", {textContent:`\u2665${Math.max(0, p.lives)} x${room.settings.barMax} + bar ${p.bar} | ${p.answers} answers, best streak ${p.best}`}));
       row.style.setProperty("--hair", c.colour);
+      // the bar grows to its share of the best score while the points count up
+      const delay = 400 + n * 350, grow = 1600;
+      fill.style.width = "0";
+      fill.style.transition = `width ${grow}ms cubic-bezier(.2,.8,.3,1) ${delay}ms`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = `${total / top * 100}%`; }));
+      counters.push({counter, total, delay, grow});
       return row;
     })));
+  const began = performance.now();
+  clearInterval(countTimer);
+  countTimer = setInterval(() => {
+    const t = performance.now() - began;
+    let done = true;
+    for(const {counter, total, delay, grow} of counters){
+      const k = Math.min(1, Math.max(0, (t - delay) / grow));
+      counter.textContent = `${Math.round(total * (1 - (1 - k) ** 3))} PTS`;
+      if(k < 1) done = false;
+    }
+    if(done || !$("results").open) clearInterval(countTimer);
+  }, 40);
   $("resbody").scrollTop = 0;
   if(!$("results").open) $("results").showModal();
   tickResults();
