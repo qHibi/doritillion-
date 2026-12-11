@@ -243,6 +243,7 @@ function screen(name){
 
 function goHome(){
   voiceStop();
+  $("vignette").className = "";
   me = room = null;
   watching = false;
   closeResults();
@@ -389,6 +390,7 @@ function render(next){
   if(!mine && wasMine){ clearHint(); $("in").value = ""; }
   if(room.phase === "turn" && before?.turnId !== room.turnId) clearBubble();
   renderSeats();
+  heat();
   if(over){
     announceWinner(room.players.find(p => p.id === room.winnerId)?.name);
     if(!resultsShown){
@@ -413,9 +415,8 @@ function openResults(auto){
     el("p", {className:"rule", textContent:`FINAL = BAR + ${room.settings.barMax} PER HEART`}),
     el("div", {className:"standings"}, ...rows.map((p, n) => {
       const c = charOf(p.character), total = final(p), counter = el("span", {className:"total", textContent:"0"});
-      const hearts = Math.max(0, p.lives) * room.settings.barMax;
-      const fill = el("div", {className:"fill"},
-        hearts ? el("i", {className:"hearts", style:`flex:${hearts}`}) : "",
+          const fill = el("div", {className:"fill"},
+        ...lifeBlocks(p),
         ...(p.segs || []).map(([tier, pts]) => { const seg = el("i", {style:`flex:${pts};background:${TIER_COLOURS[tier] || "var(--accent)"}`}); return seg; }));
       const track = el("div", {className:"track"}, fill);
       const row = el("div", {className:"row" + (p.id === room.winnerId ? " win" : "")},
@@ -447,6 +448,18 @@ function openResults(auto){
   if(!$("results").open) $("results").showModal();
   tickResults();
 }
+// every life in the final bar keeps the colours of the answers that bought it;
+// lives you started with have no answers behind them and show in plain gold
+function lifeBlocks(p){
+  const L = Math.max(0, p.lives), paid = (p.paid || []).slice(-L), max = room.settings.barMax, blocks = [];
+  if(L > paid.length) blocks.push(el("i", {className:"life start", style:`flex:${(L - paid.length) * max}`}));
+  for(const spent of paid){
+    const life = el("i", {className:"life", style:`flex:${max}`});
+    life.append(...spent.map(([tier, pts]) => el("b", {style:`flex:${pts};background:${TIER_COLOURS[tier] || "var(--accent)"}`})));
+    blocks.push(life);
+  }
+  return blocks;
+}
 function tickResults(){
   clearTimeout(resultsTimer);
   if(!$("results").open) return;
@@ -471,7 +484,8 @@ function renderSeats(){
     if(node && node.dataset.character !== c.id){ node.remove(); node = null; }
     if(!node){
       node = el("div", {}, el("img", {alt:""}), el("div", {className:"info"},
-        el("span", {className:"n"}), el("span", {className:"h"}), el("span", {className:"m"})), el("div", {className:"last"}), el("b", {className:"streak"}), el("div", {className:"flames"}, ...Array.from({length:7}, (_, k) => { const f = el("i"); f.style.setProperty("--k", k); return f; })));
+        el("span", {className:"n"}), el("span", {className:"h"}), el("span", {className:"m"})), el("div", {className:"last"}), el("b", {className:"streak"}), el("div", {className:"aura"}), el("div", {className:"flames"}, ...Array.from({length:9}, (_, k) => { const f = el("i"); f.style.setProperty("--k", k); return f; }),
+        ...Array.from({length:6}, (_, k) => { const f = el("b"); f.style.setProperty("--k", k); return f; })));
       node.dataset.character = c.id;
       node.style.setProperty("--hair", c.colour);
       node.style.setProperty("--wait", `${-n * .37}s`);
@@ -483,7 +497,7 @@ function renderSeats(){
     }
     const hopping = node.classList.contains("hop");
     node.className = "seat" + (p.id === me ? " me" : "") + (p.id === room.turnId && room.phase !== "over" ? " turn" : "")
-      + (p.streak >= 2 ? ` onfire fire${Math.min(p.streak - 1, 6)}` : "") + (p.lives <= 0 ? " dead" : "") + (p.connected ? "" : " away") + (hopping ? " hop" : "") + (node.classList.contains("talking") ? " talking" : "");
+      + (p.streak >= 2 ? ` onfire fire${Math.min(p.streak - 1, 11)}` : "") + (p.lives <= 0 ? " dead" : "") + (p.connected ? "" : " away") + (hopping ? " hop" : "") + (node.classList.contains("talking") ? " talking" : "");
     node.querySelector(".n").textContent = p.name;
     node.querySelector(".streak").textContent = p.streak >= 2 ? `x${p.streak}` : "";
     node.querySelector(".h").textContent = p.lives <= 0 ? "OUT" : p.lives > 5 ? `♥x${p.lives}` : "♥".repeat(p.lives);
@@ -694,6 +708,14 @@ function celebrate(seat, tier){
   if(rank >= 2) FX.quake($("game"), rank*3);
   const top = tier === "nijika";
   if(rank >= 3) FX.rain(top ? 50 : 30, top ? {img} : {colours:[c.colour,"#fff"]});
+}
+
+// your own streak heats the screen: a glowing vignette that grows and takes the fire's colour
+function heat(){
+  const self = room?.players.find(p => p.id === me), s = self?.lives > 0 && room.phase !== "over" ? self.streak : 0;
+  const v = $("vignette");
+  v.className = s >= 2 ? `on fire${Math.min(s - 1, 11)}` : "";
+  v.style.setProperty("--heat", Math.min(1, (s - 1) / 8).toFixed(2));
 }
 
 // a full bar: say whether it bought a life back
