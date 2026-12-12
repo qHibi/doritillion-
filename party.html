@@ -24,7 +24,17 @@
       <i aria-hidden="true"></i><div><b id="netstate">PINGING</b><small id="status">looking for the server...</small></div>
       <button id="retry" class="dark hide" type="button">RETRY</button>
     </div>
-    <div class="line">
+    <div id="profile" class="panel hide">
+      <h2>PROFILE</h2>
+      <label class="check"><input type="checkbox" id="customname"><span>Custom Name</span></label>
+      <input id="pname" aria-label="Custom name" placeholder="your name" maxlength="14" autocomplete="nickname">
+      <label class="check"><input type="checkbox" id="useavatar"><span>Discord Avatar</span></label>
+      <small id="avnote" class="hide">Sign-in with Discord did not work, so there is no avatar.</small>
+      <div class="line" id="looks"><span id="facehome"></span>
+        <div id="avbox" class="hide"><img id="avimg" alt="Your Discord avatar"><button id="avcolor" class="dark" type="button" aria-label="Box colour"><i id="avswatch"></i><span>BOX COLOUR</span></button></div>
+      </div>
+    </div>
+    <div class="line" id="identity">
       <button id="face" class="dark" type="button" aria-label="Change character"><img id="faceimg" alt=""><span>CHANGE</span></button>
       <input id="name" aria-label="Your name" placeholder="your name" maxlength="14" autocomplete="nickname">
     </div>
@@ -106,6 +116,13 @@
   <small>On speakers your mic pauses while others talk, which stops echo. Headphones are best.</small>
   <form method="dialog"><button>DONE</button></form>
 </dialog>
+<dialog id="wheel" aria-label="Pick a colour">
+  <h2>BOX COLOUR</h2>
+  <div id="wheelbox"><canvas id="wheelcv" width="220" height="220"></canvas><i id="wheelpin"></i></div>
+  <label>Brightness<input id="wheelv" type="range" min="25" max="100" value="100"></label>
+  <div id="wheelprev"><span id="wheelhex"></span></div>
+  <form method="dialog"><button>DONE</button></form>
+</dialog>
 <dialog id="results" aria-labelledby="restitle">
   <h2 id="restitle"></h2>
   <small id="resleft"></small>
@@ -121,5 +138,6 @@
 <script src="discord-config.js"></script>
 <script src="activity.js"></script>
 <script src="party.js"></script>
+<script src="colorwheel.js"></script>
 </body>
 </html>

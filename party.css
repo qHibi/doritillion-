@@ -313,5 +313,41 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 .crowd .seat.onfire>img{filter:none}
 
 /* inside a Discord Activity: Discord has its own voice, and the lobby is the call */
-.activity .voicebtn,.activity .voiceset,.activity #voicelobby,.activity #joinform,.activity #home .panel:last-of-type,.activity #name,.activity #back{display:none!important}
+.activity .voicebtn,.activity .voiceset,.activity #voicelobby,.activity #joinform,.activity #home .panel:last-of-type,.activity #identity,.activity #back,.activity #change{display:none!important}
+.activity #profile{display:flex}
+.activity #profile.hide{display:none}
 .activity #create{font-size:14px}
+/* Discord draws its own bar over the top of the phone screen */
+html.mobile #home,html.mobile #lobby{padding-top:66px}
+html.mobile #game .top{margin-top:66px}
+
+/* the profile box (Discord Activity): name and character or avatar */
+#profile{flex-direction:column;gap:8px;align-items:stretch}
+#profile h2{margin:0;font-size:10px}
+#profile .check{display:flex;align-items:center;gap:10px;font-size:10px;cursor:pointer}
+#profile input[type=checkbox]{appearance:none;-webkit-appearance:none;width:24px;height:24px;flex:none;margin:0;border:3px solid var(--accent);background:#fff;cursor:pointer}
+#profile input[type=checkbox]:checked{background:linear-gradient(var(--accent),var(--accent)) center/12px 12px no-repeat #fff}
+#profile input[type=checkbox]:disabled{opacity:.4}
+#profile input[type=checkbox]:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+#pname:disabled{opacity:.55}
+#profile small{font-size:7px;color:var(--dim);line-height:1.5}
+#looks{align-items:center;justify-content:center;gap:14px}
+#avbox{display:flex;align-items:center;gap:10px}
+#avbox.hide{display:none}
+#avimg{width:64px;height:64px;box-sizing:border-box;padding:5px;object-fit:cover;border:3px solid #fff;background:#7a4ccf}
+#avcolor{display:flex;align-items:center;gap:8px;font-size:8px}
+#avswatch{width:20px;height:20px;border:2px solid #fff;background:#7a4ccf;flex:none}
+img.avatar{box-sizing:border-box;padding:4px;object-fit:cover;image-rendering:auto;border-radius:4px}
+.seat img.avatar{padding:3px}
+/* the colour wheel */
+#wheel{width:min(300px,92vw)}
+#wheel[open]{display:flex;flex-direction:column;gap:8px;align-items:center}
+#wheel::backdrop{background:rgba(0,0,0,.6)}
+#wheel h2{margin:0;font-size:12px;font-weight:400;color:var(--accent)}
+#wheel label{display:flex;flex-direction:column;gap:4px;font-size:8px;width:100%}
+#wheelbox{position:relative;width:220px;height:220px;touch-action:none}
+#wheelcv{width:100%;height:100%;border-radius:50%;cursor:crosshair;touch-action:none;box-shadow:0 0 0 3px #fff}
+#wheelpin{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000;pointer-events:none}
+#wheelprev{width:100%;height:34px;display:flex;align-items:center;justify-content:center;border:3px solid #fff}
+#wheelhex{font-size:10px}
+#wheel form{display:flex;justify-content:center}

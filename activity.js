@@ -7,6 +7,7 @@ const ACTIVITY = (() => {
   const activity = {on, instance: query.get("instance_id") || "", name: "", ready: Promise.resolve(), proxy: "/.proxy/server"};
   if(!on) return activity;
   document.documentElement.classList.add("activity");
+  if(query.get("platform") === "mobile") document.documentElement.classList.add("mobile");   // Discord draws its own bar on top
   activity.ready = (async () => {
     try{
       if(typeof DISCORD_CLIENT_ID === "undefined" || !DISCORD_CLIENT_ID) throw new Error("no client id");
@@ -25,6 +26,9 @@ const ACTIVITY = (() => {
       const {access_token} = await reply.json();
       const auth = await sdk.commands.authenticate({access_token});
       activity.name = String(auth.user.global_name || auth.user.username || "").trim();
+      const user = auth.user;
+      // the avatar is only a path on Discord's image server; players without one get Discord's default picture
+      activity.avatar = user.avatar ? `avatars/${user.id}/${user.avatar}` : `embed/avatars/${Number((BigInt(user.id) >> 22n) % 6n)}`;
       activity.sdk = sdk;
     }catch(error){
       console.warn("Discord sign-in unavailable, joining as a guest:", error.message);

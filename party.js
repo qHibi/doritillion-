@@ -250,6 +250,7 @@ function screen(name){
   for(const id of ["home","lobby","game"]) $(id).classList.toggle("hide", id !== name);
   document.body.classList.toggle("at-home", name === "home");
   document.body.classList.toggle("in-game", name === "game");
+  if(name !== "game") placeProfile(name);
   FX.wipe();
 }
 
@@ -265,8 +266,66 @@ function goHome(){
   screen("home");
 }
 
+// ----- profile (Discord Activity): your name and your character or Discord avatar -----
+const PROFILE_KEY = "doritillion.profile", CDN = "https://cdn.discordapp.com/";
+const profile = {customName:false, name:"", useAvatar:false, color:"#7a4ccf", ...(() => { try{ return JSON.parse(store.get("localStorage", PROFILE_KEY) || "{}"); }catch{ return {}; } })()};
+const profileName = () => profile.customName && profile.name.trim() ? profile.name.trim().slice(0, 14) : ACTIVITY.name;
+const profileAvatar = () => profile.useAvatar && ACTIVITY.avatar ? {p:ACTIVITY.avatar, c:profile.color} : null;
+const avatarSrc = path => `${CDN}${path}.png?size=128`;
+
+// what to draw for a player: a character sprite, or their Discord avatar in a box of their colour
+function portrait(p){
+  const c = charOf(p.character);
+  if(p.avatar) return {key:`av:${p.avatar.p}:${p.avatar.c}`, src:avatarSrc(p.avatar.p), colour:p.avatar.c, box:p.avatar.c, name:p.name};
+  return {key:c.id, src:`krills/${c.id}.png`, colour:c.colour, box:"", name:c.name};
+}
+function paint(img, pic){
+  img.src = pic.src;
+  img.alt = pic.name;
+  img.classList.toggle("avatar", !!pic.box);
+  img.style.background = pic.box;
+}
+function saveProfile(){ store.set("localStorage", PROFILE_KEY, JSON.stringify(profile)); }
+function syncProfile(){
+  $("customname").checked = profile.customName;
+  $("pname").disabled = !profile.customName;
+  $("pname").value = profile.customName ? profile.name : ACTIVITY.name;
+  $("useavatar").checked = profile.useAvatar && !!ACTIVITY.avatar;
+  $("useavatar").disabled = !ACTIVITY.avatar;
+  $("avnote").classList.toggle("hide", !!ACTIVITY.avatar);
+  const avatar = profileAvatar();
+  $("avbox").classList.toggle("hide", !avatar);
+  $("face").classList.toggle("hide", !!avatar);
+  if(avatar){
+    $("avimg").src = avatarSrc(avatar.p);
+    $("avimg").style.background = $("avswatch").style.background = profile.color;
+  }
+}
+// tell the server about a change made while sitting in a lobby
+function pushProfile(){
+  syncProfile();
+  saveProfile();
+  if(me && room?.phase === "lobby") send({t:"character", character:face, name:profileName(), avatar:profileAvatar()});
+}
+function placeProfile(where){
+  if(!ACTIVITY.on) return;
+  if(where === "lobby") $("people").parentElement.after($("profile"));
+  else $("net").after($("profile"));
+  syncProfile();
+}
+if(ACTIVITY.on){
+  $("facehome").append($("face"));
+  ACTIVITY.ready.then(() => { $("profile").classList.remove("hide"); syncProfile(); });
+  $("customname").onchange = () => { profile.customName = $("customname").checked; if(profile.customName){ $("pname").disabled = false; $("pname").focus(); } pushProfile(); };
+  $("pname").oninput = () => { profile.name = $("pname").value; saveProfile(); };
+  $("pname").onchange = pushProfile;
+  $("useavatar").onchange = () => { profile.useAvatar = $("useavatar").checked; pushProfile(); };
+  $("avcolor").onclick = () => ColorWheel.open(profile.color, hex => { profile.color = hex; syncProfile(); });
+  $("wheel").addEventListener("close", pushProfile);
+}
+
 function identity(){
-  if(ACTIVITY.on && ACTIVITY.name) return {name:ACTIVITY.name, character:face};
+  if(ACTIVITY.on && ACTIVITY.name) return {name:profileName(), character:face, avatar:profileAvatar()};
   const name = $("name").value.trim();
   if(!name){ toast("Type your name first"); $("name").focus(); return null; }
   store.set("localStorage", NAME_KEY, name);
@@ -311,17 +370,19 @@ function renderLobby(){
   $("lcode").textContent = room.code;
   $("people-title").textContent = `PLAYERS ${room.players.length}/16`;
   $("people").replaceChildren(...room.players.map(p => {
-    const c = charOf(p.character);
+    const pic = portrait(p);
     const card = el("div", {className:"char" + (p.connected ? "" : " away")},
-      el("img", {src:`krills/${c.id}.png`, alt:c.name}), el("span", {textContent:p.name}),
+      el("img"), el("span", {textContent:p.name}),
       el("small", {textContent:p.id === room.hostId ? "HOST" : p.id === me ? "YOU" : "\u00a0"}));
-    card.style.setProperty("--hair", c.colour);
+    paint(card.firstChild, pic);
+    card.style.setProperty("--hair", pic.colour);
     if(p.id === me){                      // your own card opens the character picker
       card.classList.add("mine");
       card.tabIndex = 0;
       card.setAttribute("role", "button");
-      card.onclick = openFaces;
-      card.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openFaces(); } };
+      const open = () => ACTIVITY.on ? $("profile").scrollIntoView({block:"nearest"}) : openFaces();
+      card.onclick = open;
+      card.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } };
     }
     return card;
   }));
@@ -428,16 +489,16 @@ function openResults(auto){
   $("resbody").replaceChildren(
     el("p", {className:"rule", textContent:`FINAL = BAR + ${room.settings.barMax} PER HEART`}),
     el("div", {className:"standings"}, ...rows.map((p, n) => {
-      const c = charOf(p.character), total = final(p), counter = el("span", {className:"total", textContent:"0"});
+      const pic = portrait(p), total = final(p), counter = el("span", {className:"total", textContent:"0"});
           const fill = el("div", {className:"fill"},
         ...lifeBlocks(p),
         ...(p.segs || []).map(([tier, pts]) => { const seg = el("i", {style:`flex:${pts};background:${TIER_COLOURS[tier] || "var(--accent)"}`}); return seg; }));
       const track = el("div", {className:"track"}, fill);
       const row = el("div", {className:"row" + (p.id === room.winnerId ? " win" : "")},
-        el("b", {textContent:String(n + 1)}), el("img", {src:`krills/${c.id}.png`, alt:""}),
+        el("b", {textContent:String(n + 1)}), el("img", {src:pic.src, alt:"", className:pic.box ? "avatar" : "", style:pic.box ? `background:${pic.box}` : ""}),
         el("span", {className:"nm", textContent:p.name}), counter, track,
         el("small", {textContent:`\u2665${Math.max(0, p.lives)} x${room.settings.barMax} + bar ${p.bar} | ${p.answers} answers, best streak ${p.best}`}));
-      row.style.setProperty("--hair", c.colour);
+      row.style.setProperty("--hair", pic.colour);
       // the bar grows to its share of the best score while the points count up
       const delay = 400 + n * 350, grow = 1600;
       fill.style.width = "0";
@@ -493,19 +554,18 @@ const announceWinner = name => banner(name ? `${name} WINS!` : "NOBODY SURVIVED"
 function renderSeats(){
   for(const [id, node] of seats) if(!room.players.some(p => p.id === id)){ node.remove(); seats.delete(id); }
   room.players.forEach((p, n) => {
-    const c = charOf(p.character);
+    const pic = portrait(p);
     let node = seats.get(p.id);
-    if(node && node.dataset.character !== c.id){ node.remove(); node = null; }
+    if(node && node.dataset.character !== pic.key){ node.remove(); node = null; }
     if(!node){
       node = el("div", {}, el("img", {alt:""}), el("div", {className:"info"},
         el("span", {className:"n"}), el("span", {className:"h"}), el("span", {className:"m"})), el("div", {className:"last"}), el("b", {className:"streak"}), el("div", {className:"aura"}), el("div", {className:"flames"}, ...Array.from({length:9}, (_, k) => { const f = el("i"); f.style.setProperty("--k", k); return f; }),
         ...Array.from({length:6}, (_, k) => { const f = el("b"); f.style.setProperty("--k", k); return f; })));
-      node.dataset.character = c.id;
-      node.style.setProperty("--hair", c.colour);
+      node.dataset.character = pic.key;
+      node.style.setProperty("--hair", pic.colour);
       node.style.setProperty("--wait", `${-n * .37}s`);
       node.firstChild.onload = e => e.target.classList.toggle("square", e.target.naturalWidth === e.target.naturalHeight);
-      node.firstChild.src = `krills/${c.id}.png`;
-      node.firstChild.alt = c.name;
+      paint(node.firstChild, pic);
       seats.set(p.id, node);
       $("seats").append(node);
     }

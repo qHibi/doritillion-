@@ -35,3 +35,11 @@ Every other address (the Render server, GitHub Pages, Google Fonts) is blocked, 
    `cloudflared tunnel --url http://localhost:8000` and set that address as the `/` mapping.
 
 The Render free plan sleeps after a while: the first player may wait up to a minute while it wakes.
+
+## Profile (name and avatar)
+
+Inside the Activity the lobby has a PROFILE box. "Custom Name" (off by default) enables a name box, otherwise the
+player's Discord display name is used. "Discord Avatar" (off by default) shows their Discord picture in a square box
+of a colour they choose with the built-in colour wheel, instead of a character. Avatars are loaded from
+`https://cdn.discordapp.com/avatars/...`, which Discord Activities allow by default. If your app's CSP blocks it,
+add a URL mapping `/discord-cdn` → `cdn.discordapp.com` and tell me, so the page can use the proxy path.
