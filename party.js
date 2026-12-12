@@ -69,7 +69,7 @@ function socketAddress(text){
     return `${/^(https|wss):$/.test(url.protocol) ? "wss" : "ws"}://${url.host}/ws`;
   }catch{ return null; }
 }
-const SERVERS = typeof PARTY_SERVERS === "undefined" ? [] : [...new Set(PARTY_SERVERS.map(socketAddress).filter(Boolean))];
+const SERVERS = ACTIVITY.on ? [`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${ACTIVITY.proxy}/ws`] : typeof PARTY_SERVERS === "undefined" ? [] : [...new Set(PARTY_SERVERS.map(socketAddress).filter(Boolean))];
 const isLocal = url => ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
 // the online server's address is never put on screen
 const placeName = url => isLocal(url) ? "this computer" : "the online server";
@@ -113,7 +113,7 @@ async function reach(url){
   show();
   const counter = setInterval(show, 1000);
   // an ordinary web request is what wakes a sleeping service; its reply is not needed
-  fetch(url.replace(/^ws/, "http").replace(/ws$/, "health"), {mode:"no-cors", cache:"no-store"}).catch(() => {});
+  if(!ACTIVITY.on) fetch(url.replace(/^ws/, "http").replace(/ws$/, "health"), {mode:"no-cors", cache:"no-store"}).catch(() => {});
   const found = await attempt(url);
   clearInterval(counter);
   if(!found) show();
@@ -173,7 +173,18 @@ function adopt(url, {ws, first}){
   receive(first);
   const seat = savedSeat();
   if(seat?.server === url) send({t:"resume", id:seat.id, token:seat.token});
-  else if(room) goHome();
+  else{
+    if(room) goHome();
+    if(ACTIVITY.on) activityEnter();
+  }
+}
+// in a Discord Activity everyone in the call lands in the same lobby, without typing a name or a code
+if(ACTIVITY.on) $("create").textContent = "JOIN THE GAME";
+async function activityEnter(){
+  await ACTIVITY.ready;
+  if(!socket || socket.readyState !== 1 || me) return;
+  $("name").value = ACTIVITY.name;
+  send({t:"create", activity:ACTIVITY.instance, name:ACTIVITY.name, character:face});
 }
 
 function ready(yes){
@@ -225,6 +236,7 @@ const handlers = {
   error: m => toast(m.message),
   gone: () => {                   // the seat expired: start again from the first address
     goHome();
+    if(ACTIVITY.on) return activityEnter();
     if(server !== SERVERS[0]) socket.close();
   },
   voice: m => voiceSignal(m.from, m.data),
@@ -254,6 +266,7 @@ function goHome(){
 }
 
 function identity(){
+  if(ACTIVITY.on && ACTIVITY.name) return {name:ACTIVITY.name, character:face};
   const name = $("name").value.trim();
   if(!name){ toast("Type your name first"); $("name").focus(); return null; }
   store.set("localStorage", NAME_KEY, name);
@@ -391,6 +404,7 @@ function render(next){
   if(room.phase === "turn" && before?.turnId !== room.turnId) clearBubble();
   renderSeats();
   heat();
+  $("game").classList.toggle("crowd", room.players.filter(p => p.streak >= 2).length > 3);
   if(over){
     announceWinner(room.players.find(p => p.id === room.winnerId)?.name);
     if(!resultsShown){
@@ -515,12 +529,17 @@ function renderSeats(){
     if(said) last.style.setProperty("--tier", TIER_COLOURS[fooled === p.id && said.tier === "clever" ? "nijika" : said.tier]);
     // the bar is made of the answers that filled it, each in its own tier's colour
     const segs = p.segs || [["", p.bar]];
-    node.querySelector(".m").replaceChildren(...segs.map(([tier, pts]) => {
+    const key = segs.map(x => x.join(":")).join("|");
+    const meter = node.querySelector(".m");
+    if(meter.dataset.key !== key){
+      meter.dataset.key = key;
+      meter.replaceChildren(...segs.map(([tier, pts]) => {
       const seg = el("i");
       seg.style.width = `${Math.min(100, pts / room.settings.barMax * 100)}%`;
       seg.style.background = TIER_COLOURS[tier] || "var(--accent)";
       return seg;
     }));
+    }
   });
   place();
 }
@@ -713,9 +732,12 @@ function celebrate(seat, tier){
 // your own streak heats the screen: a glowing vignette that grows and takes the fire's colour
 function heat(){
   const self = room?.players.find(p => p.id === me), s = self?.lives > 0 && room.phase !== "over" ? self.streak : 0;
+  const level = s >= 2 ? Math.min(s - 1, 11) : 0;
+  if(shown.heat === level) return;          // nothing changed: do not restyle the full-screen layer
+  shown.heat = level;
   const v = $("vignette");
-  v.className = s >= 2 ? `on fire${Math.min(s - 1, 11)}` : "";
-  v.style.setProperty("--heat", Math.min(1, (s - 1) / 8).toFixed(2));
+  v.className = level ? `on fire${level}` : "";
+  v.style.setProperty("--heat", level ? (Math.min(1, level / 8)).toFixed(2) : "0");
 }
 
 // a full bar: say whether it bought a life back
@@ -847,6 +869,7 @@ $("go").onclick = submit;
 $("go").addEventListener("pointerdown", e => e.preventDefault());   // keeps the keyboard open
 
 // ----- the clock everyone sees -----
+const shown = {};      // what the clock last wrote to the page
 function tick(){
   requestAnimationFrame(tick);
   if(!room || room.phase === "lobby") return;
@@ -855,12 +878,17 @@ function tick(){
   // safe turns are shorter, and nothing is at stake on them
   const length = room.category?.seconds || room.settings.turnSeconds, risky = running && !room.category?.safe;
   $("bar").style.transform = `scaleX(${running ? Math.min(1, left / length) : 0})`;
-  $("secs").textContent = running || room.phase === "intro" ? second + "s" : "";
-  $("game").classList.toggle("low", risky && left <= 7);
-  $("alarm").className = risky && left <= 5 ? "on" : "";
-  const urgency = risky ? Math.max(0, 1 - left / Math.min(10, length)) : 0;
-  $("middle").style.setProperty("--u", urgency.toFixed(2));
-  $("middle").classList.toggle("hot", urgency > .6);
+  // only touch the page when something actually changed: every write here costs a style pass per frame
+  const secsText = running || room.phase === "intro" ? second + "s" : "";
+  if(shown.secs !== secsText) $("secs").textContent = shown.secs = secsText;
+  const low = risky && left <= 7, alarm = risky && left <= 5 ? "on" : "";
+  if(shown.low !== low) $("game").classList.toggle("low", shown.low = low);
+  if(shown.alarm !== alarm) $("alarm").className = shown.alarm = alarm;
+  const urgency = risky ? Math.max(0, 1 - left / Math.min(10, length)) : 0, steps = Math.round(urgency * 20) / 20;
+  if(shown.u !== steps){
+    $("middle").style.setProperty("--u", (shown.u = steps).toFixed(2));
+    $("middle").classList.toggle("hot", urgency > .6);
+  }
   if(room.phase === "intro" && second > 0){
     const text = `tuning up - clock starts in ${second}`;
     if($("count").textContent !== text){
@@ -1123,7 +1151,7 @@ if(!store.get("localStorage", SEEN_KEY)) document.body.classList.add("newface");
 $("change").onclick = openFaces;
 $("faces").addEventListener("close", () => Sound.play("close"));
 $("faces").addEventListener("click", e => { if(e.target === $("faces")) $("faces").close(); });
-$("create").onclick = () => { const who = identity(); if(who) send({t:"create", ...who}); };
+$("create").onclick = () => { const who = identity(); if(who) send({t:"create", ...who, ...(ACTIVITY.on ? {activity:ACTIVITY.instance} : {})}); };
 $("name").addEventListener("keydown", e => {
   if(e.key !== "Enter" || e.isComposing || $("create").disabled) return;
   $("code").value.trim() ? join($("code").value.trim()) : $("create").click();

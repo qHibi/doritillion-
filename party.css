@@ -236,29 +236,30 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 .seat .flames,.seat .aura{display:none;position:absolute;pointer-events:none}
 .seat.onfire .flames,.seat.onfire .aura{display:block}
 .seat .aura{left:-70%;right:-70%;top:-60%;height:calc(var(--size)*1.9);z-index:-2;border-radius:50%;
-  background:radial-gradient(closest-side,var(--f2) 0,var(--f1) 38%,transparent 72%);opacity:.6;mix-blend-mode:screen;animation:aura .9s ease-in-out infinite alternate}
+  background:radial-gradient(closest-side,var(--f2) 0,var(--f1) 38%,transparent 72%);opacity:.6;will-change:transform,opacity;animation:aura .9s ease-in-out infinite alternate}
 @keyframes aura{from{scale:.85;opacity:.45}to{scale:1.12;opacity:.8}}
-.seat .flames{left:-4%;right:-4%;top:-22%;height:calc(var(--size)*1.0);z-index:-1}
-.seat.onfire>img{filter:drop-shadow(0 0 4px var(--f2)) drop-shadow(0 0 10px var(--f1)) drop-shadow(0 0 18px var(--f1))}
+.seat .flames{contain:layout style;left:-4%;right:-4%;top:-22%;height:calc(var(--size)*1.0);z-index:-1}
+.seat.onfire>img{filter:drop-shadow(0 0 6px var(--f1))}
 .flames i{position:absolute;bottom:0;left:calc(var(--k)*11%);width:24%;height:78%;
   background:linear-gradient(var(--f3) 0 18%,var(--f2) 18% 50%,var(--f1) 50%);
   clip-path:polygon(50% 0,50% 14%,70% 14%,70% 34%,88% 34%,88% 56%,100% 56%,100% 100%,0 100%,0 56%,12% 56%,12% 34%,30% 34%,30% 14%);
   transform-origin:bottom;animation:flame .62s steps(5) infinite;animation-delay:calc(var(--k)*-.11s)}
 .flames i:nth-child(3n){height:100%}
-.flames i:nth-child(3n+1){height:58%;bottom:4px;filter:brightness(1.15)}
+.flames i:nth-child(3n+1){height:58%;bottom:4px}
 @keyframes flame{0%{translate:0 0;scale:1 .65;opacity:1}55%{scale:.95 1.15;opacity:.95}100%{translate:0 -45%;scale:.4 1.25;opacity:0}}
 .flames b{position:absolute;bottom:20%;left:calc(8% + var(--k)*15%);width:3px;height:3px;background:var(--f3);box-shadow:0 0 4px var(--f2);animation:ember 1.3s linear infinite;animation-delay:calc(var(--k)*-.37s)}
 @keyframes ember{0%{translate:0 0;opacity:1}100%{translate:calc(var(--k)*3px - 8px) -150%;opacity:0}}
 .seat.fire11 .aura,.seat.fire11 .flames{animation:rainbowhue 1.2s linear infinite}
 @keyframes rainbowhue{to{filter:hue-rotate(360deg)}}
 .seat.fire9 .aura,.seat.fire10 .aura,.seat.fire11 .aura{opacity:.85}
-/* the screen heats up with your own streak */
-#vignette{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .5s;--f1:#ff6a00;--f2:#ffd166;
-  box-shadow:inset 0 0 calc(40px + var(--heat,0)*140px) calc(var(--heat,0)*50px) var(--f1);
-  background:radial-gradient(ellipse at 50% 115%,color-mix(in srgb,var(--f1) calc(var(--heat,0)*55%),transparent),transparent 60%)}
-#vignette.on{opacity:.5;animation:heatpulse 1.1s ease-in-out infinite alternate}
-#vignette.fire11{animation:heatpulse 1.1s ease-in-out infinite alternate,rainbowhue 1.6s linear infinite}
-@keyframes heatpulse{from{opacity:.35}to{opacity:.75}}
+/* the screen heats up with your own streak: one static gradient layer, only its opacity pulses (cheap, on the GPU) */
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0;--f1:#ff6a00;--f2:#ffd166;contain:strict;will-change:opacity;
+  background:
+    radial-gradient(ellipse at 50% 120%,color-mix(in srgb,var(--f1) 45%,transparent),transparent 55%),
+    radial-gradient(ellipse at 50% 50%,transparent calc(75% - var(--heat,0)*25%),color-mix(in srgb,var(--f1) 70%,transparent) 130%)}
+#vignette.on{opacity:.55;animation:heatpulse 1.4s ease-in-out infinite alternate}
+@keyframes heatpulse{from{opacity:.4}to{opacity:.75}}
+#vignette.fire11{filter:hue-rotate(0deg);animation:heatpulse 1.4s ease-in-out infinite alternate,rainbowhue 3s linear infinite}
 @media (prefers-reduced-motion:reduce){.seat .aura,.flames i,.flames b,#vignette.on{animation:none}}
 /* chat */
 #chatbtn{height:28px;padding:0 6px;font-size:8px;background:transparent;color:var(--fg);border-color:rgba(255,255,255,.5);flex:none}
@@ -306,3 +307,11 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 #resbody .fill .life{display:flex;height:100%;border-left:2px solid #000;min-width:0}
 #resbody .fill .life.start{background:repeating-linear-gradient(90deg,#d9a23a 0 10px,#f0c35c 10px 12px)}
 #resbody .fill .life b{display:block;height:100%;min-width:0}
+
+/* with many players on fire at once, thin the effects out */
+.crowd .seat .flames i:nth-child(n+6),.crowd .seat .flames b:nth-child(n+3),.crowd .seat .aura{display:none}
+.crowd .seat.onfire>img{filter:none}
+
+/* inside a Discord Activity: Discord has its own voice, and the lobby is the call */
+.activity .voicebtn,.activity .voiceset,.activity #voicelobby,.activity #joinform,.activity #home .panel:last-of-type,.activity #name,.activity #back{display:none!important}
+.activity #create{font-size:14px}
