@@ -44,28 +44,26 @@
       <button id="joinbtn" disabled>JOIN</button>
     </form>
     <div class="panel">
-      <h2>LOBBY LIST</h2>
+      <div class="titlebar"><h2>LOBBY LIST</h2><button id="refresh" class="dark" type="button" aria-label="Refresh the lobby list"><i data-icon="refresh" data-size="18"></i></button></div>
       <div id="lobbies"></div>
     </div>
   </section>
 
   <section id="lobby" class="hide">
     <div class="col">
-    <div class="panel codebox"><small>LOBBY CODE</small><b id="lcode"></b><button id="copy" class="dark" type="button">COPY INVITE</button></div>
+    <div class="panel codebox"><button id="cog" class="dark" type="button" aria-label="Lobby settings"><i data-icon="cog" data-size="22"></i></button>
+      <small>LOBBY CODE</small><b id="lcode"></b><small id="access"></small><button id="copy" class="dark" type="button">COPY INVITE</button></div>
     <div class="panel"><h2 id="people-title"></h2><div id="people" class="grid"></div></div>
     <button id="change" class="dark" type="button">CHANGE CHARACTER</button>
-    <button id="voicelobby" class="dark voicebtn" type="button" aria-label="Voice chat">MIC: JOIN VOICE CHAT</button>
-    <button class="dark voiceset hide" type="button">VOICE SETTINGS</button>
+    <div class="tools"><button class="voicebtn" type="button" aria-label="Microphone"><i data-icon="mic"></i></button><button class="voiceset" type="button" aria-label="Voice settings"><i data-icon="cog" data-size="16"></i></button><button class="peoplebtn" type="button" aria-label="Players"><i data-icon="people"></i></button></div>
     <button id="last" class="dark hide" type="button">LAST GAME RESULTS</button>
     </div>
     <div class="col">
-    <form id="settings" class="panel">
-      <label>Turn timer (seconds)<input type="number" name="turnSeconds" inputmode="numeric"></label>
-      <label>Starting lives<input type="number" name="startLives" inputmode="numeric"></label>
-      <label>Max hearts<input type="number" name="maxLives" inputmode="numeric"></label>
-      <label>Categories<input type="number" name="categories" inputmode="numeric"></label>
-      <label>Bar capacity<input type="number" name="barMax" step="50" inputmode="numeric"></label>
-    </form>
+    <div class="panel" id="summary"></div>
+    <section id="chatpanel" class="panel docked" aria-label="Chat">
+      <div id="chatlog" role="log" aria-live="polite"></div>
+      <form id="chatbar" autocomplete="off"><input id="chatin" maxlength="100" placeholder="say something..." enterkeyhint="send" aria-label="Chat message"><button type="submit">SEND</button></form>
+    </section>
     <div class="status" id="waiting"></div>
     <button id="startbtn" class="main" type="button">START</button>
     <button id="leave" class="dark" type="button">LEAVE</button>
@@ -73,8 +71,7 @@
   </section>
 
   <section id="game" class="hide">
-    <div class="top"><b id="gcode"></b><div class="timer"><div id="bar"></div></div><span id="secs"></span><button id="chatbtn" type="button" aria-label="Chat">CHAT</button><button id="voicebtn" class="voicebtn" type="button" aria-label="Voice chat">MIC</button><button class="voiceset hide" type="button" aria-label="Voice settings">SET</button><button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button><button id="quit" type="button" aria-label="Leave game">X</button></div>
-    <form id="chatbar" class="hide" autocomplete="off"><input id="chatin" maxlength="40" placeholder="say something..." enterkeyhint="send" aria-label="Chat message"><button type="submit">SEND</button></form>
+    <div class="top"><b id="gcode"></b><div class="timer"><div id="bar"></div></div><span id="secs"></span><button class="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h2v8H4V9H3V8H1z"/><path class="on" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z"/></svg></button><button id="quit" type="button" aria-label="Leave game">X</button></div>
     <div class="head" id="head">
       <div class="card"><small id="prog"></small><div class="q" id="q"></div></div>
       <div class="res hide" id="res" aria-live="polite">
@@ -96,6 +93,7 @@
       <div class="hint hide" id="hint" aria-live="polite">'<span id="old"></span>' is autocorrected to <span class="new" id="new"></span></div>
       <div class="status hide" id="watch"></div>
       <div id="inwrap"><input id="in" type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"><button id="go" type="button">STRUM</button></div>
+      <div class="tools" id="gametools"><button id="chatbtn" type="button" aria-label="Chat"><i data-icon="chat"></i><b class="dot hide" id="chatdot"></b></button><button class="voicebtn" type="button" aria-label="Microphone"><i data-icon="mic"></i></button><button class="voiceset" type="button" aria-label="Voice settings"><i data-icon="cog" data-size="16"></i></button><button class="peoplebtn" type="button" aria-label="Players"><i data-icon="people"></i></button></div>
       <button id="again" class="main hide" type="button">BACK TO LOBBY</button>
     </div>
   </section>
@@ -104,6 +102,35 @@
   <h2 id="facetitle">YOUR CHARACTER</h2>
   <div id="pickgrid"></div>
   <form method="dialog"><button id="faceclose">CLOSE</button></form>
+</dialog>
+<dialog id="cfg" aria-labelledby="cfgtitle">
+  <h2 id="cfgtitle">LOBBY SETTINGS</h2>
+  <form id="settings">
+    <label>Turn timer (seconds)<input type="number" name="turnSeconds" inputmode="numeric"></label>
+    <label>Starting lives<input type="number" name="startLives" inputmode="numeric"></label>
+    <label>Max hearts<input type="number" name="maxLives" inputmode="numeric"></label>
+    <label>Categories<input type="number" name="categories" inputmode="numeric"></label>
+    <label>Bar capacity<input type="number" name="barMax" step="50" inputmode="numeric"></label>
+  </form>
+  <fieldset id="who">
+    <legend>WHO CAN JOIN</legend>
+    <label class="opt"><input type="radio" name="mode" value="public"><span>Public<small>listed, anyone can join</small></span></label>
+    <label class="opt"><input type="radio" name="mode" value="code"><span>Code only<small>not listed, join with the code</small></span></label>
+    <label class="opt"><input type="radio" name="mode" value="password"><span>Password<small>listed, 4 to 8 digits needed</small></span></label>
+    <input id="pass" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="digits only" aria-label="Lobby password" autocomplete="off">
+  </fieldset>
+  <small id="cfgnote"></small>
+  <form method="dialog"><button>DONE</button></form>
+</dialog>
+<dialog id="pwdlg" aria-labelledby="pwtitle">
+  <h2 id="pwtitle">PASSWORD</h2>
+  <form id="pwform"><small id="pwwho"></small><input id="pwin" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="digits" aria-label="Lobby password" autocomplete="off"><button>JOIN</button><button type="button" id="pwcancel" class="dark">CANCEL</button></form>
+</dialog>
+<dialog id="folks" aria-labelledby="folktitle">
+  <h2 id="folktitle">PLAYERS</h2>
+  <div id="folklist"></div>
+  <small>Muting is only for you. A kick needs 80% of the others to agree.</small>
+  <form method="dialog"><button>CLOSE</button></form>
 </dialog>
 <dialog id="voiceopts" aria-label="Voice settings">
   <h2>VOICE SETTINGS</h2>
@@ -129,9 +156,11 @@
   <div id="resbody"></div>
   <form method="dialog"><button id="resclose">CLOSE</button></form>
 </dialog>
+<div id="votebox" class="hide" role="alertdialog" aria-live="assertive"><b id="votetext"></b><span id="votecount"></span><div><button id="voteyes" type="button">KICK</button><button id="voteno" type="button" class="dark">KEEP</button></div></div>
 <div id="vignette" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"></div>
 <script src="characters.js"></script>
+<script src="icons.js"></script>
 <script src="sound.js"></script>
 <script src="fx.js"></script>
 <script src="party-config.js"></script>

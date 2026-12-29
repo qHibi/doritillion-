@@ -66,7 +66,7 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 #people .char span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #people .char small{color:var(--dim);font-size:7px}
 #people .char.away{opacity:.4}
-#settings{margin:0;display:flex;flex-direction:column;gap:6px}
+#settings{margin:0;display:flex;flex-direction:column;gap:6px;text-align:left}
 #settings label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:8px}
 #settings input{flex:none;width:92px;height:40px;text-align:center}
 #settings input:disabled{border-color:transparent;opacity:1}
@@ -126,9 +126,9 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 .bubble.bad{background:var(--warn)}
 #banner{position:absolute;left:0;right:0;top:4px;z-index:3;text-align:center;font-size:8px;pointer-events:none}
 #banner span{display:inline-block;max-width:100%;background:var(--panel);border:2px solid var(--tier,#fff);color:var(--tier,#fff);padding:4px 8px;animation:riseup .3s ease-out}
-#foot{position:relative;flex:none;height:80px;display:flex;flex-direction:column;justify-content:flex-end}
+#foot{position:relative;flex:none;height:126px;display:flex;flex-direction:column;justify-content:flex-end}
 #foot.counting #inwrap{opacity:0;pointer-events:none}
-#foot .count{left:0;right:0;bottom:0;margin:0 0 6px;text-align:center}
+#foot .count{left:0;right:0;bottom:44px;margin:0 0 6px;text-align:center}
 #foot .nope,#foot .hint{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #in:disabled,#go:disabled{opacity:.7}
 #again{flex:none}
@@ -139,7 +139,7 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 #pickgrid h3{margin:12px 0 6px;font-size:10px;font-weight:400;color:var(--accent)}
 #faces form button{width:100%;margin-top:12px}
 .short #game .q{min-height:0;font-size:9px}
-.short #foot{height:62px}
+.short #foot{height:104px}
 @media (max-height:500px){.at-home .meadow .friend{display:none}}
 
 /* ----- desktop and large tablets ----- */
@@ -262,11 +262,6 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 #vignette.fire11{filter:hue-rotate(0deg);animation:heatpulse 1.4s ease-in-out infinite alternate,rainbowhue 3s linear infinite}
 @media (prefers-reduced-motion:reduce){.seat .aura,.flames i,.flames b,#vignette.on{animation:none}}
 /* chat */
-#chatbtn{height:28px;padding:0 6px;font-size:8px;background:transparent;color:var(--fg);border-color:rgba(255,255,255,.5);flex:none}
-#chatbar{position:absolute;left:8px;right:8px;top:44px;z-index:30;display:flex;gap:6px;max-width:760px;margin:0 auto;background:var(--panel);padding:6px;border:2px solid var(--accent)}
-#chatbar.hide{display:none}
-#chatbar input{flex:1;min-width:0;font-size:12px;height:36px}
-#chatbar button{height:36px;font-size:9px}
 /* the change-character cue: a rainbow border that shakes until the picker is opened */
 @keyframes rainbow{0%{border-color:#ff3b3b;box-shadow:0 0 10px #ff3b3b}17%{border-color:#ffb833;box-shadow:0 0 10px #ffb833}33%{border-color:#ffe94a;box-shadow:0 0 10px #ffe94a}50%{border-color:#3be07a;box-shadow:0 0 10px #3be07a}67%{border-color:#3d8bff;box-shadow:0 0 10px #3d8bff}83%{border-color:#b05cff;box-shadow:0 0 10px #b05cff}100%{border-color:#ff3b3b;box-shadow:0 0 10px #ff3b3b}}
 @keyframes shake{0%,55%,100%{translate:0;rotate:0deg}60%{translate:-3px 0;rotate:-4deg}70%{translate:3px 0;rotate:4deg}80%{translate:-3px 0;rotate:-3deg}90%{translate:2px 0;rotate:2deg}}
@@ -274,10 +269,6 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.newface #face,.newface #people .char.mine,.newface #change{animation:rainbow 2.4s linear infinite}.flames i,.seat .gain{animation:none}}
 
 /* voice chat */
-#voicebtn{height:28px;padding:0 6px;font-size:8px;background:transparent;color:var(--fg);border-color:rgba(255,255,255,.5);flex:none}
-.voicebtn[data-state="on"]{color:#7fe0c3;border-color:#7fe0c3}
-.voicebtn[data-state="muted"]{color:#ff6b6b;border-color:#ff6b6b}
-#voicelobby{font-size:9px}
 .seat.talking img{outline:3px solid #7fe0c3;outline-offset:2px;animation:none}
 .seat.talking .n::before{content:"\266A ";color:#7fe0c3}
 
@@ -289,9 +280,6 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 #resbody .fill{display:flex;height:100%;overflow:hidden}
 #resbody .fill i{display:block;height:100%;min-width:0}
 
-.voiceset{height:28px;padding:0 6px;font-size:8px;background:transparent;color:var(--fg);border-color:rgba(255,255,255,.5);flex:none}
-.voiceset.dark{height:auto;font-size:9px;background:var(--panel)}
-.voiceset.hide{display:none}
 #voiceopts{display:none}
 #voiceopts[open]{display:flex;flex-direction:column;gap:8px}
 #voiceopts::backdrop{background:rgba(0,0,0,.6)}
@@ -313,7 +301,7 @@ button.main:not(:disabled){animation:beckon 1.6s ease-in-out infinite}
 .crowd .seat.onfire>img{filter:none}
 
 /* inside a Discord Activity: Discord has its own voice, and the lobby is the call */
-.activity .voicebtn,.activity .voiceset,.activity #voicelobby,.activity #joinform,.activity #home .panel:last-of-type,.activity #identity,.activity #back,.activity #change{display:none!important}
+.activity .tools .voicebtn,.activity .tools .voiceset,.activity #who,.activity #joinform,.activity #home .panel:last-of-type,.activity #identity,.activity #back,.activity #change{display:none!important}
 .activity #profile{display:flex}
 .activity #profile.hide{display:none}
 .activity #create{font-size:14px}
@@ -351,3 +339,85 @@ img.avatar{box-sizing:border-box;padding:4px;object-fit:cover;image-rendering:au
 #wheelprev{width:100%;height:34px;display:flex;align-items:center;justify-content:center;border:3px solid #fff}
 #wheelhex{font-size:10px}
 #wheel form{display:flex;justify-content:center}
+
+
+/* ----- pixel icon buttons, chat, settings, votes ----- */
+.titlebar{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.titlebar h2{margin:0}
+#refresh{height:32px;width:36px;padding:0;display:flex;align-items:center;justify-content:center}
+#refresh.spin svg{animation:spin .5s steps(6)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.codebox{position:relative}
+#cog{position:absolute;top:6px;right:6px;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center}
+#access{font-size:8px;color:var(--dim)}
+#summary{font-size:8px;line-height:1.7;color:var(--dim);text-align:center}
+.tools{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:6px}
+.tools button{position:relative;height:36px;min-width:48px;padding:0 10px;display:flex;align-items:center;justify-content:center;background:var(--panel);color:var(--fg);border-color:rgba(255,255,255,.5)}
+.tools button svg{display:block}
+.tools .voiceset{min-width:36px;padding:0 6px}
+.tools .voicebtn[data-state="on"]{color:#7fe0c3;border-color:#7fe0c3}
+.tools .voicebtn[data-state="muted"]{color:#ff6b6b;border-color:#ff6b6b}
+.tools .voicebtn[data-state="muted"]::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;background:#ff6b6b;rotate:-40deg;box-shadow:0 0 0 1px #1f1014}
+#gametools{margin-top:6px}
+.dot{position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;background:#ff3b6b;border:2px solid #fff;animation:blink 1s steps(2) infinite}
+.dot.hide{display:none}
+/* the log: everything said in the lobby, kept until the lobby closes */
+#chatpanel{display:flex;flex-direction:column;gap:6px;padding:6px}
+#chatpanel.docked{height:230px}
+#chatpanel.float{position:absolute;left:8px;right:8px;bottom:calc(var(--foot,126px) + 4px);z-index:25;max-width:744px;margin:0 auto;height:min(46%,240px);border:2px solid var(--accent)}
+#chatpanel.float.closed{display:none}
+#chatlog{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;font-size:9px;line-height:1.6;text-align:left;display:flex;flex-direction:column;gap:3px}
+#chatlog p{margin:0;overflow-wrap:anywhere}
+#chatlog .nm{color:var(--hair,var(--accent))}
+#chatlog .sys{color:var(--dim);font-style:normal}
+#chatlog .sys::before{content:"* "}
+#chatlog .nm.me{text-decoration:underline}
+#chatlog:empty::before{content:"nothing said yet, say hi!";color:var(--dim)}
+#chatbar{display:flex;gap:6px;margin:0;flex:none}
+#chatbar input{flex:1;min-width:0;font-size:12px;height:36px}
+#chatbar button{height:36px;font-size:9px}
+/* the settings box */
+#cfg{width:min(360px,calc(100vw - 24px));text-align:left}
+#cfg::backdrop,#folks::backdrop,#pwdlg::backdrop{background:rgba(0,0,0,.6)}
+#cfg h2,#folks h2,#pwdlg h2{text-align:center}
+#cfg form:last-of-type,#folks form:last-of-type{margin-top:10px}
+#cfg form:last-of-type button,#folks form:last-of-type button{width:100%}
+#cfg #settings label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9px}
+#who{margin:10px 0 0;padding:6px 0 0;border:0;border-top:2px solid rgba(255,255,255,.25);display:flex;flex-direction:column;gap:6px}
+#who legend{padding:0 6px 0 0;font-size:9px;color:var(--accent)}
+#who .opt{display:flex;align-items:center;gap:10px;font-size:10px;cursor:pointer}
+#who .opt small{display:block;font-size:7px;color:var(--dim);line-height:1.4}
+#who input[type=radio]{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:none;margin:0;border:3px solid var(--accent);background:#fff;cursor:pointer}
+#who input[type=radio]:checked{background:linear-gradient(var(--accent),var(--accent)) center/10px 10px no-repeat #fff}
+#who input[type=radio]:disabled{opacity:.5}
+#pass{height:40px;text-align:center;letter-spacing:.3em}
+#pass.hide{display:none}
+#cfgnote{display:block;margin-top:6px;font-size:7px;color:var(--dim);line-height:1.5;text-align:center}
+#pwdlg form{display:flex;flex-direction:column;gap:8px}
+#pwdlg input{height:44px;text-align:center;letter-spacing:.3em}
+/* players: mute for yourself, vote to kick */
+#folks{width:min(380px,calc(100vw - 24px))}
+#folklist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto;margin-bottom:6px}
+.folk{display:flex;align-items:center;gap:8px;text-align:left}
+.folk img{width:34px;height:34px;object-fit:contain;flex:none}
+.folk .nm{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:9px}
+.folk button{height:32px;padding:0 6px;font-size:7px;background:var(--panel);color:var(--fg);border-color:rgba(255,255,255,.5)}
+.folk button[aria-pressed=true]{color:#ff6b6b;border-color:#ff6b6b}
+.seat.muted .n::after{content:" \00d7";color:#ff6b6b}
+/* a vote to kick someone */
+#votebox{position:fixed;top:8px;left:8px;right:8px;max-width:420px;margin:0 auto;z-index:40;background:#1f1014;border:3px solid #ff6b6b;padding:8px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:9px;line-height:1.6}
+#votebox.hide{display:none}
+#votebox b{font-weight:400;color:#ff9a9a}
+#votebox span{font-size:8px;color:var(--dim)}
+#votebox div{display:flex;gap:8px}
+#votebox button{height:36px;font-size:9px}
+html.mobile #votebox{top:70px}
+/* the silhouette shown before a character has been picked */
+#faceimg.sil{image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){.dot,#refresh.spin svg{animation:none}}
+#votebox button[aria-pressed=true]{outline:3px solid #ffd166;outline-offset:2px}
+#game{position:relative;--foot:126px}
+.short #game{--foot:104px}
+.lock{display:flex;align-items:center;color:#ffd166;flex:none}
+.lock:empty{display:none}
+#lobby .col>*{flex:none}

@@ -1,0 +1,9 @@
+// Pixel icons drawn as little SVGs, 12 by 12 squares, in the colour of the text around them
+const Icons = (() => {
+  const PATHS = {"cog": "M5 0h2v1h-2zM2 1h1v1h-1zM5 1h2v1h-2zM9 1h1v1h-1zM1 2h10v1h-10zM2 3h8v1h-8zM2 4h3v1h-3zM7 4h3v1h-3zM0 5h4v1h-4zM8 5h4v1h-4zM0 6h4v1h-4zM8 6h4v1h-4zM2 7h3v1h-3zM7 7h3v1h-3zM2 8h8v1h-8zM1 9h10v1h-10zM2 10h1v1h-1zM5 10h2v1h-2zM9 10h1v1h-1zM5 11h2v1h-2z", "chat": "M1 0h10v1h-10zM0 1h12v1h-12zM0 2h12v1h-12zM0 3h12v1h-12zM0 4h3v1h-3zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h4v1h-4zM0 5h12v1h-12zM0 6h12v1h-12zM1 7h10v1h-10zM2 8h4v1h-4zM2 9h3v1h-3zM2 10h2v1h-2zM2 11h1v1h-1z", "mic": "M3 0h6v1h-6zM3 1h6v1h-6zM3 2h6v1h-6zM3 3h6v1h-6zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM3 5h6v1h-6zM10 5h1v1h-1zM1 6h2v1h-2zM4 6h4v1h-4zM9 6h2v1h-2zM2 7h2v1h-2zM8 7h2v1h-2zM3 8h6v1h-6zM5 9h2v1h-2zM5 10h2v1h-2zM3 11h6v1h-6z", "lock": "M3 0h6v1h-6zM2 1h2v1h-2zM8 1h2v1h-2zM2 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM1 4h10v1h-10zM1 5h10v1h-10zM1 6h4v1h-4zM7 6h4v1h-4zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h10v1h-10zM1 9h10v1h-10zM1 10h10v1h-10z", "refresh": "M3 0h6v1h-6zM2 1h2v1h-2zM8 1h3v1h-3zM1 2h2v1h-2zM9 2h3v1h-3zM1 3h1v1h-1zM8 3h4v1h-4zM1 4h1v1h-1zM9 4h2v1h-2zM1 5h1v1h-1zM10 7h1v1h-1zM1 8h2v1h-2zM10 8h1v1h-1zM2 9h1v1h-1zM9 9h2v1h-2zM2 10h2v1h-2zM8 10h2v1h-2zM3 11h6v1h-6z", "people": "M2 0h3v1h-3zM7 0h3v1h-3zM1 1h5v1h-5zM7 1h5v1h-5zM1 2h5v1h-5zM7 2h5v1h-5zM2 3h3v1h-3zM7 3h3v1h-3zM1 4h10v1h-10zM0 5h12v1h-12zM0 6h12v1h-12zM0 7h12v1h-12z"};
+  const svg = (name, size = 20) => `<svg viewBox="0 0 12 12" width="${size}" height="${size}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="${PATHS[name]}"/></svg>`;
+  // <i data-icon="chat"></i> becomes the picture
+  const fill = root => { for(const e of root.querySelectorAll("[data-icon]")) if(!e.firstChild) e.innerHTML = svg(e.dataset.icon, Number(e.dataset.size) || 20); };
+  return {svg, fill};
+})();
+Icons.fill(document);

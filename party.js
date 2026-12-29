@@ -157,17 +157,15 @@ async function connect(){
 }
 
 function adopt(url, {ws, first}){
+  // whatever socket came before steps aside quietly: its late messages must not act on this page
+  if(socket && socket !== ws){ socket.onmessage = socket.onclose = null; try{ socket.close(); }catch{} }
   socket = ws;
   server = url;
   wakingSince = 0;
+  heardPulse = false;
+  lastHeard = performance.now();
   ws.onmessage = e => receive(e.data);
-  ws.onclose = () => {
-    if(server && room) toast("Connection lost, reconnecting...");
-    droppedAt = performance.now();
-    light("pinging", "connection lost, reconnecting...");
-    $("in").disabled = $("go").disabled = true;
-    connect();
-  };
+  ws.onclose = () => lost(ws);
   light("online", isLocal(url) ? "server on this computer" : "online server");
   ready(true);
   receive(first);
@@ -178,6 +176,40 @@ function adopt(url, {ws, first}){
     if(ACTIVITY.on) activityEnter();
   }
 }
+// the connection went away: find the server again, then take the seat back (the server sends the whole state)
+function lost(ws){
+  if(ws !== socket) return;
+  if(server && room) toast("Connection lost, reconnecting...");
+  droppedAt = performance.now();
+  light("pinging", "connection lost, reconnecting...");
+  $("in").disabled = $("go").disabled = true;
+  connect();
+}
+// a connection can die without a word (a phone switching networks, a laptop waking up): the page then
+// shows the last thing it saw and nothing ever changes. The server beats every 5 seconds, so a page that
+// hears nothing for much longer than that throws the connection away and reconnects
+let lastHeard = 0, heardPulse = false;
+const STALE = 14000;
+function drop(){
+  const ws = socket;
+  if(!ws) return;
+  ws.onmessage = ws.onclose = null;
+  try{ ws.close(); }catch{}
+  lost(ws);
+}
+setInterval(() => { if(heardPulse && socket?.readyState === 1 && performance.now() - lastHeard > STALE) drop(); }, 3000);
+// back from sleep, back online, tab shown again: do not wait for the next beat, ask now
+function probe(){
+  if(!socket) return;
+  if(socket.readyState !== 1){ if(!connecting) connect(); return; }
+  if(!heardPulse) return;
+  const asked = performance.now();
+  send({t:"ping"});
+  setTimeout(() => { if(socket?.readyState === 1 && lastHeard < asked) drop(); }, 3500);
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden) probe(); });
+addEventListener("online", probe);
+addEventListener("pageshow", probe);
 // in a Discord Activity everyone in the call lands in the same lobby, without typing a name or a code
 if(ACTIVITY.on) $("create").textContent = "JOIN THE GAME";
 async function activityEnter(){
@@ -190,9 +222,11 @@ async function activityEnter(){
 function ready(yes){
   $("create").disabled = $("joinbtn").disabled = !yes;
   if(!yes) $("lobbies").replaceChildren();
+  $("refresh").disabled = !yes;
 }
 
 function receive(data){
+  lastHeard = performance.now();
   let m;
   try{ m = JSON.parse(data); }catch{ return; }
   handlers[m.t]?.(m);
@@ -200,18 +234,31 @@ function receive(data){
 
 const handlers = {
   hello: m => { limits = m.limits; },
+  pulse: () => { heardPulse = true; },
+  pong: () => {},
   lobbies: m => {
-    if(!m.lobbies.length) return $("lobbies").replaceChildren(el("p", {textContent:"no lobbies yet, host one!"}));
-    $("lobbies").replaceChildren(...m.lobbies.map(l => el("button", {type:"button", disabled:!l.open && !l.watchable, onclick:() => join(l.code, !l.open)},
-      el("b", {textContent:l.code}), el("span", {textContent:l.host}),
-      el("em", {textContent:l.open ? `${l.players}/${l.max}` : l.watchable ? "WATCH" : "PLAYING"}))));
+    $("refresh").classList.remove("spin");
+    if(!m.lobbies.length) return $("lobbies").replaceChildren(el("p", {textContent:"no lobbies yet, host one! (private ones are not listed)"}));
+    $("lobbies").replaceChildren(...m.lobbies.map(l => {
+      const lock = el("i", {className:"lock", title:"needs a password"});
+      lock.innerHTML = l.lock ? Icons.svg("lock", 14) : "";
+      return el("button", {type:"button", disabled:!l.open && !l.watchable, onclick:() => join(l.code, !l.open)},
+        el("b", {textContent:l.code}), el("span", {textContent:l.host}), lock,
+        el("em", {textContent:l.open ? `${l.players}/${l.max}` : l.watchable ? "WATCH" : "PLAYING"}));
+    }));
   },
   joined: m => {
+    const again = me === m.id;                 // the same seat after a reconnect
     me = m.id;
     watching = !!m.spectator;
     store.set("sessionStorage", SEAT_KEY, JSON.stringify({server, id:m.id, token:m.token}));
+    if(again) resync();
+    if(!watching) voiceHello();
   },
   state: m => { if(me) render(m.room); },
+  chatlog: m => { chatLog = m.log; unread = 0; renderLog(); showDot(); },
+  chat: m => addLine(m.entry),
+  kicked: () => { goHome(); toast("You were voted out of that lobby"); },
   event: m => { if(room) happen(m.event); },
   typing: m => { if(room?.turnId === m.id) speak(m.id, m.text, false, 4000); },
   reply: m => {
@@ -233,7 +280,11 @@ const handlers = {
     }
     else if(m.status === "correct"){ $("in").value = ""; clearHint(); }
   },
-  error: m => toast(m.message),
+  error: m => {
+    if(m.need === "password" && pendingJoin) return askPassword(m.message);
+    toast(m.message);
+    if(room?.phase === "lobby"){ renderLobby(); syncCfg(true); }      // a refused setting goes back to what the lobby really has
+  },
   gone: () => {                   // the seat expired: start again from the first address
     goHome();
     if(ACTIVITY.on) return activityEnter();
@@ -251,11 +302,15 @@ function screen(name){
   document.body.classList.toggle("at-home", name === "home");
   document.body.classList.toggle("in-game", name === "game");
   if(name !== "game") placeProfile(name);
+  placeChat(name);
   FX.wipe();
 }
 
 function goHome(){
   voiceStop();
+  chatLog = []; unread = 0; localMute.clear(); pendingJoin = null;
+  $("votebox").classList.add("hide");
+  for(const d of [$("folks"), $("cfg"), $("pwdlg")]) if(d.open) d.close();
   $("vignette").className = "";
   me = room = null;
   watching = false;
@@ -331,15 +386,60 @@ function identity(){
   store.set("localStorage", NAME_KEY, name);
   return {name, character:face};
 }
+let pendingJoin = null;
 function join(code, spectate = false){
   if(!/^[A-Za-z]{4}$/.test(code)) return toast("A code is 4 letters");
   const who = identity();
-  if(who) send({t:"join", code:code.toUpperCase(), spectate, ...who});
+  if(!who) return;
+  pendingJoin = {t:"join", code:code.toUpperCase(), spectate, ...who};
+  send(pendingJoin);
 }
+// a lobby with a password: ask for the number, then try again with it
+function askPassword(message){
+  $("pwwho").textContent = /Wrong|Too many/.test(message) ? message : `Lobby ${pendingJoin.code} needs a password`;
+  $("pwin").value = "";
+  if(!$("pwdlg").open) $("pwdlg").showModal();
+  $("pwin").focus();
+}
+$("pwin").oninput = () => { $("pwin").value = $("pwin").value.replace(/\D/g, ""); };
+$("pwform").onsubmit = e => {
+  e.preventDefault();
+  if(!/^\d{4,8}$/.test($("pwin").value)) return $("pwwho").textContent = "A password is 4 to 8 digits";
+  $("pwdlg").close();
+  if(pendingJoin) send({...pendingJoin, password:$("pwin").value});
+};
+$("pwcancel").onclick = () => { pendingJoin = null; $("pwdlg").close(); };
 
+// somebody who has never picked a character is shown a black silhouette with a dotted outline, so the
+// button looks like something to press. They still play as their usual character until they choose
+const chosen = () => !!store.get("localStorage", FACE_KEY);
+let silURL = "";
+function makeSilhouette(){
+  const img = new Image();
+  img.onload = () => {
+    const n = 72, cv = document.createElement("canvas"), g = cv.getContext("2d", {willReadFrequently:true});
+    cv.width = cv.height = n;
+    g.drawImage(img, 0, 0, n, n);
+    const src = g.getImageData(0, 0, n, n).data, out = g.createImageData(n, n), solid = (x, y) => x >= 0 && y >= 0 && x < n && y < n && src[(y * n + x) * 4 + 3] > 90;
+    for(let y = 0; y < n; y++) for(let x = 0; x < n; x++){
+      const at = (y * n + x) * 4;
+      if(solid(x, y)){ out.data[at + 3] = 255; continue; }                         // black fill
+      let near = false;
+      for(let dy = -3; dy <= 3 && !near; dy++) for(let dx = -3; dx <= 3 && !near; dx++) near = solid(x + dx, y + dy);
+      if(near && ((x >> 1) + (y >> 1)) % 2 === 0) out.data.set([255, 255, 255, 255], at);   // the outline, in dots
+    }
+    g.putImageData(out, 0, 0);
+    silURL = cv.toDataURL();
+    setFace(face);
+    if(room?.phase === "lobby") renderLobby();
+  };
+  img.src = "krills/hitori-gotoh-kessoku-band.png";
+}
 function setFace(id){
   face = charOf(id).id;
-  $("faceimg").src = `krills/${face}.png`;
+  const sil = !chosen() && silURL;
+  $("faceimg").src = sil || `krills/${face}.png`;
+  $("faceimg").classList.toggle("sil", !!sil);
 }
 function openFaces(){
   store.set("localStorage", SEEN_KEY, "1");
@@ -350,8 +450,8 @@ function openFaces(){
     const grid = el("div", {className:"grid"}, ...PICKABLE.filter(c => c.band === band).map(c => {
       const b = el("button", {type:"button", className:"char" + (c.id === face ? " now" : ""),
         onclick:() => {
+          store.set("localStorage", FACE_KEY, c.id);
           setFace(c.id);
-          store.set("localStorage", FACE_KEY, face);
           if(me) send({t:"character", character:face});
           $("faces").close();
         }},
@@ -371,6 +471,7 @@ function renderLobby(){
   $("people-title").textContent = `PLAYERS ${room.players.length}/16`;
   $("people").replaceChildren(...room.players.map(p => {
     const pic = portrait(p);
+    if(p.id === me && !p.avatar && !chosen() && silURL) pic.src = silURL;
     const card = el("div", {className:"char" + (p.connected ? "" : " away")},
       el("img"), el("span", {textContent:p.name}),
       el("small", {textContent:p.id === room.hostId ? "HOST" : p.id === me ? "YOU" : "\u00a0"}));
@@ -391,11 +492,41 @@ function renderLobby(){
     Object.assign(input, {min:low, max:high, disabled:!host});
     if(!input.dataset.editing) input.value = room.settings[input.name];
   }
+  const st = room.settings;
+  $("access").textContent = {code:"CODE ONLY - NOT LISTED", password:"PASSWORD NEEDED"}[room.access] || "PUBLIC";
+  $("summary").textContent = `${st.turnSeconds}s turns - ${st.startLives} lives (up to ${st.maxLives}) - ${st.categories} categories - bar ${st.barMax}`;
+  syncCfg();
   const enough = room.players.filter(p => p.connected).length > 1;
   $("startbtn").classList.toggle("hide", !host);
   $("startbtn").disabled = !enough;
   $("waiting").textContent = !host ? "waiting for the host to start..." : enough ? "" : "waiting for one more player...";
 }
+
+// who may join: the radio buttons follow the lobby, unless the host is in the middle of changing them
+function syncCfg(force){
+  const host = room?.hostId === me;
+  $("cfgnote").textContent = host ? "" : "Only the host can change these.";
+  for(const r of $("who").elements) if(r.name === "mode") r.disabled = !host;
+  if($("cfg").open && !force) return;
+  const mode = room?.access || "public";
+  for(const r of $("who").elements) if(r.name === "mode") r.checked = r.value === mode;
+  $("pass").value = host ? room?.password || "" : "";
+  $("pass").classList.toggle("hide", !host || mode !== "password");
+}
+$("cog").onclick = () => { syncCfg(true); Sound.play("open"); $("cfg").showModal(); };
+$("cfg").addEventListener("click", e => { if(e.target === $("cfg")) $("cfg").close(); });
+function sendAccess(){ send({t:"access", mode:$("who").querySelector("input[name=mode]:checked")?.value || "public", password:$("pass").value}); }
+$("who").addEventListener("change", e => {
+  if(room?.hostId !== me) return;
+  if(e.target.name === "mode"){
+    const mode = e.target.value;
+    $("pass").classList.toggle("hide", mode !== "password");
+    if(mode !== "password" || /^\d{4,8}$/.test($("pass").value)) sendAccess();
+    else $("pass").focus();
+  }
+  else if(e.target.id === "pass" && /^\d{4,8}$/.test($("pass").value)) sendAccess();
+});
+$("pass").oninput = () => { $("pass").value = $("pass").value.replace(/\D/g, ""); };
 
 // ----- the match -----
 function render(next){
@@ -412,6 +543,8 @@ function render(next){
     $("alarm").className = "";
     screen("lobby");
     renderLobby();
+    renderVote();
+    renderFolks();
     return;
   }
   screen("game");
@@ -420,9 +553,8 @@ function render(next){
   $("game").classList.toggle("watching", watching);
   $("watch").classList.toggle("hide", !watching);
   $("watch").textContent = `WATCHING - ${room.watching || 1} watching`;
-  $("chatbtn").classList.toggle("hide", watching);
-  for(const b of document.querySelectorAll(".voicebtn")) b.classList.toggle("hide", watching);
-  if(watching || over) closeChat();
+  for(const b of document.querySelectorAll("#gametools .voicebtn, #gametools .voiceset, #gametools .peoplebtn")) b.classList.toggle("hide", watching);
+  $("chatbar").classList.toggle("hide", watching);
   if(room.phase !== "reveal") hideResult();
   $("count").classList.toggle("hide", room.phase !== "intro");
   $("foot").classList.toggle("counting", room.phase === "intro");
@@ -445,15 +577,23 @@ function render(next){
   $("inwrap").classList.toggle("hide", over || watching);
   $("again").classList.toggle("hide", !over);
   $("again").textContent = watching || room.hostId !== me ? "LEAVE" : "BACK TO LOBBY";
-  $("in").disabled = $("go").disabled = !mine;
   const self = room.players.find(p => p.id === me);
   const current = room.players.find(p => p.id === room.turnId);
-  $("in").placeholder = mine ? "type one answer" : self?.lives <= 0 ? "you're out, watching"
-    : room.phase === "turn" ? `${current?.name}'s turn` : "get ready...";
-  if(mine && !wasMine){
+  const dead = !!self && self.lives <= 0;
+  // you can type your answer while somebody else is playing: it stays in the box until your turn.
+  // A new category wipes it (it was meant for the old one), and so does going out
+  $("in").disabled = watching || dead;
+  $("go").disabled = !mine;
+  $("in").placeholder = mine ? "type one answer" : dead ? "you're out, watching"
+    : room.phase === "turn" ? `${current?.name}'s turn - type ahead` : "get ready - you can type ahead";
+  if(dead || !before || before.category?.number !== room.category.number){
     $("in").value = "";
     clearHint();
-    $("in").focus({preventScroll:true});
+  }
+  if(mine && !wasMine){
+    clearHint();
+    if(document.activeElement !== $("chatin")) $("in").focus({preventScroll:true});
+    sendTyped();                      // so the clock running out plays what was typed ahead
   }
   if(began || (mine && !wasMine)){
     Sound.play("go");
@@ -462,6 +602,8 @@ function render(next){
     FX.word(mine ? "YOUR TURN!" : "GO!", box.left + box.width/2, box.top + box.height*.32, "#ffd166");
   }
   if(!mine && wasMine){ clearHint(); $("in").value = ""; }
+  renderVote();
+  renderFolks();
   if(room.phase === "turn" && before?.turnId !== room.turnId) clearBubble();
   renderSeats();
   heat();
@@ -571,7 +713,7 @@ function renderSeats(){
     }
     const hopping = node.classList.contains("hop");
     node.className = "seat" + (p.id === me ? " me" : "") + (p.id === room.turnId && room.phase !== "over" ? " turn" : "")
-      + (p.streak >= 2 ? ` onfire fire${Math.min(p.streak - 1, 11)}` : "") + (p.lives <= 0 ? " dead" : "") + (p.connected ? "" : " away") + (hopping ? " hop" : "") + (node.classList.contains("talking") ? " talking" : "");
+      + (p.streak >= 2 ? ` onfire fire${Math.min(p.streak - 1, 11)}` : "") + (p.lives <= 0 ? " dead" : "") + (p.connected ? "" : " away") + (localMute.has(p.id) ? " muted" : "") + (hopping ? " hop" : "") + (node.classList.contains("talking") ? " talking" : "");
     node.querySelector(".n").textContent = p.name;
     node.querySelector(".streak").textContent = p.streak >= 2 ? `x${p.streak}` : "";
     node.querySelector(".h").textContent = p.lives <= 0 ? "OUT" : p.lives > 5 ? `♥x${p.lives}` : "♥".repeat(p.lives);
@@ -833,16 +975,6 @@ function happen(e){
     FX.flash("#ff2846");
     banner("SUDDEN DEATH! The clock shrinks every turn", "#ff6b6b", 3200);
   }
-  if(e.kind === "chat"){
-    const node = seats.get(e.id);
-    if(node){
-      node.querySelector(".chat")?.remove();
-      const bub = el("div", {className:"chat", textContent:e.text});
-      node.append(bub);
-      setTimeout(() => bub.remove(), 4200);
-      if(e.id !== me) Sound.play("soft");
-    }
-  }
   if(e.kind === "correct"){
     if(e.id === me) buzz(40);
     if(e.filled) gained(seats.get(e.id), e);
@@ -896,7 +1028,10 @@ function refuse(message){
   Sound.play("wrong");
 }
 function submit(){
-  if($("go").disabled) return;
+  if($("go").disabled){
+    if(!$("in").disabled && $("in").value.trim()) toast("Kept for your turn");
+    return;
+  }
   if(!$("in").value.trim()) return refuse("type an answer first");
   Sound.play("strum");
   send({t:"guess", text:$("in").value});
@@ -972,14 +1107,66 @@ function buzz(pattern){
   try{ navigator.vibrate?.(pattern); }catch{}
 }
 
-// chat: a line that pops up above your character
-let chatAt = 0;
-function closeChat(){ $("chatbar").classList.add("hide"); $("chatin").blur(); }
-$("chatbtn").onclick = () => {
-  const open = $("chatbar").classList.contains("hide");
-  $("chatbar").classList.toggle("hide", !open);
-  if(open) $("chatin").focus({preventScroll:true}); else closeChat();
-};
+// ----- chat: one log for the lobby and the match, kept until the lobby closes -----
+// A new line pops up above the sender's character during a match, and a dot on the chat button says
+// there is something unread while the log is shut.
+let chatLog = [], unread = 0, chatAt = 0;
+const localMute = new Set();                 // players you have muted (voice and chat), only for you
+const chatOpen = () => !$("lobby").classList.contains("hide") || !$("chatpanel").classList.contains("closed");
+function placeChat(name){
+  const panel = $("chatpanel");
+  if(name === "lobby"){ panel.className = "panel docked"; $("summary").after(panel); }
+  else if(name === "game"){ panel.className = "panel float closed"; $("game").append(panel); }
+  else return;
+  if(chatOpen()){ unread = 0; showDot(); scrollLog(); }
+}
+function showDot(){ $("chatdot").classList.toggle("hide", !unread); }
+function scrollLog(){ $("chatlog").scrollTop = $("chatlog").scrollHeight; }
+function lineNode(e){
+  if(e.kind === "sys") return el("p", {className:"sys", textContent:e.text});
+  const p = room?.players.find(x => x.id === e.id);
+  const name = el("b", {className:"nm" + (e.id === me ? " me" : ""), textContent:e.name || "?"});
+  if(p) name.style.setProperty("--hair", portrait(p).colour);
+  return el("p", {}, name, ": " + e.text);
+}
+const hidden = e => e.kind === "chat" && localMute.has(e.id);
+function renderLog(){
+  $("chatlog").replaceChildren(...chatLog.filter(e => !hidden(e)).map(lineNode));
+  scrollLog();
+}
+function addLine(e){
+  if(chatLog.some(x => x.n === e.n)) return;
+  chatLog.push(e);
+  if(chatLog.length > 100) chatLog.shift();
+  if(hidden(e)) return;
+  const log = $("chatlog"), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.append(lineNode(e));
+  while(log.children.length > 100) log.firstChild.remove();
+  if(atEnd || e.id === me) scrollLog();
+  if(e.kind === "chat" && e.id !== me){
+    Sound.play("soft");
+    if(!chatOpen()){ unread++; showDot(); }
+  }
+  else if(e.kind === "sys" && !chatOpen()){ unread++; showDot(); }
+  // in a match the line also pops up above the speaker
+  const node = e.kind === "chat" && room && room.phase !== "lobby" ? seats.get(e.id) : null;
+  if(node){
+    node.querySelector(".chat")?.remove();
+    const bub = el("div", {className:"chat", textContent:e.text.length > 40 ? e.text.slice(0, 39) + "..." : e.text});
+    node.append(bub);
+    setTimeout(() => bub.remove(), 4200);
+  }
+}
+function toggleChat(open = $("chatpanel").classList.contains("closed")){
+  $("chatpanel").classList.toggle("closed", !open);
+  if(open){
+    unread = 0;
+    showDot();
+    scrollLog();
+    if(!watching) $("chatin").focus({preventScroll:true});
+  }else $("chatin").blur();
+}
+$("chatbtn").onclick = () => toggleChat();
 $("chatbar").onsubmit = e => {
   e.preventDefault();
   const text = $("chatin").value.trim();
@@ -987,15 +1174,74 @@ $("chatbar").onsubmit = e => {
   chatAt = performance.now();
   send({t:"chat", text});
   $("chatin").value = "";
-  closeChat();
 };
-$("chatin").addEventListener("keydown", e => { if(e.key === "Escape") closeChat(); });
+$("chatin").addEventListener("keydown", e => { if(e.key === "Escape" && $("chatpanel").classList.contains("float")) toggleChat(false); });
+
+// ----- players: mute somebody for yourself, or start a vote to kick them -----
+function renderFolks(){
+  if(!$("folks").open || !room) return;
+  const voting = !!room.vote, enough = room.players.filter(p => p.connected).length >= 3;
+  $("folklist").replaceChildren(...room.players.map(p => {
+    const pic = portrait(p), row = el("div", {className:"folk"}, el("img", {alt:""}), el("span", {className:"nm", textContent:p.name + (p.id === me ? " (you)" : "")}));
+    paint(row.firstChild, pic);
+    if(p.id === me) return row;
+    const mute = el("button", {type:"button", textContent:localMute.has(p.id) ? "UNMUTE" : "MUTE", onclick:() => toggleMute(p.id)});
+    mute.setAttribute("aria-pressed", String(localMute.has(p.id)));
+    const kick = el("button", {type:"button", textContent:"VOTE KICK", disabled:voting || !enough || watching,
+      title:!enough ? "needs at least 3 players" : voting ? "a vote is already going" : "", onclick:() => { send({t:"votekick", target:p.id}); $("folks").close(); }});
+    row.append(mute, kick);
+    return row;
+  }));
+}
+function toggleMute(id){
+  localMute.has(id) ? localMute.delete(id) : localMute.add(id);
+  const peer = voice.peers.get(id);
+  if(peer?.audio) peer.audio.muted = localMute.has(id);
+  seats.get(id)?.classList.toggle("muted", localMute.has(id));
+  renderLog();
+  renderFolks();
+}
+for(const b of document.querySelectorAll(".peoplebtn")) b.onclick = () => { if(!room) return; Sound.play("open"); $("folks").showModal(); renderFolks(); };
+$("folks").addEventListener("click", e => { if(e.target === $("folks")) $("folks").close(); });
+
+// ----- a vote to kick: everyone else sees it, 80% of them must agree -----
+let voteEnds = 0, voteSeen = "";
+const voteLine = v => `${v.yes.length} of ${Math.max(v.need, 1)} needed - ${Math.max(0, Math.ceil((voteEnds - performance.now()) / 1000))}s`;
+function renderVote(){
+  const v = room?.vote, box = $("votebox");
+  if(!v){ box.classList.add("hide"); voteSeen = ""; return; }
+  voteEnds = performance.now() + v.left;
+  const target = v.target === me, said = v.yes.includes(me) ? "yes" : v.no.includes(me) ? "no" : "";
+  $("votetext").textContent = target ? "The others are voting to kick you" : `Kick ${v.targetName}?`;
+  $("votecount").textContent = voteLine(v);
+  $("votebox").querySelector("div").classList.toggle("hide", target || watching);
+  $("voteyes").setAttribute("aria-pressed", String(said === "yes"));
+  $("voteno").setAttribute("aria-pressed", String(said === "no"));
+  if(voteSeen !== v.target + v.by){
+    voteSeen = v.target + v.by;
+    Sound.play("appear");
+    buzz([60, 40, 60]);
+  }
+  box.classList.remove("hide");
+}
+setInterval(() => { if(room?.vote) $("votecount").textContent = voteLine(room.vote); }, 500);
+$("voteyes").onclick = () => send({t:"vote", yes:true});
+$("voteno").onclick = () => send({t:"vote", yes:false});
+
+// ----- after a reconnect: show only what the server says now -----
+function resync(){
+  clearHint();
+  clearBubble();
+  endFishing();
+}
 
 // ----- voice chat: the browsers talk to each other directly, the server only passes the handshakes -----
 // Against echo and feedback: the browser's own echo cancellation and noise suppression, a high-pass
 // filter, a noise gate that adapts to the room, and - when nobody wears headphones - half duplex:
 // your microphone stays shut while somebody else is heard (unless you clearly talk over them).
-const voice = {stream:null, raw:null, ctx:null, analyser:null, gain:null, state:"off", peers:new Map(), level:new Map(),
+// Everyone in a lobby is in the voice chat from the moment they arrive, with the microphone off: you hear
+// the others, and nothing is asked of you until you tap the mic. The mic is only opened while you talk.
+const voice = {stream:null, raw:null, ctx:null, analyser:null, gain:null, state:"muted", peers:new Map(), level:new Map(),
   open:false, floor:-70, db:-100, holdUntil:0, remoteUntil:0, headphones:false, loop:0};
 const VOICE_KEY = "doritillion.voice";
 const voiceOpts = {headphones:"auto", sensitivity:50, volume:100, ...(() => { try{ return JSON.parse(store.get("localStorage", VOICE_KEY) || "{}"); }catch{ return {}; } })()};
@@ -1016,55 +1262,79 @@ async function detectHeadphones(){
   voice.headphones = found;
   voiceMeter();
 }
-navigator.mediaDevices?.addEventListener?.("devicechange", () => voice.state !== "off" && detectHeadphones());
+navigator.mediaDevices?.addEventListener?.("devicechange", () => voice.state === "on" && detectHeadphones());
 const wearing = () => voiceOpts.headphones === "auto" ? voice.headphones : voiceOpts.headphones === "yes";
 
 function voiceButtons(){
-  const text = {off:"MIC", on:"MIC ON", muted:"MUTED"}[voice.state];
+  const text = voice.state === "on" ? "Microphone on, tap to mute" : "Muted, tap to talk";
   for(const b of document.querySelectorAll(".voicebtn")){
-    b.textContent = b.id === "voicelobby" ? {off:"MIC: JOIN VOICE CHAT", on:"MIC ON - TAP TO MUTE", muted:"MUTED - TAP TO LEAVE VOICE"}[voice.state] : text;
     b.dataset.state = voice.state;
+    b.title = text;
+    b.setAttribute("aria-label", text);
+    b.setAttribute("aria-pressed", String(voice.state === "on"));
   }
-  for(const b of document.querySelectorAll(".voiceset")) b.classList.toggle("hide", voice.state === "off" && !$("voiceopts").open);
 }
-async function voiceClick(){
-  if(voice.state === "off"){
-    if(!navigator.mediaDevices?.getUserMedia) return toast("This browser cannot use the microphone");
-    voice.ctx = voice.ctx || new AudioContext();      // made inside the tap, so the browser lets it play
-    voice.ctx.resume?.();
-    try{
-      voice.raw = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1}});
-    }catch{ return toast("Microphone blocked - allow it in the browser to use voice chat"); }
-    // microphone -> high-pass (rumble, thumps) -> level meter -> gate -> what is sent
-    voice.ctx = voice.ctx || new AudioContext();
-    voice.ctx.resume?.();
-    const ctx = voice.ctx, source = ctx.createMediaStreamSource(voice.raw), high = ctx.createBiquadFilter();
-    high.type = "highpass"; high.frequency.value = 120;
-    voice.analyser = ctx.createAnalyser(); voice.analyser.fftSize = 1024;
-    voice.gain = ctx.createGain(); voice.gain.gain.value = 0;
-    const out = ctx.createMediaStreamDestination();
-    source.connect(high); high.connect(voice.analyser); high.connect(voice.gain); voice.gain.connect(out);
-    voice.stream = out.stream;
-    voice.state = "on";
-    voice.floor = -70;
-    await detectHeadphones();
-    voice.loop = setInterval(gateStep, 30);
-    voiceSay("*", {hello:true});
-    toast(wearing() ? "Voice on" : "Voice on - no headphones found, so your mic pauses while others talk");
-  }else if(voice.state === "on") voice.state = "muted";
-  else voiceStop();
-  voiceButtons();
+let voiceTold = false;
+// announce yourself to the room's voice chat (on arriving, and again after a reconnect: the others rebuild the link)
+function voiceHello(){
+  if(watching || ACTIVITY.on) return;
+  voiceSay("*", {hello:true});
+  if(!voiceTold){ voiceTold = true; toast("You are in voice chat, muted. Tap the mic to talk"); }
 }
-function voiceStop(){
-  if(voice.state !== "off") voiceSay("*", {bye:true});
+// the browser only lets sound start after a tap: the first one wakes up everything that was waiting
+function unlockAudio(){
+  if(voice.ctx?.state === "suspended") voice.ctx.resume();
+  for(const peer of voice.peers.values()) if(peer.audio?.paused) peer.audio.play?.().catch(() => {});
+}
+for(const kind of ["pointerdown", "keydown", "touchend"]) addEventListener(kind, unlockAudio, {passive:true});
+
+async function micStart(){
+  if(!navigator.mediaDevices?.getUserMedia){ toast("This browser cannot use the microphone"); return false; }
+  voice.ctx = voice.ctx || new AudioContext();      // made inside the tap, so the browser lets it play
+  voice.ctx.resume?.();
+  try{
+    voice.raw = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1}});
+  }catch{ toast("Microphone blocked - allow it in the browser to talk"); return false; }
+  // microphone -> high-pass (rumble, thumps) -> level meter -> gate -> what is sent
+  const ctx = voice.ctx, source = ctx.createMediaStreamSource(voice.raw), high = ctx.createBiquadFilter();
+  high.type = "highpass"; high.frequency.value = 120;
+  voice.analyser = ctx.createAnalyser(); voice.analyser.fftSize = 1024;
+  voice.gain = ctx.createGain(); voice.gain.gain.value = 0;
+  const out = ctx.createMediaStreamDestination();
+  source.connect(high); high.connect(voice.analyser); high.connect(voice.gain); voice.gain.connect(out);
+  voice.stream = out.stream;
+  voice.floor = -70;
+  await detectHeadphones();
+  voice.loop = setInterval(gateStep, 30);
+  const track = voice.stream.getAudioTracks()[0];
+  for(const peer of voice.peers.values()) peer.sender?.replaceTrack(track);
+  return true;
+}
+// muting lets go of the microphone completely, so the browser stops showing that it is listening
+function micStop(){
   clearInterval(voice.loop);
-  for(const id of [...voice.peers.keys()]) voiceDrop(id);
+  for(const peer of voice.peers.values()) peer.sender?.replaceTrack(null).catch?.(() => {});
   voice.raw?.getTracks().forEach(t => t.stop());
   voice.stream?.getTracks().forEach(t => t.stop());
   voice.raw = voice.stream = voice.analyser = voice.gain = null;
-  voice.state = "off";
   voice.open = false;
   seats.get(me)?.classList.remove("talking");
+}
+async function voiceClick(){
+  if(watching) return;
+  if(voice.state === "on"){ voice.state = "muted"; micStop(); }
+  else if(await micStart()){
+    voice.state = "on";
+    toast(wearing() ? "Microphone on" : "Microphone on - no headphones found, so it pauses while others talk");
+  }
+  voiceButtons();
+}
+// leaving the lobby: hang up on everyone
+function voiceStop(){
+  voiceSay("*", {bye:true});
+  micStop();
+  for(const id of [...voice.peers.keys()]) voiceDrop(id);
+  voice.state = "muted";
   voiceButtons();
 }
 function voiceDrop(id){
@@ -1092,9 +1362,9 @@ setInterval(() => {
     l.analyser.getByteFrequencyData(l.data);
     const loud = l.data.reduce((a, b) => a + b, 0) / l.data.length > 18;
     anyone ||= loud;
-    seats.get(id)?.classList.toggle("talking", loud);
+    seats.get(id)?.classList.toggle("talking", loud && !localMute.has(id));
   }
-  if(anyone) voice.remoteUntil = performance.now() + 450;      // a little tail, so the end of a word is not cut off
+  if(anyone && ![...voice.level.keys()].every(id => localMute.has(id))) voice.remoteUntil = performance.now() + 450;      // a little tail, so the end of a word is not cut off
 }, 100);
 
 // the noise gate: opens for speech, stays shut for background noise, and for the speakers' own echo
@@ -1130,8 +1400,8 @@ function voiceMeter(threshold = gateDb(), echoRisk = false){
   $("vmeter").style.width = `${Math.max(0, Math.min(100, (voice.db + 80) / 80 * 100))}%`;
   $("vmeter").classList.toggle("open", voice.open);
   $("vmark").style.left = `${Math.max(0, Math.min(100, (threshold + 80) / 80 * 100))}%`;
-  $("vstatus").textContent = voice.state === "off" ? "Join voice to test your mic"
-    : voice.state === "muted" ? "Muted" : voice.open ? "Sending your voice"
+  $("vstatus").textContent = voice.state === "muted" ? "Muted: tap the mic to test it"
+    : voice.open ? "Sending your voice"
     : echoRisk ? "Paused: hearing others (no headphones)" : "Quiet: background noise is not sent";
   $("vhead").textContent = voiceOpts.headphones === "auto" ? `Auto: ${voice.headphones ? "headphones found" : "speakers assumed"}` : "";
 }
@@ -1144,15 +1414,20 @@ function voicePeer(id){
   let peer = voice.peers.get(id);
   if(peer) return peer;
   const pc = new RTCPeerConnection(RTC_CONFIG);
-  peer = {pc, audio:null};
+  peer = {pc, audio:null, sender:null};
   voice.peers.set(id, peer);
-  voice.stream.getTracks().forEach(t => pc.addTrack(t, voice.stream));
+  // a two-way audio line is always set up, with nothing on it until the mic is switched on
+  const line = pc.addTransceiver("audio", {direction:"sendrecv"});
+  peer.sender = line.sender;
+  const track = voice.stream?.getAudioTracks()[0];
+  if(track) line.sender.replaceTrack(track);
   pc.onicecandidate = e => { if(e.candidate) voiceSay(id, {ice:e.candidate}); };
   pc.ontrack = e => {
     if(peer.audio) return;
     peer.audio = el("audio", {autoplay:true});
     peer.audio.playsInline = true;
     peer.audio.volume = voiceOpts.volume / 100;
+    peer.audio.muted = localMute.has(id);
     peer.audio.srcObject = e.streams[0];
     document.body.append(peer.audio);
     peer.audio.play?.().catch(() => {});
@@ -1168,7 +1443,7 @@ async function voiceOffer(id){
 }
 // the player with the smaller id always makes the offer, so two people joining at once cannot clash
 async function voiceSignal(from, data){
-  if(voice.state === "off" || !room || from === me) return;
+  if(!room || from === me || watching) return;
   try{
     if(data.bye) return voiceDrop(from);
     if(data.hello){
@@ -1188,6 +1463,7 @@ async function voiceSignal(from, data){
   }catch{}
 }
 for(const b of document.querySelectorAll(".voicebtn")) b.onclick = voiceClick;
+voiceButtons();
 for(const b of document.querySelectorAll(".voiceset")) b.onclick = () => {
   $("vhp").value = voiceOpts.headphones;
   $("vsens").value = voiceOpts.sensitivity;
@@ -1204,6 +1480,15 @@ $("vvol").oninput = () => {
 };
 
 // ----- buttons -----
+$("refresh").onclick = () => {
+  if(socket?.readyState !== 1) return connecting ? toast("Still looking for the server...") : connect();
+  $("refresh").classList.remove("spin");
+  void $("refresh").offsetWidth;
+  $("refresh").classList.add("spin");
+  send({t:"lobbies"});
+};
+// the list also refreshes itself now and then while you look at it
+setInterval(() => { if(!me && socket?.readyState === 1 && !document.hidden && !$("home").classList.contains("hide")) send({t:"lobbies"}); }, 6000);
 $("retry").onclick = () => location.reload();   // also drops attempts the browser is holding back
 $("back").onclick = () => { location.href = "index.html"; };
 $("face").onclick = openFaces;
@@ -1277,6 +1562,7 @@ window.visualViewport?.addEventListener("scroll", fit);
 new ResizeObserver(place).observe($("field"));
 
 setFace(face);
+if(!chosen()) makeSilhouette();
 $("name").value = store.get("localStorage", NAME_KEY) || "";
 $("code").value = (new URLSearchParams(location.search).get("join") || "").slice(0, 4).toUpperCase();
 fit();
