@@ -922,3 +922,761 @@ Rock 'N Roll Wont Stop Ringing [Rock 'n' Roll Will Never Stop, ロックンロ�
 
 [Nijika]
 Per aspera ad astra.
+
+[Name a major keyboard brand] (general)
+
+[Bocchi]
+Yamaha [ヤマハ]
+Roland [ローランド]
+Korg [コルグ]
+Casio [カシオ]
+Nord [Clavia, Clavia Nord, ノード]
+Moog [Moog Music, モーグ]
+Steinway & Sons [Steinway]
+Kawai [河合楽器]
+
+[Ryo]
+Arturia [アートリア]
+Akai [Akai Professional, アカイ]
+Novation [ノベーション]
+M-Audio [M Audio]
+Kurzweil [カーツウェル]
+Hammond [Hammond Organ, ハモンド]
+Fender Rhodes [Rhodes]
+Wurlitzer [ウーリッツァー]
+Sequential [Dave Smith Instruments, DSI]
+Behringer [ベリンガー]
+Native Instruments [NI]
+Alesis [アレシス]
+
+[Kita]
+Nektar [Nektar Technology]
+Studiologic [Fatar]
+Dexibell
+Viscount
+Oberheim [オーバーハイム]
+Waldorf [Waldorf Music]
+Elektron [エレクトロン]
+Teenage Engineering [TE]
+Bösendorfer [Bosendorfer]
+Fazioli
+Bechstein [C. Bechstein]
+Blüthner [Bluthner]
+Baldwin
+Mason & Hamlin
+Young Chang
+Samick
+
+[Kikuri]
+ASM [Ashun Sound Machines, Hydrasynth]
+Modal Electronics [Modal]
+Dreadbox
+UDO Audio [UDO]
+Mellotron
+Hohner [Clavinet, ホーナー]
+Vox [Vox Continental]
+Farfisa [ファルフィーサ]
+Ensoniq [エンソニック]
+E-mu [E-mu Systems]
+Fairlight
+PPG [Palm Products GmbH]
+Buchla [Buchla Electronic Musical Instruments]
+Doepfer
+Suzuki [Suzuki Musical Instrument]
+Crumar
+GSi [Genuine Soundware and Instruments]
+KeyB
+Kawai Teisco [Teisco]
+Artesia
+Donner
+Williams
+
+[Nijika]
+Elka [Elka Synthex]
+
+[Name a major bass brand] (general)
+
+[Bocchi]
+Fender [Fender Bass, フェンダー]
+Ibanez [アイバニーズ]
+Yamaha [ヤマハ]
+Music Man [Ernie Ball Music Man, EBMM, StingRay]
+Squier [スクワイヤー]
+Gibson [ギブソン]
+Rickenbacker [リッケンバッカー]
+ESP [ESP Guitars, イーエスピー]
+
+[Ryo]
+Warwick [ワーウィック]
+Spector [スペクター]
+Schecter [シェクター]
+Jackson [ジャクソン]
+Charvel [シャーベル]
+Epiphone [エピフォン]
+G&L [G&L Musical Instruments]
+Sterling by Music Man [Sterling]
+Sire [Sire Marcus Miller, Marcus Miller]
+Lakland [レイクランド]
+Sandberg [サンドバーグ]
+Dingwall [ディングウォール]
+
+[Kita]
+Sadowsky [サドウスキー]
+Fodera [フォデラ]
+Alembic [アレンビック]
+Ken Smith [Ken Smith Basses]
+MTD [Michael Tobias Design, Tobias]
+Modulus [Modulus Graphite]
+Status Graphite [Status]
+Zon [Zon Guitars]
+Pedulla [M.V. Pedulla]
+Cort [コルト]
+Peavey [ピーヴィー]
+Dean [Dean Guitars]
+B.C. Rich [BC Rich]
+Gretsch [グレッチ]
+Hofner [Höfner, ヘフナー]
+Kala [Kala U-Bass]
+U-Bass
+
+[Kikuri]
+Atelier Z [アトリエZ]
+Moon [Moon Guitars, ムーン]
+Bacchus [バッカス]
+Momose [モモセ]
+FGN [Fujigen, フジゲン]
+Sugi [Sugi Guitars]
+Tokai [東海楽器]
+Greco [グレコ]
+Fernandes [フェルナンデス]
+Aria Pro II [Aria, アリア]
+Killer [Killer Guitars]
+Tuned Bass Maniac [TBM]
+Combat [Combat Guitars]
+Maruszczyk [Maruszczyk Instruments]
+Mayones [マヨネス]
+Kiesel [Carvin]
+Nordstrand
+Alleva-Coppolo
+Roscoe [Roscoe Guitars]
+Elrick [Elrick Bass Guitars]
+Ritter [Ritter Instruments]
+Wal [Wal Basses]
+Jaydee [Jaydee Custom Guitars]
+Steinberger [スタインバーガー]
+Washburn [ワッシュバーン]
+Hamer [Hamer Guitars]
+Guild [Guild Guitars]
+Danelectro [ダンエレクトロ]
+Reverend [Reverend Guitars]
+Goding [Godin]
+Harley Benton
+SX [SX Guitars]
+
+[Nijika]
+Kramer [Kramer Bass]
+
+[Name a major drum brand] (general)
+
+[Bocchi]
+Pearl [Pearl Drums, パール]
+Tama [Tama Drums, タマ]
+Yamaha [Yamaha Drums, ヤマハ]
+DW [Drum Workshop]
+Ludwig [Ludwig Drums, ラディック]
+Gretsch [Gretsch Drums, グレッチ]
+Mapex [メイペックス]
+Sonor [ソナー]
+Roland [Roland V-Drums, V-Drums, ローランド]
+
+[Ryo]
+Alesis [アレシス]
+Zildjian [ジルジャン]
+Sabian [セイビアン]
+Paiste [パイステ]
+Meinl [マイネル]
+PDP [Pacific Drums and Percussion]
+Rogers [Rogers Drums]
+Slingerland [スリンガーランド]
+Premier [Premier Percussion]
+Canopus [カノウプス]
+Sakae [Sakae Drums, Sakae Osaka Heritage, サカエ]
+
+[Kita]
+Simmons [シモンズ]
+ddrum
+Efnote [エフノート]
+ATV [ATV Corporation]
+GEWA [GEWA Drums]
+2Box [2Box DrumIt]
+Craviotto [Craviotto Drum Company]
+Noble & Cooley
+Brady [Brady Drums]
+Dunnett [Dunnett Classic Drums]
+Pork Pie [Pork Pie Percussion]
+OCDP [Orange County Drum & Percussion]
+Truth [Truth Custom Drums]
+SJC [SJC Custom Drums]
+Q Drum Co. [Q Drums]
+British Drum Co. [British Drum Company]
+Natal [Natal Drums]
+Dixon [Dixon Drums]
+Odery [Odery Drums]
+Remo [レモ]
+Evans [Evans Drumheads]
+Aquarian [Aquarian Drumheads]
+Vic Firth [ヴィックファース]
+ProMark [Pro-Mark, プロマーク]
+Vater [Vater Percussion]
+Regal Tip
+LP [Latin Percussion]
+Toca [Toca Percussion]
+Gon Bops
+Tycoon [Tycoon Percussion]
+
+[Kikuri]
+Istanbul Agop [Istanbul]
+Istanbul Mehmet
+Bosphorus [Bosphorus Cymbals]
+Turkish [Turkish Cymbals]
+UFIP
+Soultone [Soultone Cymbals]
+Dream [Dream Cymbals]
+Wuhan [Wuhan Cymbals]
+Stagg [Stagg Music]
+Agean [Agean Cymbals]
+Masterwork [Masterwork Cymbals]
+Diril [Diril Cymbals]
+TRX [TRX Cymbals]
+Saluda [Saluda Cymbals]
+C&C [C&C Drum Co.]
+A&F [A&F Drum Co.]
+INDe [INDe Drum Lab]
+Varus [Varus Drums]
+Spaun [Spaun Drum Company]
+Allegra [Allegra Drum Crafters]
+Unix [Unix Drums]
+Risen [Risen Drums]
+Shine [Shine Custom Drums]
+Peace [Peace Musical]
+Maxwin
+Hoshino [Hoshino Gakki]
+Negi [Negi Drums, ネギドラム]
+Kitano [Kitano Drums, 北野製作所]
+Schlagwerk [シュラグヴェルク]
+Meinl Percussion
+Pearl Percussion
+Gibraltar [Gibraltar Hardware]
+Axis [Axis Percussion]
+Trick [Trick Drums]
+Czarcie Kopyto
+
+[Nijika]
+Camco [Camco Drum Company]
+
+[Name a characteristic trait of the main protagonist of a girls band anime] (general)
+
+[Bocchi]
+Introverted [Introvert, Shy, Socially Anxious]
+Lonely [Loner, Isolated]
+Clumsy [Airheaded, Airhead, Goofy]
+Lazy [Slacker, Unmotivated]
+Energetic [Hyper, Hyperactive, Genki]
+Cheerful [Optimistic, Bubbly, Bright]
+Stubborn [Hot-headed, Short-tempered]
+Passionate [Determined, Driven]
+
+[Ryo]
+Insecure [Self-conscious, Low Self-esteem]
+Awkward [Socially Awkward, Cringey]
+Gluttonous [Food-motivated, Big Appetite, Sweet Tooth]
+Rebellious [Defiant, Punk, Anti-authority]
+Impulsive [Reckless, Hot-blooded]
+Insecure About Talent [Impostor Syndrome]
+Daydreamer [Spacey, Easily Distracted]
+Earnest [Sincere, Honest]
+Sensitive [Thin-skinned, Crybaby]
+Indecisive [Hesitant, Wavering]
+
+[Kita]
+Overthinker [Overthinking, Catastrophizing]
+People-pleaser [Fawning, Overly Accommodating]
+Avoidant [Escapist, Runs Away]
+Blunt [Tactless, Brutally Honest]
+Perfectionist [Obsessive, Controlling]
+Guilt-ridden [Self-blaming, Remorseful]
+Dependent [Codependent, Clingy]
+Theatrical [Dramatic, Melodramatic]
+Prideful [Egotistical, Arrogant]
+Guard-up [Defensive, Closed-off]
+
+[Kikuri]
+Alienated [Estranged, Disconnected]
+Traumatized [Scarred, Haunted]
+Dissociated [Detached, Numb]
+Self-destructive [Self-sabotaging]
+Masking [Performative, Two-faced, Dual Persona]
+Resentful [Bitter, Grudge-holding]
+Abandoned [Forsaken, Cast Aside]
+Hypervigilant [Paranoid, On Edge]
+Identity-fractured [Fragmented, Lost Sense of Self]
+Compulsive [Fixated, Single-minded]
+Cynical [Jaded, Disillusioned]
+Martyr Complex [Self-sacrificing]
+
+[Nijika]
+Catatonic [Shut Down, Frozen]
+
+[Name a character from a girls band anime that starts with letter M (Nicknames included)] (general)
+
+[Bocchi]
+Mio Akiyama [Akiyama Mio, 秋山澪]
+Mugi [Tsumugi Kotobuki, Kotobuki Tsumugi, Mugi Kotobuki, 琴吹紬]
+Momoka Kawaragi [Kawaragi Momoka, 河原木桃香]
+Mutsumi Wakaba [Wakaba Mutsumi, 若葉睦]
+Mashiro Kurata [Kurata Mashiro, 倉田ましろ]
+Maya Yamato [Yamato Maya, 大和麻弥]
+Moca Aoba [Aoba Moca, 青葉モカ]
+Misaki Okusawa [Okusawa Misaki, 奥沢美咲]
+
+[Ryo]
+Michelle [Misaki Okusawa, ミシェル]
+MASKING [Masuki Sato, Sato Masuki, 佐藤ますき]
+Mana Sumida [Sumida Mana, 純田まな]
+Minami Wakaba [Wakaba Minami, 若葉みなみ]
+Megumi Sokabe [Sokabe Megumi, 曽我部恵]
+Marina Tsukishima [Tsukishima Marina, 月島まりな]
+Maki [マキ]
+Miyu [ミユ]
+
+[Kita]
+Mio [ミオ]
+Mai [マイ]
+Mina [ミナ]
+Mika [ミカ]
+Mizuki [ミズキ]
+Maho [マホ]
+Mao [マオ]
+Mei [メイ]
+Miki [ミキ]
+Miho [ミホ]
+Misa [ミサ]
+Momo [モモ]
+
+[Kikuri]
+Maki Matsumoto [Matsumoto Maki, 松本真希]
+Mika Okada [Okada Mika, 岡田美香]
+Miyu Takahashi [Takahashi Miyu, 高橋美優]
+Misaki Kimura [Kimura Misaki, 木村美咲]
+Mina Sato [Sato Mina, 佐藤美奈]
+Mai Suzuki [Suzuki Mai, 鈴木舞]
+Mayu Watanabe [Watanabe Mayu, 渡辺真由]
+Momo Hayashi [Hayashi Momo, 林桃]
+Miki Yoshida [Yoshida Miki, 吉田美樹]
+Misa Inoue [Inoue Misa, 井上美沙]
+Mizuki Sasaki [Sasaki Mizuki, 佐々木瑞希]
+Megumi Yamada [Yamada Megumi, 山田恵]
+Miho Kobayashi [Kobayashi Miho, 小林美穂]
+Mao Kato [Kato Mao, 加藤真央]
+
+[Nijika]
+Mortis [Mutsumi Wakaba, モーティス]
+
+[Name a character from a girls band anime that starts with letter S (Nicknames included)] (general)
+
+[Bocchi]
+Seika Ijichi [Ijichi Seika, 伊地知星歌]
+Sawako Yamanaka [Yamanaka Sawako, Sawa-chan, 山中さわ子]
+Sakiko Togawa [Togawa Sakiko, 豊川祥子]
+Soyo Nagasaki [Nagasaki Soyo, 長崎そよ]
+Subaru Awa [Awa Subaru, 安和すばる]
+Saya Yamabuki [Yamabuki Saya, Saaya, 山吹沙綾]
+Sayo Hikawa [Hikawa Sayo, 氷川紗夜]
+
+[Ryo]
+Sawa-chan [Sawako Yamanaka, さわちゃん]
+Saaya [Saya Yamabuki, さーや]
+Shima Iwashita [Iwashita Shima, 岩下志麻]
+Saki [サキ]
+Sayaka [サヤカ]
+Shiori [シオリ]
+Sora [ソラ]
+
+[Kita]
+Satomi [サトミ]
+Suzu [スズ]
+Sumire [スミレ]
+Sena [セナ]
+Seina [セイナ]
+Shizuka [シズカ]
+Sana [サナ]
+Satsuki [サツキ]
+Sachiko [サチコ]
+
+[Kikuri]
+Saki Takahashi [Takahashi Saki, 高橋咲]
+Sayaka Sato [Sato Sayaka, 佐藤さやか]
+Shiori Suzuki [Suzuki Shiori, 鈴木栞]
+Satomi Watanabe [Watanabe Satomi, 渡辺さとみ]
+Sumire Kato [Kato Sumire, 加藤すみれ]
+Sena Yamada [Yamada Sena, 山田せな]
+Shizuka Kobayashi [Kobayashi Shizuka, 小林静香]
+Sana Yoshida [Yoshida Sana, 吉田さな]
+
+[Nijika]
+Soyorin [Soyo Nagasaki, そよりん]
+
+[Name a character from a girls band anime that starts with letter A (Nicknames included)] (general)
+
+[Bocchi]
+Azusa Nakano [Nakano Azusa, 中野梓]
+Anon Chihaya [Chihaya Anon, 千早愛音]
+Arisa Ichigaya [Ichigaya Arisa, 市ヶ谷有咲]
+Ako Udagawa [Udagawa Ako, 宇田川あこ]
+Aya Maruyama [Maruyama Aya, 丸山彩]
+Asahi Rokka [Rokka Asahi, LOCK, 朝日六花]
+
+[Ryo]
+Azu-nyan [Azusa Nakano, あずにゃん]
+Anon Tokyo [Anon Chihaya, あのんTOKYO]
+Akari [アカリ]
+Ayaka [アヤカ]
+Ami [アミ]
+Aoi [アオイ]
+Asuka [アスカ]
+
+[Kita]
+Airi [アイリ]
+Ayumi [アユミ]
+Akane [アカネ]
+Asami [アサミ]
+Arisa [アリサ]
+Aina [アイナ]
+Ayano [アヤノ]
+Aki [アキ]
+
+[Kikuri]
+Akari Sato [Sato Akari, 佐藤あかり]
+Ayaka Suzuki [Suzuki Ayaka, 鈴木彩香]
+Aoi Takahashi [Takahashi Aoi, 高橋葵]
+Asuka Watanabe [Watanabe Asuka, 渡辺明日香]
+Ayumi Kato [Kato Ayumi, 加藤あゆみ]
+Akane Yamada [Yamada Akane, 山田茜]
+Asami Kobayashi [Kobayashi Asami, 小林麻美]
+Aina Yoshida [Yoshida Aina, 吉田愛菜]
+
+[Nijika]
+Amoris [Nyamu Yutenji, アモーリス]
+
+[Name a character from a girls band anime that starts with letter R (Nicknames included)] (general)
+
+[Bocchi]
+Ryo Yamada [Yamada Ryo, 山田リョウ]
+Ritsu Tainaka [Tainaka Ritsu, 田井中律]
+Rupa [ルパ]
+Rana Kaname [Kaname Rana, 要楽奈]
+Rimi Ushigome [Ushigome Rimi, 牛込りみ]
+Ran Mitake [Mitake Ran, 美竹蘭]
+Rinko Shirokane [Shirokane Rinko, 白金燐子]
+Rei Wakana [Wakana Rei, LAYER, 和奏レイ]
+
+[Ryo]
+Ricchan [Ritsu Tainaka, りっちゃん]
+Rimi-rin [Rimi Ushigome, りみりん]
+Rui Yashio [Yashio Rui, 八潮瑠唯]
+Reona Nyubara [Nyubara Reona, PAREO, 鳰原令王那]
+Rina [リナ]
+Rika [リカ]
+Reina [レイナ]
+
+[Kita]
+Riko [リコ]
+Risa [リサ]
+Rumi [ルミ]
+Runa [ルナ]
+Rei [レイ]
+Ren [レン]
+Ryoko [リョウコ]
+Rino [リノ]
+
+[Kikuri]
+Rina Sato [Sato Rina, 佐藤里奈]
+Rika Suzuki [Suzuki Rika, 鈴木理香]
+Reina Takahashi [Takahashi Reina, 高橋玲奈]
+Riko Watanabe [Watanabe Riko, 渡辺莉子]
+Risa Kato [Kato Risa, 加藤理沙]
+Rumi Yamada [Yamada Rumi, 山田留美]
+Runa Kobayashi [Kobayashi Runa, 小林るな]
+Ryoko Yoshida [Yoshida Ryoko, 吉田涼子]
+
+[Nijika]
+Ryo-san [Ryo Yamada, リョウさん]
+
+[Name a character from a girls band anime that starts with letter H (Nicknames included)] (general)
+
+[Bocchi]
+Hitori Gotoh [Gotoh Hitori, Bocchi, 後藤ひとり]
+Hina Hikawa [Hikawa Hina, 氷川日菜]
+Hagumi Kitazawa [Kitazawa Hagumi, 北沢はぐみ]
+Hina [ヒナ]
+Haruka [ハルカ]
+Hikari [ヒカリ]
+
+[Ryo]
+Hitori-chan [Hitori Gotoh, ひとりちゃん]
+Himari Uehara [Uehara Himari, 上原ひまり]
+Hiromachi Nanami [Nanami Hiromachi, 広町七深]
+Honoka [ホノカ]
+Hana [ハナ]
+Hazuki [ハズキ]
+
+[Kita]
+Haruna [ハルナ]
+Hitomi [ヒトミ]
+Hiyori [ヒヨリ]
+Hinata [ヒナタ]
+Hisako [ヒサコ]
+Hatsune [ハツネ]
+Hina Sato [Sato Hina, 佐藤陽菜]
+
+[Kikuri]
+Haruka Suzuki [Suzuki Haruka, 鈴木遥]
+Hikari Takahashi [Takahashi Hikari, 高橋光]
+Honoka Watanabe [Watanabe Honoka, 渡辺ほのか]
+Hazuki Kato [Kato Hazuki, 加藤葉月]
+Haruna Yamada [Yamada Haruna, 山田春菜]
+Hitomi Kobayashi [Kobayashi Hitomi, 小林瞳]
+Hiyori Yoshida [Yoshida Hiyori, 吉田日和]
+
+[Nijika]
+Hatsune Misumi [Misumi Hatsune, Doloris, 三角初音]
+
+[Name a pop culture reference shown in girls band animes] (general)
+
+[Bocchi]
+Dragon Ball Z [Dragon Ball, Yamcha Death Pose, Yamcha]
+Neon Genesis Evangelion [Evangelion, Eva, Congratulations Scene, Unfamiliar Ceiling]
+K-On! [K-ON, K-On Opening Jump]
+Ashita no Joe [Tomorrow's Joe, Joe Yabuki]
+Asian Kung-Fu Generation [AKFG, Ajikan]
+
+[Ryo]
+Fist of the North Star [Hokuto no Ken]
+FLCL [Fooly Cooly]
+The Melancholy of Haruhi Suzumiya [Haruhi Suzumiya, SOS Brigade]
+Nausicaä of the Valley of the Wind [Nausicaa, Nausicaa Requiem]
+JoJo's Bizarre Adventure [JoJo]
+Mad Max
+Undertale
+
+[Kita]
+School Days [Nice Boat]
+T.M.Revolution [TM Revolution]
+The Pillows [the pillows]
+BUMP OF CHICKEN [Bump of Chicken]
+KANA-BOON [Kana-Boon]
+RADWIMPS [Radwimps]
+Sakanaction
+BAND-MAID [Band-Maid]
+CreepsHyp [CreepHyp]
+Sigur Rós [Sigur Ros]
+B'z
+
+[Kikuri]
+A Dog of Flanders [Flanders no Inu]
+NUMBER GIRL [Number Girl]
+Yura Yura Teikoku
+SAKEROCK [Sakerock]
+the HIATUS [The Hiatus]
+SUPER BEAVER [Super Beaver]
+THE CRO-MAGNONS [The Cro-Magnons]
+back number
+88Kasyo Junrei
+NECRY TALKIE [Necry Talkie]
+Regal Lily [Regallily]
+Fujifabric
+
+[Nijika]
+Nigami 17th birthday!!
+
+[Name a franchise that collaborated with a Girls Band Anime title/franchise] (general)
+
+[Bocchi]
+Chainsaw Man [チェンソーマン]
+Oshi no Ko [【推しの子】]
+Re:Zero - Starting Life in Another World [Re:Zero, Re:ZERO, リゼロ]
+Persona [Persona 3, Persona 4, Persona 5, ペルソナ]
+Sanrio [Sanrio Characters, サンリオ]
+hololive [Hololive Production, ホロライブ]
+Lawson [ローソン]
+FamilyMart [Family Mart, Famima, ファミリーマート]
+7-Eleven [Seven-Eleven, 7-11, セブン-イレブン]
+Yamaha [ヤマハ]
+Adidas [adidas, アディダス]
+
+[Ryo]
+That Time I Got Reincarnated as a Slime [TenSura, Slime, 転スラ]
+Tokyo Revengers [東京リベンジャーズ]
+Zombie Land Saga [Zombie Land Saga Revenge, ゾンビランドサガ]
+A Certain Scientific Railgun [Railgun T, とある科学の超電磁砲]
+Converse [Converse Tokyo, コンバース]
+ESP [ESP Guitars, イーエスピー]
+Cup Noodle [Nissin Cup Noodle, カップヌードル]
+Coca-Cola [I LOHAS, い・ろ・は・す]
+Monster Energy [Monster, モンスターエナジー]
+Meiji [meiji, 明治]
+Don Quijote [ドン・キホーテ]
+
+[Kita]
+Ojamajo Doremi [Magical Doremi, おジャ魔女どれみ]
+Kirara Fantasia [きららファンタジア]
+Jellyfish Can't Swim in the Night [YoruKura, 夜のクラゲは泳げない]
+TAMA [Tama Drums, タマ]
+Otamatone [オタマトーン]
+EDWIN [Edwin, エドウイン]
+SuperGroupies [スーパーグルーピーズ]
+ROUND1 [Round One, ラウンドワン]
+Sweets Paradise [スイーツパラダイス]
+DAISO [Daiso, ダイソー]
+WEGO [ウィゴー]
+BIG ECHO [Big Echo, ビッグエコー]
+HMV [HMV&BOOKS, Loppi]
+
+[Kikuri]
+JR Central [JR Tokai, Shinkansen, JR東海]
+Onkyo [ONKYO, Pioneer, オンキヨー]
+GEKIROCK Clothing [GekiKuro, ゲキクロ]
+AKIHABARA Gamers [Gamers, ゲーマーズ]
+Baitoru [バイトル]
+Animate [アニメイト]
+MaidJump Café [MaidJump Cafe]
+Human Robot [HUMAN ROBOT]
+
+[Nijika]
+Rakuen Tsuihou: Resonance of Kokoro [Resonance of Kokoro, 楽園追放 心のレゾナンス]
+
+[Name a licensed music streaming site/platform] (general)
+
+[Bocchi]
+Spotify [スポティファイ]
+Apple Music [iTunes, アップルミュージック]
+YouTube Music [YT Music]
+Amazon Music [Amazon Music Unlimited, Prime Music]
+SoundCloud [サウンドクラウド]
+TIDAL [Tidal]
+Deezer
+
+[Ryo]
+Pandora [Pandora Music]
+iHeartRadio [iHeart]
+Qobuz
+LINE MUSIC [Line Music]
+AWA [AWA Music]
+QQ Music [QQ音楽]
+NetEase Cloud Music [NetEase Music, 网易云音乐]
+JioSaavn [Saavn]
+Anghami
+
+[Kita]
+Bandcamp
+Audiomack
+KKBOX
+Rakuten Music [楽天ミュージック]
+dHits [dヒッツ]
+Recochoku [レコチョク]
+mora [モーラ]
+OTOTOY [オトトイ]
+e-onkyo music [e-onkyo]
+Melon [MelOn, 멜론]
+Genie Music [Genie, 지니]
+Bugs! [Bugs, 벅스]
+FLO [플로]
+VIBE [Naver VIBE, 네이버 바이브]
+Kugou Music [KuGou, 酷狗音乐]
+Kuwo Music [KuWo, 酷我音乐]
+Gaana
+Wynk Music [Wynk]
+Boomplay
+
+[Kikuri]
+Napster [Rhapsody]
+SiriusXM [Sirius XM]
+TuneIn [TuneIn Radio]
+Mixcloud
+Beatport [Beatport Streaming]
+Beatsource
+Traxsource
+7digital
+HDtracks
+Presto Music [Presto Classical]
+IDAGIO
+Primephonic
+Stingray Music [Stingray]
+Yandex Music [Яндекс Музыка]
+VK Music [VKontakte Music, BOOM]
+Zvuk [SberZvuk]
+JOOX
+Zing MP3
+NhacCuaTui [NCT]
+Mdundo
+Trebel [TREBEL]
+LiveOne [LiveXLive, Slacker Radio]
+AccuRadio
+SomaFM
+NTS Radio [NTS]
+Resonate
+
+[Nijika]
+Subvert
+
+[Name a girl band anime Voice Actor that also plays their characters instrument] (general)
+
+[Bocchi]
+Aimi [Aimi Terakawa, Terakawa Aimi, 愛美]
+Sae Otsuka [Otsuka Sae, 大塚紗英]
+Rimi Nishimoto [Nishimoto Rimi, 西本りみ]
+Ayaka Ohashi [Ohashi Ayaka, 大橋彩香]
+Ayasa Ito [Ito Ayasa, 伊藤彩沙]
+Aina Aiba [Aiba Aina, 相羽あいな]
+Haruka Kudo [Kudo Haruka, 工藤晴香]
+Megu Sakuragawa [Sakuragawa Megu, 櫻川めぐ]
+Rina [理名]
+Yuri [夕莉]
+Mirei [美怜]
+Natsu [夏都]
+Shuri [朱李]
+
+[Ryo]
+Yuki Nakashima [Nakashima Yuki, 中島由貴]
+Kanon Shizaki [Shizaki Kanon, 志崎樺音]
+Raychell [Laychell, レイチェル]
+Riko Kohara [Kohara Riko, 小原莉子]
+Natsume [夏芽]
+Reo Kurachi [Kurachi Reo, 倉知玲鳳]
+Risa Tsumugi [Tsumugi Risa, 紡木吏佐]
+Hina Aoki [Aoki Hina, 青木陽菜]
+Mika Kohinata [Kohinata Mika, 小日向美香]
+Coco Hayashi [Hayashi Coco, 林鼓子]
+
+[Kita]
+Rico Sasaki [Sasaki Rico, 佐々木李子]
+Yuzuki Watase [Watase Yuzuki, 渡瀬結月]
+Mei Okada [Okada Mei, 岡田夢以]
+Akane Yonezawa [Yonezawa Akane, 米澤茜]
+Kanon Takao [Takao Kanon, 高尾奏音]
+Amane Shindo [Shindo Amane, 進藤あまね]
+Hina Suguta [Suguta Hina, 直田姫奈]
+Yuka Nishio [Nishio Yuka, 西尾夕香]
+mika
+Ayasa [島村絢沙]
+
+[Kikuri]
+Yoko Hikasa [Hikasa Yoko, 日笠陽子]
+Satomi Sato [Sato Satomi, 佐藤聡美]
+Minako Kotobuki [Kotobuki Minako, 寿美菜子]
+Asami Sanada [Sanada Asami, 真田アサミ]
+Satomi Akesaka [Akesaka Satomi, 明坂聡美]
+Yurika Endo [Endo Yurika, 遠藤ゆりか]
+
+[Nijika]
+Yoshino Aoyama [Aoyama Yoshino, 青山吉能]
