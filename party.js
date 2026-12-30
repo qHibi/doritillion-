@@ -198,6 +198,9 @@ function drop(){
   lost(ws);
 }
 setInterval(() => { if(heardPulse && socket?.readyState === 1 && performance.now() - lastHeard > STALE) drop(); }, 3000);
+// the page's own heartbeat: the server counts a page that says nothing for 20 seconds as gone (a proxy can
+// keep a dead connection looking alive), marks the seat as disconnected and lets the lobby be cleaned up
+setInterval(() => { if(socket?.readyState === 1) socket.send('{"t":"ping"}'); }, 5000);
 // back from sleep, back online, tab shown again: do not wait for the next beat, ask now
 function probe(){
   if(!socket) return;
