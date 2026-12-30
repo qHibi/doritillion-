@@ -38,7 +38,7 @@
       <button id="face" class="dark" type="button" aria-label="Change character"><img id="faceimg" alt=""><span>CHANGE</span></button>
       <input id="name" aria-label="Your name" placeholder="your name" maxlength="14" autocomplete="nickname">
     </div>
-    <button id="create" class="main" type="button" disabled>HOST A LOBBY</button>
+    <div class="line" id="hostline"><div id="createmode"></div><button id="create" class="main" type="button" disabled>HOST A LOBBY</button></div>
     <form class="line" id="joinform">
       <input id="code" aria-label="Lobby code" placeholder="CODE" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button id="joinbtn" disabled>JOIN</button>
@@ -51,19 +51,22 @@
 
   <section id="lobby" class="hide">
     <div class="col">
-    <div class="panel codebox"><button id="cog" class="dark" type="button" aria-label="Lobby settings"><i data-icon="cog" data-size="22"></i></button>
-      <small>LOBBY CODE</small><b id="lcode"></b><small id="access"></small><button id="copy" class="dark" type="button">COPY INVITE</button></div>
+    <div class="panel codebox">
+      <small>LOBBY CODE</small><b id="lcode"></b>
+      <small id="access"></small><small id="summary"></small>
+      <div class="pair"><button id="copy" class="dark" type="button">COPY INVITE</button><button id="cog" class="dark" type="button"><i data-icon="cog" data-size="16"></i><span>LOBBY SETTINGS</span></button></div>
+    </div>
     <div class="panel"><h2 id="people-title"></h2><div id="people" class="grid"></div></div>
     <button id="change" class="dark" type="button">CHANGE CHARACTER</button>
-    <div class="tools"><button class="voicebtn" type="button" aria-label="Microphone"><i data-icon="mic"></i></button><button class="voiceset" type="button" aria-label="Voice settings"><i data-icon="cog" data-size="16"></i></button><button class="peoplebtn" type="button" aria-label="Players"><i data-icon="people"></i></button></div>
     <button id="last" class="dark hide" type="button">LAST GAME RESULTS</button>
     </div>
     <div class="col">
-    <div class="panel" id="summary"></div>
+    <div id="lobbychat"></div>
     <section id="chatpanel" class="panel docked" aria-label="Chat">
       <div id="chatlog" role="log" aria-live="polite"></div>
       <form id="chatbar" autocomplete="off"><input id="chatin" maxlength="100" placeholder="say something..." enterkeyhint="send" aria-label="Chat message"><button type="submit">SEND</button></form>
     </section>
+    <div class="tools" id="lobbytools"><button class="voicebtn" type="button"><i data-icon="mic"></i></button><button class="voiceset" type="button" aria-label="Voice settings"><i data-icon="sliders" data-size="18"></i></button><button class="peoplebtn" type="button" aria-label="Players"><i data-icon="people"></i></button></div>
     <div class="status" id="waiting"></div>
     <button id="startbtn" class="main" type="button">START</button>
     <button id="leave" class="dark" type="button">LEAVE</button>
@@ -93,7 +96,7 @@
       <div class="hint hide" id="hint" aria-live="polite">'<span id="old"></span>' is autocorrected to <span class="new" id="new"></span></div>
       <div class="status hide" id="watch"></div>
       <div id="inwrap"><input id="in" type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"><button id="go" type="button">STRUM</button></div>
-      <div class="tools" id="gametools"><button id="chatbtn" type="button" aria-label="Chat"><i data-icon="chat"></i><b class="dot hide" id="chatdot"></b></button><button class="voicebtn" type="button" aria-label="Microphone"><i data-icon="mic"></i></button><button class="voiceset" type="button" aria-label="Voice settings"><i data-icon="cog" data-size="16"></i></button><button class="peoplebtn" type="button" aria-label="Players"><i data-icon="people"></i></button></div>
+      <div class="tools" id="gametools"><button id="chatbtn" type="button" aria-label="Chat"><i data-icon="chat"></i><b class="dot hide" id="chatdot"></b></button><button class="voicebtn" type="button" aria-label="Microphone"><i data-icon="mic"></i></button><button class="voiceset" type="button" aria-label="Voice settings"><i data-icon="sliders" data-size="18"></i></button><button class="peoplebtn" type="button" aria-label="Players"><i data-icon="people"></i></button></div>
       <button id="again" class="main hide" type="button">BACK TO LOBBY</button>
     </div>
   </section>
@@ -105,26 +108,26 @@
 </dialog>
 <dialog id="cfg" aria-labelledby="cfgtitle">
   <h2 id="cfgtitle">LOBBY SETTINGS</h2>
-  <form id="settings">
-    <label>Turn timer (seconds)<input type="number" name="turnSeconds" inputmode="numeric"></label>
-    <label>Starting lives<input type="number" name="startLives" inputmode="numeric"></label>
-    <label>Max hearts<input type="number" name="maxLives" inputmode="numeric"></label>
-    <label>Categories<input type="number" name="categories" inputmode="numeric"></label>
-    <label>Bar capacity<input type="number" name="barMax" step="50" inputmode="numeric"></label>
-  </form>
-  <fieldset id="who">
-    <legend>WHO CAN JOIN</legend>
-    <label class="opt"><input type="radio" name="mode" value="public"><span>Public<small>listed, anyone can join</small></span></label>
-    <label class="opt"><input type="radio" name="mode" value="code"><span>Code only<small>not listed, join with the code</small></span></label>
-    <label class="opt"><input type="radio" name="mode" value="password"><span>Password<small>listed, 4 to 8 digits needed</small></span></label>
-    <input id="pass" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="digits only" aria-label="Lobby password" autocomplete="off">
-  </fieldset>
+  <div id="settings">
+    <div class="row"><span>Turn timer<small>seconds per turn</small></span><div class="stepper" data-name="turnSeconds"></div></div>
+    <div class="row"><span>Starting lives<small>hearts at the start</small></span><div class="stepper" data-name="startLives"></div></div>
+    <div class="row"><span>Max hearts<small>most you can hold</small></span><div class="stepper" data-name="maxLives"></div></div>
+    <div class="row"><span>Categories<small>before the game ends</small></span><div class="stepper" data-name="categories"></div></div>
+    <div class="row"><span>Bar capacity<small>points to fill a bar</small></span><div class="stepper" data-name="barMax"></div></div>
+  </div>
+  <div id="who">
+    <div class="row"><span>Who can join</span></div>
+    <div id="accessdd"></div>
+    <div class="row hide" id="passrow"><span>Password<b id="passshow"></b></span><button id="passchange" class="dark" type="button">CHANGE</button></div>
+  </div>
   <small id="cfgnote"></small>
   <form method="dialog"><button>DONE</button></form>
 </dialog>
-<dialog id="pwdlg" aria-labelledby="pwtitle">
-  <h2 id="pwtitle">PASSWORD</h2>
-  <form id="pwform"><small id="pwwho"></small><input id="pwin" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="digits" aria-label="Lobby password" autocomplete="off"><button>JOIN</button><button type="button" id="pwcancel" class="dark">CANCEL</button></form>
+<dialog id="pin" aria-labelledby="pintitle">
+  <h2 id="pintitle">PASSWORD</h2>
+  <div id="pinscreen"><div id="pinslots" aria-live="polite"></div><small id="pinnote"></small></div>
+  <div id="keypad"></div>
+  <div class="pair"><button id="pinback" class="dark" type="button">DELETE</button><button id="pincancel" class="dark" type="button">CANCEL</button></div>
 </dialog>
 <dialog id="folks" aria-labelledby="folktitle">
   <h2 id="folktitle">PLAYERS</h2>
@@ -134,19 +137,19 @@
 </dialog>
 <dialog id="voiceopts" aria-label="Voice settings">
   <h2>VOICE SETTINGS</h2>
-  <label>Headphones<select id="vhp"><option value="auto">Auto-detect</option><option value="yes">I wear headphones</option><option value="no">I use speakers</option></select></label>
+  <div class="field"><span>Headphones</span><div id="vhp"></div></div>
   <small id="vhead"></small>
-  <label>Mic sensitivity<input id="vsens" type="range" min="0" max="100"></label>
+  <div class="field"><span>Mic sensitivity</span><div id="vsens"></div></div>
   <div class="vtrack"><div id="vmeter"></div><i id="vmark"></i></div>
   <small id="vstatus"></small>
-  <label>Others' volume<input id="vvol" type="range" min="0" max="100"></label>
+  <div class="field"><span>Others' volume</span><div id="vvol"></div></div>
   <small>On speakers your mic pauses while others talk, which stops echo. Headphones are best.</small>
   <form method="dialog"><button>DONE</button></form>
 </dialog>
 <dialog id="wheel" aria-label="Pick a colour">
   <h2>BOX COLOUR</h2>
   <div id="wheelbox"><canvas id="wheelcv" width="220" height="220"></canvas><i id="wheelpin"></i></div>
-  <label>Brightness<input id="wheelv" type="range" min="25" max="100" value="100"></label>
+  <div class="field"><span>Brightness</span><div id="wheelv"></div></div>
   <div id="wheelprev"><span id="wheelhex"></span></div>
   <form method="dialog"><button>DONE</button></form>
 </dialog>
@@ -161,6 +164,7 @@
 <div id="fx" aria-hidden="true"></div>
 <script src="characters.js"></script>
 <script src="icons.js"></script>
+<script src="widgets.js"></script>
 <script src="sound.js"></script>
 <script src="fx.js"></script>
 <script src="party-config.js"></script>

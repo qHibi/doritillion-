@@ -51,14 +51,14 @@ const ColorWheel = (() => {
   $("wheelcv").addEventListener("pointermove", e => { if(dragging) pick(e); });
   $("wheelcv").addEventListener("pointerup", () => { dragging = false; });
   $("wheelcv").addEventListener("pointercancel", () => { dragging = false; });
-  $("wheelv").addEventListener("input", () => { val = $("wheelv").value / 100; show(); });
+  const bright = Widgets.Slider($("wheelv"), {min:25, max:100, value:100, label:"Brightness", onchange:v => { val = v / 100; show(); }});
 
   return {
     open(hex, change){
       ({h: hue, s: sat, v: val} = fromHex(/^#[0-9a-f]{6}$/i.test(hex) ? hex : "#7a4ccf"));
       onChange = null;
-      $("wheelv").value = Math.round(Math.max(.25, val) * 100);
-      val = $("wheelv").value / 100;
+      bright.set(Math.round(Math.max(.25, val) * 100));
+      val = bright.value / 100;
       $("wheel").showModal();
       show(false);
       onChange = change;

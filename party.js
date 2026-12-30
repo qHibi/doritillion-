@@ -310,7 +310,7 @@ function goHome(){
   voiceStop();
   chatLog = []; unread = 0; localMute.clear(); pendingJoin = null;
   $("votebox").classList.add("hide");
-  for(const d of [$("folks"), $("cfg"), $("pwdlg")]) if(d.open) d.close();
+  for(const d of [$("folks"), $("cfg"), $("pin")]) if(d.open) d.close();
   $("vignette").className = "";
   me = room = null;
   watching = false;
@@ -394,21 +394,13 @@ function join(code, spectate = false){
   pendingJoin = {t:"join", code:code.toUpperCase(), spectate, ...who};
   send(pendingJoin);
 }
-// a lobby with a password: ask for the number, then try again with it
-function askPassword(message){
-  $("pwwho").textContent = /Wrong|Too many/.test(message) ? message : `Lobby ${pendingJoin.code} needs a password`;
-  $("pwin").value = "";
-  if(!$("pwdlg").open) $("pwdlg").showModal();
-  $("pwin").focus();
+// a lobby with a password: ask for the number on the keypad, then try again with it
+async function askPassword(message){
+  const wrong = /Wrong|Too many/.test(message);
+  const digits = await Widgets.askPin({title:`LOBBY ${pendingJoin?.code || ""}`, note:wrong ? message : "Enter the password", mask:true});
+  if(digits && pendingJoin) send({...pendingJoin, password:digits});
+  else pendingJoin = null;
 }
-$("pwin").oninput = () => { $("pwin").value = $("pwin").value.replace(/\D/g, ""); };
-$("pwform").onsubmit = e => {
-  e.preventDefault();
-  if(!/^\d{4,8}$/.test($("pwin").value)) return $("pwwho").textContent = "A password is 4 to 8 digits";
-  $("pwdlg").close();
-  if(pendingJoin) send({...pendingJoin, password:$("pwin").value});
-};
-$("pwcancel").onclick = () => { pendingJoin = null; $("pwdlg").close(); };
 
 // somebody who has never picked a character is shown a black silhouette with a dotted outline, so the
 // button looks like something to press. They still play as their usual character until they choose
@@ -477,6 +469,13 @@ function renderLobby(){
       el("small", {textContent:p.id === room.hostId ? "HOST" : p.id === me ? "YOU" : "\u00a0"}));
     paint(card.firstChild, pic);
     card.style.setProperty("--hair", pic.colour);
+    if(host && p.id !== me){              // the host can start a vote to kick someone, in the lobby only
+      const voting = !!room.vote, few = room.players.filter(q => q.connected).length < 3;
+      const kick = el("button", {type:"button", className:"kick", textContent:"KICK", disabled:voting || few,
+        title:few ? "a kick vote needs 3 players" : voting ? "a vote is going on" : "start a vote to kick " + p.name,
+        onclick:e => { e.stopPropagation(); send({t:"votekick", target:p.id}); }});
+      card.append(kick);
+    }
     if(p.id === me){                      // your own card opens the character picker
       card.classList.add("mine");
       card.tabIndex = 0;
@@ -487,10 +486,11 @@ function renderLobby(){
     }
     return card;
   }));
-  for(const input of $("settings").elements){
-    const [low, high] = limits[input.name] || [];
-    Object.assign(input, {min:low, max:high, disabled:!host});
-    if(!input.dataset.editing) input.value = room.settings[input.name];
+  for(const [name, stepper] of Object.entries(steppers)){
+    const [low, high] = limits[name] || [];
+    if(low !== undefined) stepper.range(low, high);
+    stepper.disable(!host);
+    if(!settingsTimer) stepper.set(room.settings[name]);     // while somebody is tapping, their numbers stay put
   }
   const st = room.settings;
   $("access").textContent = {code:"CODE ONLY - NOT LISTED", password:"PASSWORD NEEDED"}[room.access] || "PUBLIC";
@@ -502,31 +502,50 @@ function renderLobby(){
   $("waiting").textContent = !host ? "waiting for the host to start..." : enough ? "" : "waiting for one more player...";
 }
 
-// who may join: the radio buttons follow the lobby, unless the host is in the middle of changing them
+// the lobby's numbers are arrows either side of a value; a burst of taps is sent as one change
+const STEPS = {turnSeconds:1, startLives:1, maxLives:1, categories:1, barMax:50};
+let settingsTimer = 0;
+const steppers = Object.fromEntries([...$("settings").querySelectorAll(".stepper")].map(node => [node.dataset.name,
+  Widgets.Stepper(node, {step:STEPS[node.dataset.name], label:node.previousElementSibling?.firstChild?.textContent || "", onchange:() => {
+    clearTimeout(settingsTimer);
+    settingsTimer = setTimeout(() => {
+      settingsTimer = 0;
+      send({t:"settings", settings:Object.fromEntries(Object.entries(steppers).map(([k, st]) => [k, st.value]))});
+    }, 350);
+  }})]));
+
+// who may join
+const ACCESS_CHOICES = [
+  {value:"public", text:"Public", hint:"listed, anyone can join"},
+  {value:"code", text:"Code only", hint:"not listed, join with the code"},
+  {value:"password", text:"Password", hint:"listed, needs 4 to 8 digits"},
+];
+const accessDd = Widgets.Dropdown($("accessdd"), ACCESS_CHOICES, {inline:true, label:"Who can join", onchange: async mode => {
+  if(room?.hostId !== me) return syncCfg(true);
+  if(mode === "password" && !room.password){
+    const digits = await Widgets.askPin({title:"SET A PASSWORD", note:"4 to 8 digits, tell your friends", mask:false});
+    if(!digits) return syncCfg(true);
+    return send({t:"access", mode, password:digits});
+  }
+  send({t:"access", mode});
+}});
+$("passchange").onclick = async () => {
+  const digits = await Widgets.askPin({title:"NEW PASSWORD", note:"4 to 8 digits", mask:false});
+  if(digits) send({t:"access", mode:"password", password:digits});
+};
+// follows the lobby, unless the host has the box open
 function syncCfg(force){
   const host = room?.hostId === me;
   $("cfgnote").textContent = host ? "" : "Only the host can change these.";
-  for(const r of $("who").elements) if(r.name === "mode") r.disabled = !host;
+  accessDd.disable(!host);
   if($("cfg").open && !force) return;
   const mode = room?.access || "public";
-  for(const r of $("who").elements) if(r.name === "mode") r.checked = r.value === mode;
-  $("pass").value = host ? room?.password || "" : "";
-  $("pass").classList.toggle("hide", !host || mode !== "password");
+  accessDd.set(mode);
+  $("passrow").classList.toggle("hide", !host || mode !== "password");
+  $("passshow").textContent = host ? room?.password || "" : "";
 }
 $("cog").onclick = () => { syncCfg(true); Sound.play("open"); $("cfg").showModal(); };
 $("cfg").addEventListener("click", e => { if(e.target === $("cfg")) $("cfg").close(); });
-function sendAccess(){ send({t:"access", mode:$("who").querySelector("input[name=mode]:checked")?.value || "public", password:$("pass").value}); }
-$("who").addEventListener("change", e => {
-  if(room?.hostId !== me) return;
-  if(e.target.name === "mode"){
-    const mode = e.target.value;
-    $("pass").classList.toggle("hide", mode !== "password");
-    if(mode !== "password" || /^\d{4,8}$/.test($("pass").value)) sendAccess();
-    else $("pass").focus();
-  }
-  else if(e.target.id === "pass" && /^\d{4,8}$/.test($("pass").value)) sendAccess();
-});
-$("pass").oninput = () => { $("pass").value = $("pass").value.replace(/\D/g, ""); };
 
 // ----- the match -----
 function render(next){
@@ -1115,7 +1134,7 @@ const localMute = new Set();                 // players you have muted (voice an
 const chatOpen = () => !$("lobby").classList.contains("hide") || !$("chatpanel").classList.contains("closed");
 function placeChat(name){
   const panel = $("chatpanel");
-  if(name === "lobby"){ panel.className = "panel docked"; $("summary").after(panel); }
+  if(name === "lobby"){ panel.className = "panel docked"; $("lobbychat").append(panel); }
   else if(name === "game"){ panel.className = "panel float closed"; $("game").append(panel); }
   else return;
   if(chatOpen()){ unread = 0; showDot(); scrollLog(); }
@@ -1464,19 +1483,21 @@ async function voiceSignal(from, data){
 }
 for(const b of document.querySelectorAll(".voicebtn")) b.onclick = voiceClick;
 voiceButtons();
+const vhp = Widgets.Dropdown($("vhp"), [
+  {value:"auto", text:"Auto-detect"}, {value:"yes", text:"I wear headphones"}, {value:"no", text:"I use speakers"},
+], {inline:true, label:"Headphones", onchange:v => { voiceOpts.headphones = v; saveVoiceOpts(); voiceMeter(); }});
+const vsens = Widgets.Slider($("vsens"), {min:0, max:100, label:"Mic sensitivity", onchange:v => { voiceOpts.sensitivity = v; saveVoiceOpts(); }});
+const vvol = Widgets.Slider($("vvol"), {min:0, max:100, label:"Others' volume", onchange:v => {
+  voiceOpts.volume = v;
+  saveVoiceOpts();
+  for(const p of voice.peers.values()) if(p.audio) p.audio.volume = v / 100;
+}});
 for(const b of document.querySelectorAll(".voiceset")) b.onclick = () => {
-  $("vhp").value = voiceOpts.headphones;
-  $("vsens").value = voiceOpts.sensitivity;
-  $("vvol").value = voiceOpts.volume;
+  vhp.set(voiceOpts.headphones);
+  vsens.set(voiceOpts.sensitivity);
+  vvol.set(voiceOpts.volume);
   $("voiceopts").showModal();
   voiceMeter();
-};
-$("vhp").onchange = () => { voiceOpts.headphones = $("vhp").value; saveVoiceOpts(); voiceMeter(); };
-$("vsens").oninput = () => { voiceOpts.sensitivity = Number($("vsens").value); saveVoiceOpts(); };
-$("vvol").oninput = () => {
-  voiceOpts.volume = Number($("vvol").value);
-  saveVoiceOpts();
-  for(const p of voice.peers.values()) if(p.audio) p.audio.volume = voiceOpts.volume / 100;
 };
 
 // ----- buttons -----
@@ -1496,17 +1517,27 @@ if(!store.get("localStorage", SEEN_KEY)) document.body.classList.add("newface");
 $("change").onclick = openFaces;
 $("faces").addEventListener("close", () => Sound.play("close"));
 $("faces").addEventListener("click", e => { if(e.target === $("faces")) $("faces").close(); });
-$("create").onclick = () => { const who = identity(); if(who) send({t:"create", ...who, ...(ACTIVITY.on ? {activity:ACTIVITY.instance} : {})}); };
+// who may join the lobby you are about to host
+const createMode = Widgets.Dropdown($("createmode"), ACCESS_CHOICES, {label:"Who can join your lobby"});
+$("create").onclick = async () => {
+  const who = identity();
+  if(!who) return;
+  if(ACTIVITY.on) return send({t:"create", ...who, activity:ACTIVITY.instance});
+  const mode = createMode.value;
+  let access = null;
+  if(mode === "password"){
+    const digits = await Widgets.askPin({title:"SET A PASSWORD", note:"4 to 8 digits, tell your friends", mask:false});
+    if(!digits) return;
+    access = {mode, password:digits};
+  }
+  else if(mode === "code") access = {mode};
+  send({t:"create", ...who, ...(access ? {access} : {})});
+};
 $("name").addEventListener("keydown", e => {
   if(e.key !== "Enter" || e.isComposing || $("create").disabled) return;
   $("code").value.trim() ? join($("code").value.trim()) : $("create").click();
 });
 $("joinform").onsubmit = e => { e.preventDefault(); join($("code").value.trim()); };
-$("settings").onsubmit = e => e.preventDefault();
-// a box being typed in is left alone; once sent, it shows what the server accepted
-$("settings").oninput = e => { e.target.dataset.editing = "1"; };
-$("settings").addEventListener("focusout", e => { delete e.target.dataset.editing; });
-$("settings").onchange = e => delete e.target.dataset.editing && send({t:"settings", settings:Object.fromEntries(new FormData($("settings")))});
 $("startbtn").onclick = () => { Sound.play("perform"); send({t:"start"}); };
 // with no connection there is nobody to tell, so just walk away
 function leaveSeat(){ socket?.readyState === 1 ? send({t:"leave"}) : goHome(); }
