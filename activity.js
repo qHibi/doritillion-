@@ -23,7 +23,8 @@ const ACTIVITY = (() => {
       const {code} = await sdk.commands.authorize({client_id:DISCORD_CLIENT_ID, response_type:"code", state:"", prompt:"none", scope:["identify"]});
       const reply = await fetch(`${activity.proxy}/token`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({code})});
       if(!reply.ok) throw new Error("token");
-      const {access_token} = await reply.json();
+      const {access_token, session} = await reply.json();
+      activity.session = session || "";           // the leaderboard login, so wins in the Activity count too
       const auth = await sdk.commands.authenticate({access_token});
       activity.name = String(auth.user.global_name || auth.user.username || "").trim();
       const user = auth.user;

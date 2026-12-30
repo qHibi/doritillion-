@@ -483,3 +483,36 @@ html.mobile #votebox{top:70px}
 #wheel .field{align-items:stretch}
 @media (prefers-reduced-motion:reduce){#pinslots .slot.next,#pin.wrong #pinscreen{animation:none}}
 #cfg #passrow span{flex-direction:row;align-items:center;gap:12px}
+
+/* ----- Discord account and leaderboard ----- */
+#account{display:flex;flex-direction:column;gap:8px}
+#account .pair{display:flex;gap:8px;flex-wrap:wrap}
+#account .pair button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:9px}
+#account .hide,#login.hide,#logout.hide{display:none}
+#whoami{display:flex;align-items:center;gap:10px}
+#whoami.hide{display:none}
+#whoami>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#mename{font-size:11px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mestats{font-size:7px;color:var(--dim);line-height:1.5}
+#meimg{width:40px;height:40px;box-sizing:border-box;padding:3px;object-fit:cover;border:3px solid #fff;background:#7a4ccf;flex:none}
+#accnote{font-size:7px;color:var(--dim);line-height:1.5}
+#accnote:empty{display:none}
+.activity #login,.activity #logout{display:none!important}
+#board{width:min(380px,94vw)}
+#board[open]{display:flex;flex-direction:column;gap:8px}
+#board::backdrop{background:rgba(0,0,0,.6)}
+#board h2{margin:0;font-size:12px;font-weight:400;color:var(--accent)}
+#boardtabs{display:flex;gap:6px}
+#boardtabs button{flex:1;font-size:8px;padding:8px 4px}
+#boardtabs button[aria-selected=true]{background:var(--accent);color:#000}
+#boardlist{list-style:none;margin:0;padding:0;max-height:min(52vh,380px);overflow:auto;display:flex;flex-direction:column;gap:4px}
+#boardlist li{display:flex;align-items:center;gap:8px;padding:5px 6px;background:var(--panel);font-size:9px}
+#boardlist li.me{outline:2px solid var(--accent)}
+#boardlist li.gap{justify-content:center;background:none;color:var(--dim);padding:0}
+#boardlist .rank{width:30px;text-align:right;flex:none;color:var(--dim)}
+#boardlist li:nth-child(-n+3) .rank{color:#ffd166}
+#boardlist img{width:26px;height:26px;box-sizing:border-box;padding:2px;object-fit:cover;background:#7a4ccf;flex:none}
+#boardlist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#boardlist .val{flex:none;color:var(--accent)}
+#boardnote{font-size:7px;color:var(--dim);line-height:1.5;min-height:1em}
+#boardlist .nm{text-align:left}

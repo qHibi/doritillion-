@@ -43,3 +43,19 @@ player's Discord display name is used. "Discord Avatar" (off by default) shows t
 of a colour they choose with the built-in colour wheel, instead of a character. Avatars are loaded from
 `https://cdn.discordapp.com/avatars/...`, which Discord Activities allow by default. If your app's CSP blocks it,
 add a URL mapping `/discord-cdn` → `cdn.discordapp.com` and tell me, so the page can use the proxy path.
+
+## Logging in on the website, and the leaderboard
+
+The party page has **LOG IN WITH DISCORD** and a **LEADERBOARD** (most wins, most games played, most games as Nijika).
+Guests can still play; only logged-in players are counted, and only for games that started with 2 or more players.
+
+One-time setup (full details in the server repo README, "Accounts and leaderboard"):
+
+1. Make a free [Turso](https://turso.tech) database and put its URL and token in Render as `TURSO_URL` and `TURSO_TOKEN`
+   (Render's free disk is wiped on every restart, so it cannot hold the leaderboard).
+2. In the Discord Developer Portal > your app > OAuth2 > Redirects, add
+   `https://doritillion-server.onrender.com/auth/callback`.
+3. Redeploy the server on Render.
+
+The browser keeps only a random session token (valid 90 days, log out ends it). Only your Discord id, display name and
+avatar are stored. The Activity signs you in automatically, so its games count for the same account.

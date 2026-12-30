@@ -169,6 +169,7 @@ function adopt(url, {ws, first}){
   light("online", isLocal(url) ? "server on this computer" : "online server");
   ready(true);
   receive(first);
+  if(account.token) send({t:"auth", token:account.token});       // before resume/join: the server waits for it
   const seat = savedSeat();
   if(seat?.server === url) send({t:"resume", id:seat.id, token:seat.token});
   else{
@@ -219,6 +220,7 @@ async function activityEnter(){
   await ACTIVITY.ready;
   if(!socket || socket.readyState !== 1 || me) return;
   $("name").value = ACTIVITY.name;
+  if(ACTIVITY.session){ account.token = ACTIVITY.session; send({t:"auth", token:account.token}); }
   send({t:"create", activity:ACTIVITY.instance, name:ACTIVITY.name, character:face});
 }
 
@@ -1578,6 +1580,94 @@ document.addEventListener("click", e => {
     FX.burst(...FX.centre(toy), {count:12, colours:["#fff","#ffd166"], spread:70, img:chip ? DORITO : null});
   }
 }, true);
+
+// ----- Discord account and leaderboard -----
+// Signing in sends the browser to Discord and back through the server, which hands over a long random
+// session token in the #fragment. The token is all the page keeps: it proves who you are to the server
+// (the Discord id is never taken from the page), so wins and games count for the right account.
+const SESSION_KEY = "doritillion.session", LOGIN_STATE = "doritillion.loginstate";
+const account = {token: store.get("localStorage", SESSION_KEY) || "", user: null, note: ""};
+const apiBase = () => ACTIVITY.on ? `${location.origin}${ACTIVITY.proxy}`
+  : (server || SERVERS.find(u => !isLocal(u)) || SERVERS[0] || "").replace(/^ws/, "http").replace(/\/ws$/, "");
+
+(function comeBack(){                       // the page the server sends you back to after Discord
+  const back = new URLSearchParams(location.hash.slice(1));
+  if(!back.has("token") && !back.has("error")) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  const want = store.get("sessionStorage", LOGIN_STATE);
+  store.set("sessionStorage", LOGIN_STATE, null);
+  if(!want || back.get("state") !== want) return;
+  if(back.get("token")){ account.token = back.get("token"); store.set("localStorage", SESSION_KEY, account.token); }
+  else account.note = back.get("error") === "denied" ? "Sign-in cancelled." : "Discord sign-in did not work, try again.";
+})();
+
+function renderAccount(){
+  const {user, token, note} = account;
+  $("whoami").classList.toggle("hide", !user);
+  if(user){
+    $("meimg").src = avatarSrc(user.avatar);
+    $("mename").textContent = user.name;
+    $("mestats").textContent = `${user.wins} WINS · ${user.games} PLAYED · ${user.nijika} AS NIJIKA`;
+  }
+  $("login").classList.toggle("hide", !!token);
+  $("logout").classList.toggle("hide", !token);
+  $("accnote").textContent = note || (token && !user ? "signing in..." : user ? "" : "Log in to count your wins on the leaderboard.");
+}
+handlers.user = m => {
+  if(m.user){ account.user = m.user; account.note = ""; if(!$("name").value) $("name").value = m.user.name.slice(0, 14); }
+  else if(m.unavailable) account.note = "Accounts are not available right now.";
+  else if(!account.token) account.user = null;                  // the answer to our own log out
+  else{ account.user = null; account.token = ""; store.set("localStorage", SESSION_KEY, null); account.note = "You were signed out, log in again."; }
+  renderAccount();
+};
+$("login").onclick = () => {
+  const base = apiBase();
+  if(!base) return toast("No server to sign in with.");
+  const state = crypto.randomUUID();
+  store.set("sessionStorage", LOGIN_STATE, state);
+  location.href = `${base}/auth/login?${new URLSearchParams({return: location.origin + location.pathname, state})}`;
+};
+$("logout").onclick = () => {
+  if(socket?.readyState === 1) send({t:"logout", token:account.token});
+  Object.assign(account, {token:"", user:null, note:""});
+  store.set("localStorage", SESSION_KEY, null);
+  renderAccount();
+};
+
+const BOARDS = [["wins", "WINS", "wins"], ["played", "PLAYED", "games"], ["nijika", "NIJIKAS", "nijika"]];
+let board = "wins", boardAsk = 0;
+async function loadBoard(by){
+  board = by;
+  const ask = ++boardAsk;
+  for(const b of $("boardtabs").children) b.setAttribute("aria-selected", String(b.dataset.by === by));
+  $("boardnote").textContent = "loading...";
+  $("boardlist").replaceChildren();
+  const col = BOARDS.find(b => b[0] === by)[2];
+  try{
+    const res = await fetch(`${apiBase()}/leaderboard?by=${by}`, {headers: account.token ? {authorization:`Bearer ${account.token}`} : {}});
+    if(!res.ok) throw new Error();
+    const data = await res.json();
+    if(ask !== boardAsk) return;
+    const row = (u, me) => el("li", {className: me ? "me" : ""},
+      el("span", {className:"rank", textContent: u.rank ? "#" + u.rank : "-"}),
+      el("img", {src:avatarSrc(u.avatar), alt:""}),
+      el("span", {className:"nm", textContent:u.name}),
+      el("span", {className:"val", textContent:u[col]}));
+    const mine = data.me;
+    const items = data.rows.map(u => row(u, mine && u.id === mine.id));
+    if(mine?.rank && mine.rank > data.rows.length) items.push(el("li", {className:"gap", textContent:"..."}), row(mine, true));
+    $("boardlist").replaceChildren(...items);
+    $("boardnote").textContent = !data.rows.length ? "Nobody is on this board yet. Play a game while logged in!"
+      : mine && !mine.rank ? "You are not on this board yet." : !account.token ? "Log in with Discord to get on the boards." : "";
+    if(mine && account.user){ account.user = {...account.user, ...mine}; renderAccount(); }
+  }catch{
+    if(ask === boardAsk) $("boardnote").textContent = "The leaderboard is not available right now.";
+  }
+}
+$("boardtabs").replaceChildren(...BOARDS.map(([by, label]) => el("button", {type:"button", className:"dark", role:"tab", textContent:label, onclick:() => loadBoard(by)}, )));
+[...$("boardtabs").children].forEach((b, i) => b.dataset.by = BOARDS[i][0]);
+$("boardbtn").onclick = () => { $("board").showModal(); loadBoard(board); };
+renderAccount();
 
 // a quiet lobby still says hello now and then, so a free Render service doesn't fall asleep under it
 setInterval(() => { if(me) send({t:"ping"}); }, 4 * 60 * 1000);

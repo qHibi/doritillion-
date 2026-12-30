@@ -25,6 +25,11 @@
       <i aria-hidden="true"></i><div><b id="netstate">PINGING</b><small id="status">looking for the server...</small></div>
       <button id="retry" class="dark hide" type="button">RETRY</button>
     </div>
+    <div id="account" class="panel">
+      <div id="whoami" class="hide"><img id="meimg" alt=""><div><b id="mename"></b><small id="mestats"></small></div></div>
+      <small id="accnote"></small>
+      <div class="pair"><button id="login" class="dark" type="button">LOG IN WITH DISCORD</button><button id="logout" class="dark hide" type="button">LOG OUT</button><button id="boardbtn" class="dark" type="button"><i data-icon="trophy" data-size="16"></i><span>LEADERBOARD</span></button></div>
+    </div>
     <div id="profile" class="panel hide">
       <h2>PROFILE</h2>
       <label class="check"><input type="checkbox" id="customname"><span>Custom Name</span></label>
@@ -102,6 +107,13 @@
     </div>
   </section>
 </main>
+<dialog id="board" aria-labelledby="boardtitle">
+  <h2 id="boardtitle">LEADERBOARD</h2>
+  <div id="boardtabs" role="tablist"></div>
+  <ol id="boardlist"></ol>
+  <small id="boardnote"></small>
+  <form method="dialog"><button>CLOSE</button></form>
+</dialog>
 <dialog id="faces" aria-labelledby="facetitle">
   <h2 id="facetitle">YOUR CHARACTER</h2>
   <div id="pickgrid"></div>
