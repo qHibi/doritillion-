@@ -5,7 +5,8 @@ Files
   style.css       look
   game.js         gameplay, dive animation, tier points and timer (top of file)
   characters.js   every pickable character: name, band and hair colour
-  party.*         the multiplayer page: party.html, party.css, party.js, party-config.js
+  party/          the multiplayer page (served at /party): party/index.html, plus party.css, party.js, party-config.js
+  party.html      only forwards old links to /party/
   match.js        answer checking and autocorrect
   questions.txt   your questions
   parse.js        reads questions.txt
@@ -79,7 +80,7 @@ Answering works as in single player: a wrong guess shakes, a near miss is
 autocorrected (STRUM again), and only the clock running out costs a life, unless
 the box holds a valid answer, which is then played. Change character with the
 CHANGE button on the party screen, or CHANGE CHARACTER in a lobby.
-The PARTY button on the menu opens party.html. It needs the server from
+The PARTY button on the menu opens /party/. It needs the server from
 github.com/qHibi/Doritillion-Server. The page tries ws://localhost:3000/ws first;
 if nothing answers within 2.5 seconds it uses the Render address in
 party-config.js (change it if Render gave your service a different one; the

@@ -700,7 +700,7 @@ $("go").onclick = submit;
 $("go").addEventListener("pointerdown", e => e.preventDefault());
 $("in").addEventListener("input", clearHint);
 $("start").onclick = start;
-$("party").onclick = () => { location.href = "party.html"; };
+$("party").onclick = () => { location.href = "party/"; };
 $("info").onclick = () => $("about").showModal();
 $("about").addEventListener("close", () => Sound.play("close"));
 // tapping outside the box closes it too
